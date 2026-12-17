@@ -22,7 +22,7 @@ const ic=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${NI[k]}</s
 const views=document.createElement('div');views.id='views';views.innerHTML='<section class="view" id="v-home"></section><section class="view" id="v-library" hidden></section><section class="view" id="v-notes" hidden></section>';
 document.body.insertBefore(views,document.body.firstChild);
 const nav=document.createElement('nav');nav.id='nav';nav.setAttribute('aria-label','Main');
-nav.innerHTML=`<div class="navlogo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c5 7 10 12.5 10 18a10 10 0 0 1-20 0C6 14.5 11 9 16 2z" fill="var(--acc)"/><path d="M11 20v2M14 16v10M17 18v6M20 15v8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div>`+[['home','Home'],['library','Library'],['+',''],['notes','Notes'],['studio','Studio']].map(([k,l])=>k==='+'?`<button class="navplus" id="navPlus" aria-label="Create">${ic('plus')}</button>`:`<a href="#${k}" data-v="${k}">${ic(k==='library'?'lib':k)}<span>${l}</span></a>`).join('');
+nav.innerHTML=`<div class="navlogo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c5 7 10 12.5 10 18a10 10 0 0 1-20 0C6 14.5 11 9 16 2z" fill="var(--acc)"/><path d="M11 20v2M14 16v10M17 18v6M20 15v8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div>`+[['home','Home'],['library','Library'],['+',''],['notes','Notes'],['convert','Convert']].map(([k,l])=>k==='+'?`<button class="navplus" id="navPlus" aria-label="Create">${ic('plus')}</button>`:k==='convert'?`<a href="#library" data-conv>${ic('conv')}<span>${l}</span></a>`:`<a href="#${k}" data-v="${k}">${ic(k==='library'?'lib':k)}<span>${l}</span></a>`).join('');
 document.body.appendChild(nav);
 const modal=document.createElement('div');modal.className='amodal';modal.hidden=true;modal.innerHTML='<div class="box" role="dialog" aria-modal="true"></div>';document.body.appendChild(modal);
 const mini=document.createElement('div');mini.id='mini';mini.hidden=true;document.body.appendChild(mini);
@@ -60,7 +60,8 @@ function createMenu(){openModal(`<h2>Create</h2><div class="mlist2">
  <button data-c="note">${ic('notes')}Write lyrics</button><button data-c="conv">${ic('conv')}Import & convert a file</button>
  <button data-c="album">${ic('album')}New album or playlist</button></div><div class="row2"><button data-x>Close</button></div>`,b=>b.onclick=e=>{const c=e.target.closest('[data-c]');if(!c)return;const k=c.dataset.c;closeModal();
  if(k==='artist'||k==='producer')newSong('Untitled song',k);else if(k==='note'){go('notes');const n=newNote({});openNote(n.id)}else if(k==='conv'){lib.tab='convert';lib.album=null;go('library')}else editCollection(null,'album')})}
-nav.addEventListener('click',e=>{if(e.target.closest('#navPlus'))createMenu()});
+nav.addEventListener('click',e=>{if(e.target.closest('#navPlus'))createMenu();const cv=e.target.closest('[data-conv]');if(cv){e.preventDefault();lib.tab='convert';lib.album=null;lib.proj=null;go('library');setTimeout(()=>nav.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a===cv)),0)}});
+window.SLgo=v=>go(v);
 {const lg=document.querySelector('header.top .logo');if(lg){const bb=document.createElement('button');bb.id='sBack';bb.setAttribute('aria-label','Back to home');bb.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';bb.onclick=()=>go('home');lg.before(bb)}}
 const revs=id=>{try{return JSON.parse(localStorage.getItem('saucelab-revs:'+id)||'[]')}catch(err){return[]}};
 async function versionAct(id,i,kind){const rv=revs(id),r=rv[i];if(!r)return;

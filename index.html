@@ -140,7 +140,7 @@ body.pro .av{width:6px;height:100%;border-radius:0 3px 3px 0;background:var(--c)
 body.pro .av svg,body.pro .av .dot{display:none}
 body.pro .head.sel::before{display:none}
 .tl{overflow-x:auto;overflow-y:hidden}
-#tl{display:block;touch-action:pan-y}
+#tl{display:block;touch-action:pan-x pan-y}
 @media(max-width:700px){.arr,body.pro .arr{grid-template-columns:118px minmax(0,1fr)}.hb,.kind{display:none!important}.av{width:30px;height:30px}.head{gap:6px;padding:0 4px 0 6px;grid-template-columns:auto minmax(0,1fr)}#bExport span{display:none}.seg button{padding:0 10px}}
 </style>
 <div id="ptools" class="phone-only" role="toolbar" aria-label="Track tools">
@@ -1071,18 +1071,34 @@ function addTrackKind(v){if(v==='file'){pendingNew=true;$('fAudio').click();retu
 let drag=null;const tl=$('tl');
 let beatTap=false;tl.addEventListener('click',()=>{if(beatTap){beatTap=false;$('fAudio').click()}});
 const snapA=(v,e)=>e&&e.shiftKey?v:Math.round(v*4)/4;
-tl.addEventListener('pointerdown',e=>{if(rec)return;const r=tl.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,step=x/PX;
+const hitClip=(x,y)=>{if(y<RUL)return null;const t=project.tracks[Math.floor((y-RUL)/RH)];if(!t)return null;const step=x/PX,cl=[...t.clips].reverse().find(c=>step>=c.start-8/PX&&step<cEnd(c)+8/PX);return cl?{t,cl}:null};
+let tapT=null;
+// zoom: pinch on touch screens, Ctrl/⌘ + wheel on a computer
+function zoomTL(f,cx){const w=$('tlWrap'),old=PX,nx=Math.max(2.5,Math.min(28,PX*f));if(Math.abs(nx-old)<.01)return;const anchor=(w.scrollLeft+cx)/old;PX=nx;drawTL();w.scrollLeft=Math.max(0,anchor*PX-cx)}
+{const w=$('tlWrap');let pz=null;
+ w.addEventListener('touchstart',e=>{if(e.touches.length===2){e.preventDefault();tapT=null;drag=null;const[a,b]=e.touches;pz={d:Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY),cx:(a.clientX+b.clientX)/2-w.getBoundingClientRect().left}}},{passive:false});
+ w.addEventListener('touchmove',e=>{if(pz&&e.touches.length===2){e.preventDefault();const[a,b]=e.touches,d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);zoomTL(d/pz.d,pz.cx);pz.d=d}},{passive:false});
+ w.addEventListener('touchend',e=>{if(e.touches.length<2)pz=null});
+ w.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoomTL(e.deltaY<0?1.12:1/1.12,e.clientX-w.getBoundingClientRect().left)}},{passive:false})}
+// touch: swipe scrolls the song; only a clip that is already selected can be dragged
+tl.addEventListener('touchstart',e=>{if(rec||e.touches.length>1)return;const r=tl.getBoundingClientRect(),q=e.touches[0],hc=hitClip(q.clientX-r.left,q.clientY-r.top);if(hc&&hc.cl.id===selClip)e.preventDefault()},{passive:false});
+tl.addEventListener('pointerdown',e=>{if(rec)return;const r=tl.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+ if(e.pointerType!=='mouse'){const hc=hitClip(x,y);if(hc&&hc.cl.id===selClip){const cl=hc.cl,W=cl.len*PX,dx0=x-cl.start*PX,edge=Math.min(26,W/3);drag={mode:dx0<edge?'left':W-dx0<edge?'right':'move',t:hc.t,cl,x0:x,y0:y,s0:cl.start,l0:cl.len,o0:cl.off||0,p0:cl.ph||0,moved:false,pid:e.pointerId};tl.setPointerCapture(e.pointerId);return}
+  tapT={x,y,id:e.pointerId,at:Date.now()};return}
+ tlPress(e,x,y,false)});
+tl.addEventListener('pointerup',e=>{if(!tapT||tapT.id!==e.pointerId)return;const r=tl.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,t=tapT;tapT=null;if(Math.hypot(x-t.x,y-t.y)>10||Date.now()-t.at>600)return;tlPress(e,x,y,true)});
+function tlPress(e,x,y,touch){const step=x/PX;
  if(y<RUL){seek(Math.max(0,Math.round(step)));return}
  const ti=Math.floor((y-RUL)/RH),t=project.tracks[ti];if(!t)return;selTrack=t.id;
  const cl=[...t.clips].reverse().find(c=>step>=c.start&&step<cEnd(c));
  if(cl){selClip=cl.id;const W=cl.len*PX,dx0=x-cl.start*PX,edge=W>36?14:6;
   drag={mode:dx0<edge?'left':W-dx0<edge?'right':'move',t,cl,x0:x,y0:y,s0:cl.start,l0:cl.len,o0:cl.off||0,p0:cl.ph||0,moved:false,pid:e.pointerId};
-  if(e.pointerType!=='mouse'&&drag.mode==='move')drag.wait=true;else tl.setPointerCapture(e.pointerId)}
+  if(touch){drag=null;try{if(!localStorage.getItem('saucelab-tip-clip')){localStorage.setItem('saucelab-tip-clip','1');toast('Clip selected · drag it to move, drag its edges to trim',2600)}}catch(err){}}else tl.setPointerCapture(e.pointerId)}
  else if(t.kind==='bus'){selClip=null}
  else if(t.kind==='audio'&&t.role==='beat'&&!t.clips.length){selClip=null;selTrack=t.id;pendingNew=false;beatTap=true}
  else if(t.kind!=='audio'&&project.type!=='artist'){selClip=null;const c={id:nid(),start:Math.floor(step/SPB)*SPB,len:SPB,pat:SPB,ph:0,notes:[]};t.clips.push(c);selClip=c.id;commit();showTab('editor')}
  else{selClip=null;seek(Math.max(0,Math.round(step)))}
- selChanged()});
+ selChanged()}
 tl.addEventListener('pointermove',e=>{if(!drag)return;const r=tl.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
  if(drag.wait){if(Math.abs(x-drag.x0)>8&&Math.abs(x-drag.x0)>Math.abs(y-drag.y0)){drag.wait=false;try{tl.setPointerCapture(drag.pid)}catch(err){}}else{if(Math.abs(y-drag.y0)>8)drag=null;return}}
  e.preventDefault();const dx=(x-drag.x0)/PX,{cl}=drag,aud=drag.t.kind==='audio',sn=v=>aud?snapA(v,e):Math.round(v/4)*4,sd=stepDur(),b=aud&&BUF[cl.buf],maxL=b?(b.duration-(cl.off||0))/sd:1e9;
@@ -1092,7 +1108,7 @@ tl.addEventListener('pointermove',e=>{if(!drag)return;const r=tl.getBoundingClie
   if(nt&&nt!==drag.t&&nt.kind===drag.t.kind){drag.t.clips=drag.t.clips.filter(c=>c!==cl);nt.clips.push(cl);drag.t=nt;selTrack=nt.id;renderHeads()}}
  drag.moved=true;drawTL()});
 const endDrag=()=>{if(drag){const m=drag.moved;drag=null;if(m)commit();else renderClipbar()}};
-tl.addEventListener('pointerup',endDrag);tl.addEventListener('pointercancel',()=>{drag=null});
+tl.addEventListener('pointerup',endDrag);tl.addEventListener('pointercancel',()=>{drag=null;tapT=null});
 tl.addEventListener('dblclick',()=>{const t=curTrack();if(curClip()&&t&&t.kind!=='audio')showTab('editor')});
 
 /* ---------- clip toolbar ---------- */
@@ -1639,7 +1655,7 @@ function start(d){let p=d&&d.project,pid=d&&d.pid;
  const fresh=!p||!Array.isArray(p.tracks);project=migrate(fresh?demo():p);if(!project.title||project.title==='My first beat')project.title=project.title||'My first song';
  lastSaved=snap();selTrack=project.tracks[0]?.id||null;selClip=null;let fromStore=false;try{fromStore=localStorage.getItem(PJ(curPid))===snap()}catch(e){}if(fresh||!fromStore)saveNow();else{savedSnap=snap();updSave()}
  renderLoops();changed(true);sizeMeter();showTab('sound');selChanged();setPlayBtn();updTime();requestAnimationFrame(frame);loadBuffers();
- if(fresh)toast('Welcome to SauceLab. Tap the red button to record, or Play to hear the sample beat.',6000)}
+ if(fresh){const w=()=>{if(document.body.dataset.view==='studio'){toast('Welcome to SauceLab. Tap the red button to record, or Play to hear the sample beat.',6000);return true}};if(!w()){const o=new MutationObserver(()=>{if(w())o.disconnect()});o.observe(document.body,{attributes:true,attributeFilter:['data-view']})}}}
 const _sm=setMode;
 window.claude?.hot?.snapshot?.(()=>({project,pid:curPid}));
 window.SL={showLoader,hideLoader,get dirty(){return isDirty()},revert,workCopy,recoverWork,discardWork,makeArtistDemo,importProjectJSON,get savedJSON(){try{return localStorage.getItem(PJ(curPid))}catch(e){return null}},get tab(){return curTab},showTab:n=>showTab(n),get project(){return project},get pid(){return curPid},open:openProject,create:newProject,save:saveNow,refresh:()=>changed(true),toast,esc,I,nid,IDB,BUF,
