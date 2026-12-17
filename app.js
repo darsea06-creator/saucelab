@@ -29,7 +29,7 @@ const mini=document.createElement('div');mini.id='mini';mini.hidden=true;documen
 const artIn=document.createElement('input');artIn.type='file';artIn.accept='image/*';artIn.hidden=true;document.body.appendChild(artIn);
 const VIEWS=['home','studio','library','notes'];
 function go(v){if(!VIEWS.includes(v))v='home';document.body.dataset.view=v;nav.querySelectorAll('a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);a.toggleAttribute('aria-current',a.dataset.v===v)});
- VIEWS.forEach(k=>{const el=$('v-'+k);if(el)el.hidden=k!==v});if(v==='home')renderHome();if(v==='library')renderLib();if(v==='notes')renderNotes();if(v==='studio'){S.refresh();dispatchEvent(new Event('resize'))}
+ VIEWS.forEach(k=>{const el=$('v-'+k);if(el)el.hidden=k!==v});if(v==='home')renderHome();if(v==='library')renderLib();if(v==='notes')renderNotes();if(v==='studio'){S.refresh();dispatchEvent(new Event('resize'));if(S.tab==='lyrics')renderStudioLyrics()}
  if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);views.scrollTop=0}
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 
@@ -278,12 +278,12 @@ function openNote(id,keepScroll){for(const k in ST){clearTimeout(ST[k]);delete S
   <div class="tool"><h3>Drafts <button id="dSave">Save draft</button></h3><div class="rows">${n.drafts.map((d,i)=>`<div class="row1" style="cursor:default"><span class="num">${n.drafts.length-i}</span><div><b>${esc(d.title||n.title||'Draft')}</b><small>${fmtDate(d.at)} ${new Date(d.at).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}</small></div><div class="acts"><button data-dres="${i}" style="width:auto;padding:0 10px">Restore</button><button data-ddel="${i}" aria-label="Delete draft">${ic('x')}</button></div></div>`).join('')||'<small class="dim">Save versions of this song to compare or go back to.</small>'}</div></div>
  </div></div>`;
  renderSections(n);renderNotesList();bindNote(n.id);if(!keepScroll)views.scrollTop=0}
-function renderSections(n){const el=$('nSecs');if(!el)return;
+function renderSections(n,el){el=el||$('nSecs');if(!el||!n)return;const main=el.id==='nSecs';
  el.innerHTML=n.sections.map((s,i)=>{const lines=s.text.split('\n'),bars=lines.filter(l=>l.trim()).length,sy=lines.map(lineSyl).filter(Boolean),avg=sy.length?Math.round(sy.reduce((a,b)=>a+b)/sy.length):0;
-  return`<div class="secn" data-si="${i}" style="--sc:${SCOL[s.type]||'#9b99a6'}" id="sec${i}"><div class="sh"><select data-st aria-label="Section type">${SECT.map(x=>`<option${x===s.type?' selected':''}>${x}</option>`).join('')}</select><button data-sa="fav" title="Save the line your cursor is on">★ Line</button><button data-sa="fmt" title="Tidy spacing and capitalize lines">Clean up</button><button data-sa="up" aria-label="Move section up">${ic('up')}</button><button data-sa="down" aria-label="Move section down">${ic('down')}</button><button data-sa="del" aria-label="Delete section">${ic('trash')}</button><span class="st" data-stat>${bars} bars${avg?' · ~'+avg+' syllables/line':''}</span></div>
+  return`<div class="secn" data-si="${i}" style="--sc:${SCOL[s.type]||'#9b99a6'}"${main?` id="sec${i}"`:''}><div class="sh"><select data-st aria-label="Section type">${SECT.map(x=>`<option${x===s.type?' selected':''}>${x}</option>`).join('')}</select><button data-sa="fav" title="Save the line your cursor is on">★ Line</button><button data-sa="fmt" title="Tidy spacing and capitalize lines">Clean up</button><button data-sa="up" aria-label="Move section up">${ic('up')}</button><button data-sa="down" aria-label="Move section down">${ic('down')}</button><button data-sa="del" aria-label="Delete section">${ic('trash')}</button><span class="st" data-stat>${bars} bars${avg?' · ~'+avg+' syllables/line':''}</span></div>
   <div class="lyrwrap"><textarea class="lyr" data-ly wrap="off" spellcheck="true" placeholder="${s.type==='Hook'?'Write your hook…':'Write your '+s.type.toLowerCase()+'…'}" aria-label="${s.type} lyrics">${esc(s.text)}</textarea><div class="gut" data-gut aria-hidden="true"></div></div></div>`}).join('')+
   `<div class="btnrow">${SECT.slice(0,6).map(x=>`<button data-addsec="${x}">+ ${x}</button>`).join('')}</div>`;
- el.querySelectorAll('.secn').forEach(sec=>{const ta=sec.querySelector('[data-ly]');gutter(n,sec);ta.style.height=Math.max(130,ta.scrollHeight+4)+'px'});renderStruct(n)}
+ el.querySelectorAll('.secn').forEach(sec=>{const ta=sec.querySelector('[data-ly]');gutter(n,sec);ta.style.height=Math.max(130,ta.scrollHeight+4)+'px'});if(main)renderStruct(n)}
 function gutter(n,sec){const ta=sec.querySelector('[data-ly]'),g=sec.querySelector('[data-gut]'),fav=new Set(n.favs.map(x=>x.trim()));g.innerHTML=ta.value.split('\n').map(l=>l.trim()?(fav.has(l.trim())?'<span class="f">★</span>':'')+lineSyl(l):'').join('\n');g.scrollTop=ta.scrollTop}
 function renderStruct(n){const el=$('nStruct');if(el)el.innerHTML=n.sections.length>1?n.sections.map((s,i)=>`<button data-jump="${i}" style="--sc:${SCOL[s.type]}">${esc(s.type)}</button>`).join(''):''}
 function bindNote(id){const ed=$('nEd'),N=()=>getNote(id);
@@ -338,6 +338,39 @@ function memoMenu(id,mid){openModal(`<h2>Voice memo</h2><div class="mlist2"><but
  if(a.dataset.a==='song'){if(!r)return;const n=getNote(id);try{const buf=await S.ensureAC().decodeAudioData(await r.blob.arrayBuffer());if(n.project&&P.get(n.project)&&n.project!==S.pid)S.open(n.project);else if(!n.project){const pid=S.create(n.title||'Untitled song');updNote(id,x=>x.project=pid,true)}S.addBufferTrack(buf,'Memo');go('studio');S.toast('Memo added as a track')}catch(err){S.toast('Could not open that memo')}}
  else if(a.dataset.a==='dl'){if(r)S.saveFile('voice-memo.'+(r.blob.type.includes('mp4')?'m4a':'webm'),r.blob,r.blob.type)}
  else if(await confirmBox('Delete this memo?','It can’t be undone.')){S.IDB.del('memo:'+mid);updNote(id,n=>n.memos=n.memos.filter(x=>x.id!==mid),true);openNote(id,true)}})}
+
+/* ---------- lyrics panel inside the Studio ---------- */
+async function rhymeWords(w,mode){const q=mode==='ml'?'ml':'rel_'+mode,r=await fetch(`https://api.datamuse.com/words?${q}=${encodeURIComponent(w.toLowerCase())}&max=60`),j=await r.json();return j.map(x=>String(x.word)).filter(x=>/^[\w' -]{1,30}$/.test(x))}
+function insertWord(word){const ta=lastTa;if(ta&&document.body.contains(ta)){const p=ta.selectionStart,v=ta.value,ins=(p&&!/\s$/.test(v.slice(0,p))?' ':'')+word;ta.value=v.slice(0,p)+ins+v.slice(ta.selectionEnd);ta.selectionStart=ta.selectionEnd=p+ins.length;ta.focus();ta.dispatchEvent(new Event('input',{bubbles:true}))}
+ else navigator.clipboard?.writeText(word).then(()=>S.toast('Copied “'+word+'”')).catch(()=>{})}
+function attachSecHandlers(root,id,o){const N=()=>getNote(id),T={},st=t=>{const s=$(o.saved);if(s)s.textContent=t};
+ const stat=(sec,v)=>{const lines=v.split('\n'),bars=lines.filter(l=>l.trim()).length,sy=lines.map(lineSyl).filter(Boolean),avg=sy.length?Math.round(sy.reduce((a,b)=>a+b)/sy.length):0,el=sec.querySelector('[data-stat]');if(el)el.textContent=bars+' bars'+(avg?' · ~'+avg+' syllables/line':'')};
+ root.addEventListener('input',e=>{const ta=e.target.closest('[data-ly]');if(!ta)return;const sec=ta.closest('.secn'),i=+sec.dataset.si;ta.style.height=Math.max(130,ta.scrollHeight+4)+'px';st('Saving…');gutter({favs:(N()||{favs:[]}).favs},sec);
+  clearTimeout(T[i]);T[i]=setTimeout(()=>{updNote(id,n=>{if(n.sections[i])n.sections[i].text=ta.value.slice(0,20000)},true);st('Saved');stat(sec,ta.value)},350)});
+ root.addEventListener('scroll',e=>{const ta=e.target;if(ta.matches&&ta.matches('[data-ly]'))ta.closest('.secn').querySelector('[data-gut]').scrollTop=ta.scrollTop},true);
+ root.addEventListener('focusin',e=>{if(e.target.matches('[data-ly]'))lastTa=e.target});
+ root.addEventListener('change',e=>{const s=e.target.closest('[data-st]');if(!s)return;const i=+s.closest('.secn').dataset.si;updNote(id,n=>n.sections[i].type=s.value,true);o.refresh()});
+ root.addEventListener('click',async e=>{const t=e.target,sa=t.closest('[data-sa]');
+  if(sa){const sec=sa.closest('.secn'),i=+sec.dataset.si,k=sa.dataset.sa,ta=sec.querySelector('[data-ly]');
+   if(k==='fav'){const v=ta.value,p=ta.selectionStart,line=v.slice(v.lastIndexOf('\n',p-1)+1,(v.indexOf('\n',p)+1||v.length+1)-1).trim();if(!line)return S.toast('Put your cursor on a line first');updNote(id,n=>{if(!n.favs.includes(line))n.favs.push(line)},true);gutter(N(),sec);return S.toast('Saved to favorite lines')}
+   if(k==='fmt'){const v=ta.value.split('\n').map(l=>l.replace(/\s+/g,' ').trim()).map(l=>l?l.charAt(0).toUpperCase()+l.slice(1):'').join('\n').replace(/\n{3,}/g,'\n\n').trim();updNote(id,n=>n.sections[i].text=v,true);return o.refresh()}
+   if(k==='up'||k==='down'){const j=i+(k==='up'?-1:1);if(j<0||j>=N().sections.length)return;updNote(id,n=>{[n.sections[i],n.sections[j]]=[n.sections[j],n.sections[i]]},true);return o.refresh()}
+   if(k==='del'){if(ta.value.trim()&&!await confirmBox('Delete this '+N().sections[i].type.toLowerCase()+'?','Its lyrics are removed. Save a draft in Notes first if you might want them back.'))return;updNote(id,n=>n.sections.splice(i,1),true);return o.refresh()}}
+  const as=t.closest('[data-addsec]');if(as){updNote(id,n=>n.sections.push({type:as.dataset.addsec,text:''}),true);o.refresh();const all=root.querySelectorAll('[data-ly]');if(all.length)all[all.length-1].focus()}})}
+const lyricsFor=pid=>notes().filter(n=>n.project===pid).sort((a,b)=>b.updated-a.updated)[0];
+function renderStudioLyrics(){const el=$('p-lyrics');if(!el)return;const pid=S.pid,n=lyricsFor(pid),title=S.project.title||'Untitled song';
+ if(!n){const others=notes().filter(x=>!x.project);
+  el.innerHTML=`<div class="lyempty"><b>Lyrics for “${esc(title)}”</b><span class="dim">Write while you record. These lyrics stay linked to this song, and they show up in Notes too.</span><div class="btnrow"><button class="cta" id="lyNew">${ic('notes')}Start writing</button>${others.length?`<select id="lyLink" aria-label="Link an existing note"><option value="">Or link a note you already wrote…</option>${others.map(x=>`<option value="${x.id}">${esc(x.title||'Untitled note')}</option>`).join('')}</select>`:''}</div></div>`;
+  $('lyNew').onclick=()=>{newNote({title,project:pid});renderStudioLyrics()};const l=$('lyLink');if(l)l.onchange=()=>{if(l.value){updNote(l.value,x=>x.project=pid,true);renderStudioLyrics();S.toast('Note linked to this song')}};return}
+ el.innerHTML=`<div class="lyhead"><b>${esc(n.title||title)}</b><span class="saved" id="lySaved">Saved</span><span style="flex:1"></span><div class="lyrhy"><input type="search" id="lyW" placeholder="Rhyme a word" aria-label="Rhyme a word"><button id="lyFind">Rhymes</button></div><button id="lyFull">${ic('notes')}Open in Notes</button></div><div class="wchips" id="lyOut" hidden></div><div class="lysecs" id="lySecs"></div>`;
+ renderSections(n,$('lySecs'));attachSecHandlers($('lySecs'),n.id,{saved:'lySaved',refresh:()=>renderSections(getNote(n.id),$('lySecs'))});
+ $('lyFull').onclick=()=>{go('notes');openNote(n.id)};
+ const out=$('lyOut'),find=async()=>{let w=$('lyW').value.trim();if(!w&&lastTa&&document.body.contains(lastTa)){const v=lastTa.value,p=lastTa.selectionStart,a=v.slice(0,p).match(/[\w']+$/),b=v.slice(p).match(/^[\w']+/);w=((a?a[0]:'')+(b?b[0]:'')).trim();$('lyW').value=w}
+  out.hidden=false;if(!w){out.innerHTML='<small class="dim">Type a word, or put your cursor on one.</small>';return}out.innerHTML='<small class="dim">Searching…</small>';
+  try{const ws=await rhymeWords(w,'rhy');out.innerHTML=ws.length?ws.map(x=>`<button data-word="${esc(x)}" title="Insert">${esc(x)}</button>`).join(''):'<small class="dim">No rhymes found. Try another word.</small>'}catch(e){out.innerHTML='<small class="dim">The rhyme finder needs an internet connection. It works on the SauceLab website.</small>'}};
+ $('lyFind').onclick=find;$('lyW').onkeydown=e=>{if(e.key==='Enter')find()};out.onclick=e=>{const w=e.target.closest('[data-word]');if(w)insertWord(w.dataset.word)}}
+addEventListener('sl-tab',e=>{if(e.detail==='lyrics')renderStudioLyrics()});
+addEventListener('sl-open',()=>{if(S.tab==='lyrics')renderStudioLyrics()});
 
 /* ---------- boot ---------- */
 purgeTrash();addEventListener('sl-projects',()=>{if(document.body.dataset.view==='home')renderHome()});
