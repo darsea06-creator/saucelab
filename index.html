@@ -97,7 +97,7 @@ body.pro #meter{width:90px;height:8px}
 <div class="transport" id="transport">
   <div class="tgrp"><div class="time" id="time">00:00.0<small id="bars">Bar 1 · Beat 1</small></div><canvas id="meter" width="90" height="44" aria-hidden="true"></canvas></div>
   <div class="tgrp tc">
-    <button id="bMixP" class="rnd phone-only" aria-label="Mixer"></button>
+    <button id="bMixP" class="rnd" aria-label="Mixer" title="Mixer"></button>
     <button id="bUndoP" class="rnd phone-only" aria-label="Undo"></button>
     <button id="bStop" class="rnd" title="Back to start" aria-label="Back to start"></button>
     <button id="bPlay" class="play" aria-label="Play"></button>
@@ -433,7 +433,7 @@ body:not([data-view=studio]) #cutPill{display:none}
 .bvol::-moz-range-track{height:4px;border-radius:2px;background:rgba(255,255,255,.35)}.bvol::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#fff;border:0}
 .brow .vdb{font:700 11px ui-monospace,monospace;min-width:52px;text-align:right;opacity:.9;color:#fff}
 .bpan .knob{width:44px;padding:0;gap:0;--kc:#fff}.bpan .knob svg{width:34px;height:34px}.bpan .knob b{display:none}.bpan .knob output{font-size:9px;color:#fff}
-.bmrow{display:flex!important;align-items:center;gap:12px;padding:12px 14px!important;border-radius:12px!important;background:var(--panel2)!important;border:1px solid var(--line)!important;text-align:left;min-height:54px;width:auto!important}
+.bmrow{display:flex!important;justify-content:flex-start!important;align-items:center;gap:12px;padding:12px 14px!important;border-radius:12px!important;background:var(--panel2)!important;border:1px solid var(--line)!important;text-align:left;min-height:54px;width:auto!important}
 .bmrow span{display:grid}.bmrow b{font-size:14px}.bmrow small{color:var(--dim);font-weight:700}
 .bmi{width:34px;height:34px;border-radius:10px;display:grid!important;place-items:center;background:#0f0e12}.bmi svg{width:19px;height:19px}
 .bmrow.mv .bvol{accent-color:var(--acc)}.bmrow.mv .vdb{color:var(--dim)}
@@ -464,6 +464,10 @@ body:not([data-view=studio]) #cutPill{display:none}
  #bUndoP,#bRedoP{display:grid!important;place-items:center}
 }
 body:not(.pro) #ptools{--pill:1}
+
+#bMixP{display:grid;place-items:center}
+@media(min-width:701px){.transport .tgrp:first-child{gap:12px}#bMixP{width:42px;height:42px}}
+#bMixP.on{background:var(--acc)!important;color:#1a0703!important;border-color:var(--acc)!important}
 /* ===== phone studio (BandLab-style workflow, SauceLab look) ===== */
 .phone-only{display:none!important}
 .slot.flash{animation:slflash .9s}@keyframes slflash{30%{box-shadow:0 0 0 3px #ff7ab6}}
@@ -683,7 +687,6 @@ body:not(.pro) #ptools{--pill:1}
     <button data-tab="editor" class="prod-only">Piano roll</button>
     <button data-tab="sound">Effects</button>
     <button data-tab="lib" data-s="Presets" data-p="Presets">Presets</button>
-    <button data-tab="mixer" data-s="Mix" data-p="Mixer">Mix</button>
     <button data-tab="auto" class="pro-only">Automation</button>
     <button data-tab="lyrics">Lyrics</button>
     <button data-tab="master">Mastering</button>
@@ -1679,7 +1682,7 @@ function autoPitch(){const t=curTrack();if(!t||t.kind!=='audio'||t.role==='beat'
 function openDock(n){showTab(n);if(isPhone()){document.body.classList.add('dsheet');$('dockBg').hidden=false}}
 function closeDock(){document.body.classList.remove('dsheet');$('dockBg').hidden=true}
 function updPt(){const t=curTrack(),f=$('ptFx');if(f&&t)f.textContent=t.kind==='bus'?'':presetName(t);document.querySelectorAll('#ptools [data-pt=pitch]').forEach(b=>b.hidden=!(t&&t.kind==='audio'&&t.role!=='beat'))}
-function showTab(n){if((n==='rack'||n==='auto')&&!isPro())n='sound';if((n==='rack'||n==='editor')&&project.type==='artist')n='sound';if(n==='loops')n='lib';if(n==='lib')setTimeout(renderLib);if(n==='auto')setTimeout(renderAuto);if(n==='mixer')renderMixer();curTab=n;document.querySelectorAll('#tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));['editor','sound','loops','mixer','master','rack','lib','auto','lyrics'].forEach(k=>$('p-'+k).hidden=k!==n);if(n==='editor')drawPR();if(n==='rack')renderRack();dispatchEvent(new CustomEvent('sl-tab',{detail:n}))}
+function showTab(n){setTimeout(()=>{const mb=$('bMixP');if(mb)mb.classList.toggle('on',curTab==='mixer')});if((n==='rack'||n==='auto')&&!isPro())n='sound';if((n==='rack'||n==='editor')&&project.type==='artist')n='sound';if(n==='loops')n='lib';if(n==='lib')setTimeout(renderLib);if(n==='auto')setTimeout(renderAuto);if(n==='mixer')renderMixer();curTab=n;document.querySelectorAll('#tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));['editor','sound','loops','mixer','master','rack','lib','auto','lyrics'].forEach(k=>$('p-'+k).hidden=k!==n);if(n==='editor')drawPR();if(n==='rack')renderRack();dispatchEvent(new CustomEvent('sl-tab',{detail:n}))}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)});
 const isPro=()=>!!project.pro;
 function setMode(){const pro=isPro(),art=project.type==='artist';document.body.dataset.session=art?'artist':'producer';const sb=$('bSess');if(sb){sb.textContent=art?'Artist session':'Producer session';sb.classList.toggle('isart',art)}updSave();document.body.classList.toggle('pro',pro);PAL=pro?PALS.p:PALS.s;RH=pro?54:76;document.body.style.setProperty('--rh',RH+'px');
@@ -1750,7 +1753,8 @@ document.querySelectorAll('#ptools .pti').forEach(s=>s.innerHTML=I(s.dataset.i)|
 $('ptools').onclick=e=>{const b=e.target.closest('[data-pt]');if(!b)return;const k=b.dataset.pt;if(k==='settings'){$('bSet').click();return}
  if(k==='pitch'){autoPitch();return}
  openDock(k)};
-$('bMixP').onclick=()=>openDock('mixer');$('bUndoP').innerHTML=I('undo');$('bRedoP').innerHTML=I('redo');$('bUndoP').onclick=()=>$('bUndo').click();$('bRedoP').onclick=()=>$('bRedo').click();
+let preMix='sound';$('bMixP').onclick=()=>{if(curTab==='mixer'&&(!isPhone()||document.body.classList.contains('dsheet'))){if(isPhone())closeDock();else showTab(preMix);return}preMix=curTab;openDock('mixer')};
+{const mb=$('bMixP'),tc=mb.parentElement,lg=document.querySelector('.transport .tgrp'),place=()=>{if(isPhone()){if(mb.parentElement!==tc)tc.prepend(mb)}else if(mb.parentElement!==lg)lg.prepend(mb)};place();phoneQ.addEventListener('change',place)}$('bUndoP').innerHTML=I('undo');$('bRedoP').innerHTML=I('redo');$('bUndoP').onclick=()=>$('bUndo').click();$('bRedoP').onclick=()=>$('bRedo').click();
 {const bl=document.querySelector('.transport .bpm'),home=bl.parentElement,pt=$('ptools'),place=()=>{if(isPhone()){if(bl.parentElement!==pt)pt.appendChild(bl)}else if(bl.parentElement!==home)home.appendChild(bl)};place();phoneQ.addEventListener('change',place)}$('heads').addEventListener('click',e=>{const f=e.target.closest('[data-fxb]');if(f&&isPhone()){e.stopPropagation();selTrack=f.dataset.fxb;selChanged();openDock('sound')}},true);
 const setPat=on=>{patMode=on;$('bPat').classList.toggle('on',on);$('bSong').classList.toggle('on',!on);if(on&&!curClip())toast('PAT mode: select a pattern or clip to loop it',2200)};$('bPat').onclick=()=>setPat(true);$('bSong').onclick=()=>setPat(false);
 {const g=$('dockGrip'),dk=g.parentElement,setH=v=>{if(v){dk.style.flex=`0 0 ${v}px`;dk.style.height=v+'px'}else{dk.style.flex='';dk.style.height=''}};let sh=0;try{sh=+localStorage.getItem('saucelab-dockh')||0}catch(e){}if(sh&&!isPhone())setH(sh);

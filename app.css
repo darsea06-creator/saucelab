@@ -259,3 +259,17 @@ body.has-player[data-view=studio] .transport{margin-bottom:64px}
 
 .newcard{display:grid;place-content:center;justify-items:center;gap:8px;aspect-ratio:1;border:1.5px dashed var(--line);border-radius:12px;background:none;color:var(--dim);font-weight:700}
 .newcard span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);color:var(--acc)}
+
+/* ===== premium pass ===== */
+.art.cov{background-size:cover;background-position:center;font-size:0}
+.hero2{padding:6px 2px 22px}.hero2 h1{font-size:34px;letter-spacing:-.035em}.hero2 p{font-size:17px;color:#b6b4bf;font-weight:600}
+.sec h2{font-size:19px;letter-spacing:-.02em}
+.cont{border-radius:16px!important;background:#17161b!important;border:1px solid #232228!important}
+.pc .art{border-radius:10px}
+.navplus{box-shadow:none!important;width:48px!important;height:48px!important}
+#nav{background:rgba(14,13,17,.92)!important;backdrop-filter:blur(14px);border-top:1px solid #1f1e24!important}
+#nav a span{font-size:10.5px;font-weight:700;letter-spacing:.01em}
+#nav a.on{background:none!important;color:var(--ink)}#nav a.on svg{color:var(--acc)}
+.badge{border-radius:6px!important;font-size:10px!important;letter-spacing:.04em;text-transform:uppercase}
+.empty2{border-style:solid!important;border-color:#1f1e24!important;background:#121115}
+.impban{background:#151419!important;border-color:#24232a!important}
