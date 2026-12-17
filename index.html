@@ -97,6 +97,7 @@ body.pro #meter{width:90px;height:8px}
 <div class="transport" id="transport">
   <div class="tgrp"><div class="time" id="time">00:00.0<small id="bars">Bar 1 · Beat 1</small></div><canvas id="meter" width="90" height="44" aria-hidden="true"></canvas></div>
   <div class="tgrp tc">
+    <button id="bMixP" class="rnd phone-only" aria-label="Mixer"></button>
     <button id="bStop" class="rnd" title="Back to start" aria-label="Back to start"></button>
     <button id="bPlay" class="play" aria-label="Play"></button>
     <button id="bRec" class="recb" title="Record (R)" aria-label="Record"></button>
@@ -142,9 +143,18 @@ body.pro .head.sel::before{display:none}
 #tl{display:block;touch-action:pan-y}
 @media(max-width:700px){.arr,body.pro .arr{grid-template-columns:118px minmax(0,1fr)}.hb,.kind{display:none!important}.av{width:30px;height:30px}.head{gap:6px;padding:0 4px 0 6px;grid-template-columns:auto minmax(0,1fr)}#bExport span{display:none}.seg button{padding:0 10px}}
 </style>
+<div id="ptools" class="phone-only" role="toolbar" aria-label="Track tools">
+  <button data-pt="sound"><span class="pti" data-i="fx"></span><span>Effects</span><small id="ptFx"></small></button>
+  <button data-pt="pitch"><span class="pti" data-i="tune"></span><span>AutoPitch</span></button>
+  <button data-pt="lib"><span class="pti" data-i="list"></span><span>Sounds</span></button>
+  <button data-pt="lyrics"><span class="pti" data-i="notes"></span><span>Lyrics</span></button>
+  <button data-pt="editor" class="prod-only"><span class="pti" data-i="keys"></span><span>Piano roll</span></button>
+  <button data-pt="master"><span class="pti" data-i="master"></span><span>Master</span></button>
+</div>
+<div id="dockBg" class="phone-only" hidden></div>
 <main class="arr" id="arr">
   <div class="heads">
-    <div class="rulerpad"><button id="bAddTrack">+ Track</button></div>
+    <div class="rulerpad"><button id="bAddTrack">+ Track</button><span id="ptime" class="phone-only">00:00.0</span></div>
     <div id="heads"></div>
   </div>
   <div class="tl" id="tlWrap"><canvas id="tl"></canvas></div>
@@ -157,6 +167,65 @@ body.pro .head.sel::before{display:none}
 #clipbar label{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--dim)}
 #clipbar input[type=range]{width:90px}
 #clipbar .del{color:#ff6b5b}
+
+/* ===== phone studio (BandLab-style workflow, SauceLab look) ===== */
+.phone-only{display:none!important}
+.slot.flash{animation:slflash .9s}@keyframes slflash{30%{box-shadow:0 0 0 3px #ff7ab6}}
+@media(max-width:700px){
+ .phone-only{display:revert!important}
+ body:not([data-view=studio]) :is(#ptools,#dockBg,#dockX){display:none!important}
+ .songt{min-width:0;flex:1 1 auto}.seg button{padding:0 9px!important;font-size:12px}#dockBg[hidden]{display:none!important}
+ header.top{order:0}.arr{order:2}#clipbar{order:3}#ptools{order:4}.transport{order:5}
+ .arr{flex:1 1 auto;min-height:0;grid-template-columns:74px minmax(0,1fr)!important}
+ .head{grid-template-columns:1fr!important;justify-items:center;text-align:center;padding:6px 2px!important;gap:2px!important}
+ .head .hv,.head .kind,.head .hb{display:none!important}
+ .head .nm{font-size:10.5px!important;text-align:center;width:66px;padding:0!important;pointer-events:none;background:none!important;border:0!important}
+ .head .av{width:34px!important;height:34px!important}
+ .head.sel{box-shadow:inset 3px 0 0 var(--c)}
+ .rulerpad{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:0}
+ #bAddTrack{font-size:0!important;width:28px;height:22px;min-height:0!important;padding:0!important;border-radius:8px}
+ #bAddTrack::before{content:'+';font-size:16px;font-weight:800}
+ #ptime{display:block!important;font:700 11px ui-monospace,monospace;color:var(--dim)}
+ .addrow{font-size:0!important}.addrow::before{content:'+';font-size:20px}
+ /* tool row */
+ #ptools{display:flex!important;gap:6px;padding:8px 8px 4px;overflow-x:auto;background:var(--panel);border-top:1px solid var(--line);scrollbar-width:none}
+ #ptools::-webkit-scrollbar{display:none}
+ #ptools button{flex:none;display:flex;align-items:center;gap:6px;min-height:38px;padding:0 12px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);font-weight:700;font-size:13px;white-space:nowrap}
+ #ptools button[hidden]{display:none}
+ #ptools small{color:var(--acc);font-weight:700;max-width:90px;overflow:hidden;text-overflow:ellipsis}
+ #ptools svg{width:17px;height:17px}
+ body[data-session=artist] #ptools .prod-only{display:none}
+ /* transport: one row */
+ .transport{flex-wrap:nowrap!important;justify-content:space-between;padding:6px 10px calc(8px + env(safe-area-inset-bottom))!important;border-top:0!important;border-bottom:0!important}
+ .transport .tgrp:first-child,#meter,#bCount,#bMon{display:none!important}
+ .transport .tgrp{gap:6px!important}
+ .transport .tc{flex:1;justify-content:space-around}
+ .transport .play,.transport .recb{width:54px!important;height:54px!important}
+ .transport .bpm{font-size:0;padding:0 6px!important;gap:0}.transport .bpm input{width:48px;font-size:13px;-moz-appearance:textfield}.transport .bpm input::-webkit-inner-spin-button{display:none}
+ .transport .bpm::after{content:'BPM';font-size:9px;color:var(--dim);margin-left:2px}
+ /* floating clip toolbar */
+ #clipbar{flex:none!important;align-items:center!important;margin:0 8px 6px;border:1px solid var(--line)!important;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.45);flex-wrap:nowrap!important;overflow-x:auto;padding:6px 8px!important}
+ #clipbar button{flex:none;min-height:40px;height:40px;display:flex;align-items:center;gap:5px;padding:0 10px;font-size:12.5px}#clipbar svg{width:17px;height:17px;flex:none}#clipbar input[type=range]{width:80px}#clipbar label{flex:none}#clipbar .lbl,#clipbar .dim{display:none!important}
+ /* panels slide up as a sheet */
+ .dock{position:fixed!important;left:0;right:0;bottom:0;height:min(70vh,620px);z-index:40;border-radius:20px 20px 0 0;border:1px solid var(--line);box-shadow:0 -12px 40px rgba(0,0,0,.5);transform:translateY(105%);transition:transform .22s ease;padding-bottom:env(safe-area-inset-bottom)}
+ body.dsheet .dock{transform:none}
+ .dock .tabs{position:relative;padding-top:16px!important}
+ .dock .tabs::before{content:'';position:absolute;top:6px;left:50%;width:40px;height:4px;margin-left:-20px;border-radius:2px;background:var(--line)}
+ #dockX{display:grid!important;place-items:center;position:fixed;right:10px;top:calc(100vh - min(70vh,620px) + 14px);z-index:41;width:34px;height:34px;min-height:0;padding:0;border-radius:50%;background:var(--panel2)}
+ body:not(.dsheet) #dockX{display:none!important}
+ .dock .tabs{padding-right:52px!important}
+ .dock #selName{display:none}
+ #dockBg{display:block!important;position:fixed;inset:0;z-index:39;background:rgba(0,0,0,.45)}
+ /* mixer as rows */
+ .mixer{flex-direction:column!important;overflow-x:visible!important}
+ .strip{width:auto!important;display:grid!important;grid-template-columns:1fr auto;grid-template-areas:"n r" "f f";border-top:1px solid var(--line)!important;border-left:4px solid var(--c)!important;gap:4px 8px!important;padding:8px 10px!important}
+ .strip .nmb{grid-area:n;text-align:left}.strip>small,.strip .pk,.strip .vdb,.strip .mtr,.strip select{display:none!important}
+ .strip .fz{grid-area:f;display:block!important;height:auto!important;min-height:0!important;padding:0!important;background:none!important}
+ .strip>*:not(.nmb):not(.fz):not(.row):not(.fxb):not([data-fxopen]){display:none!important}
+ .strip [data-fxopen]{grid-column:1/-1;justify-self:start;min-height:32px}
+ .strip .vfad{writing-mode:horizontal-tb!important;direction:ltr!important;width:100%!important;height:28px!important}
+ .strip .row{grid-area:r;display:flex;gap:6px}.strip .row button{min-width:38px;min-height:34px}
+}
 </style>
 <div id="clipbar" hidden></div>
 
@@ -314,6 +383,7 @@ body.pro .head.sel::before{display:none}
     <button data-tab="lyrics">Lyrics</button>
     <button data-tab="master">Mastering</button>
     <span class="sel" id="selName"></span>
+    <button id="dockX" class="phone-only" aria-label="Close panel">✕</button>
   </nav>
   <div class="pane" id="p-sound"></div>
   <div class="pane" id="p-editor" hidden>
@@ -380,6 +450,11 @@ const IC={play:'<path d="M7 4.5v15l13-7.5z"/>',pause:'<path d="M6 4h4v16H6zM14 4
  drums:'<ellipse cx="12" cy="8" rx="8" ry="3"/><path d="M4 8v7c0 1.7 3.6 3 8 3s8-1.3 8-3V8M7 3l3 4M17 3l-3 4"/>',b808:'<rect x="5" y="3" width="14" height="18" rx="3"/><circle cx="12" cy="14" r="4"/><circle cx="12" cy="7.5" r="1.3"/>',synth:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v9M12 5v9M16 5v9"/>',bus:'<path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="18" r="2"/>',audio:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4M9 21h6"/>',file:'<path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M9 15l3 3 3-3M12 11v7"/>'};
 IC.more='<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>';IC.power='<path d="M12 3v8"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/>';IC.list='<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>';IC.save='<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>';IC.check='<path d="M20 6L9 17l-5-5"/>';IC.sampler='<path d="M3 12h2l2-6 3 12 3-9 2 6 2-3h4"/>';IC.plus='<path d="M12 5v14M5 12h14"/>';IC.left='<path d="M15 18l-6-6 6-6"/>';IC.right='<path d="M9 18l6-6-6-6"/>';IC.import='<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>';IC.gear='<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>';IC.cut='<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/>';IC.paste='<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>';IC.tune='<path d="M3 17l4-8 4 5 4-9 6 12"/>';
 const I=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
+IC.fx='<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>';
+IC.tune='<path d="M3 17l4-8 4 5 4-9 6 12"/>';
+IC.master='<circle cx="12" cy="12" r="8"/><path d="M12 12l4-3"/><path d="M12 4v2M20 12h-2M6 12H4"/>';
+IC.keys='<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v9M12 5v9M16 5v9M8 14v5M12 14v5M16 14v5"/>';
+IC.mixer='<path d="M6 4v16M12 4v16M18 4v16"/><rect x="4" y="13" width="4" height="3" rx="1"/><rect x="10" y="7" width="4" height="3" rx="1"/><rect x="16" y="11" width="4" height="3" rx="1"/>';
 const SPB=16,RUL=34,CW=24,KW=74,KEY='aurora-studio-v1';let RH=76,PX=7;
 const DRUMS=['Kick','Snare','Clap','Hat','Open hat','Tom','Perc','Crash'];
 const NOTE=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
@@ -685,7 +760,7 @@ async function getMic(){if(micStream&&micStream.active)return micStream;
 function recTarget(){let t=curTrack();if(t&&t.kind==='audio')return t;
  t=project.tracks.find(x=>x.kind==='audio'&&!x.clips.length);if(t)return t;
  t=newTrack('audio',null,project.tracks.length);t.name='Voice '+(project.tracks.filter(x=>x.kind==='audio').length+1);project.tracks.splice(0,0,t);if(G){addTrackNodes(G,t);applyTrack(G,t)}return t}
-async function startRec(){if(rec)return stopRec();const c=ensureAC();if(playing)pause();
+async function startRec(){if(rec)return stopRec();try{if(!localStorage.getItem('saucelab-hp-tip')){localStorage.setItem('saucelab-hp-tip','1');toast('Tip: wear headphones so the beat doesn’t get recorded into your mic.')}}catch(e){}const c=ensureAC();if(playing)pause();
  let stream;try{stream=await getMic()}catch(e){recHelp(e);return}
  const t=recTarget();selTrack=t.id;selClip=null;
  const src=c.createMediaStreamSource(stream),r={t,src,chunks:[],peaks:[],sr:c.sampleRate,startStep:Math.floor(pos*4)/4};
@@ -1145,6 +1220,10 @@ $('p-rack').addEventListener('click',e=>{const b=e.target.closest('button');if(!
 
 /* ---------- tabs, mode, selection ---------- */
 let curTab='sound';
+const phoneQ=matchMedia('(max-width:700px)');const isPhone=()=>phoneQ.matches;
+function openDock(n){showTab(n);if(isPhone()){document.body.classList.add('dsheet');$('dockBg').hidden=false}}
+function closeDock(){document.body.classList.remove('dsheet');$('dockBg').hidden=true}
+function updPt(){const t=curTrack(),f=$('ptFx');if(f&&t)f.textContent=t.kind==='bus'?'':presetName(t);document.querySelectorAll('#ptools [data-pt=pitch]').forEach(b=>b.hidden=!(t&&t.kind==='audio'))}
 function showTab(n){if((n==='rack'||n==='auto')&&!isPro())n='sound';if((n==='rack'||n==='editor')&&project.type==='artist')n='sound';if(n==='loops')n='lib';if(n==='lib')setTimeout(renderLib);if(n==='auto')setTimeout(renderAuto);if(n==='mixer')renderMixer();curTab=n;document.querySelectorAll('#tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));['editor','sound','loops','mixer','master','rack','lib','auto','lyrics'].forEach(k=>$('p-'+k).hidden=k!==n);if(n==='editor')drawPR();if(n==='rack')renderRack();dispatchEvent(new CustomEvent('sl-tab',{detail:n}))}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)});
 const isPro=()=>!!project.pro;
@@ -1156,7 +1235,7 @@ $('mPro').onclick=()=>{if(isPro())return;project.pro=true;commit();showTab('rack
 $('songTitle').onchange=e=>{project.title=e.target.value.slice(0,60)||'My song';commit(true)};
 function updSel(){const t=curTrack(),c=curClip();$('selName').textContent=t?t.name+(c?' · bar '+(Math.floor(c.start/SPB)+1):''):''}
 let lastSelClip=null;
-function selChanged(){renderHeads();renderSound();updSel();drawTL();renderRack();renderClipbar();
+function selChanged(){updPt();renderHeads();renderSound();updSel();drawTL();renderRack();renderClipbar();
  if(selClip!==lastSelClip){lastSelClip=selClip;const t=curTrack(),c=curClip();if(t&&c&&t.kind!=='drums'&&t.kind!=='audio'){drawPR();const ps=c.notes.map(n=>n.p),mid=ps.length?ps.reduce((a,b)=>a+b)/ps.length:60;$('prWrap').scrollTop=Math.max(0,pitchToRow(t,Math.round(mid))*rowH(t)-90)}}
  if(!$('p-editor').hidden)drawPR()}
 
@@ -1212,6 +1291,13 @@ async function doExport(share){if(exporting)return;exporting=true;const nm=($('e
   else await saveFile(name,blob)}
  catch(e){toast('Export failed: '+(e&&e.message||'unknown error'),5000)}exporting=false}
 $('bExport').onclick=openExport;
+document.querySelectorAll('#ptools .pti').forEach(s=>s.innerHTML=I(s.dataset.i)||I('fx'));$('bMixP').innerHTML=I('mixer')||I('list');
+$('ptools').onclick=e=>{const b=e.target.closest('[data-pt]');if(!b)return;const k=b.dataset.pt;
+ if(k==='pitch'){const t=curTrack();if(t&&t.kind==='audio'){t.tune=t.tune||{on:false,key:'C',scale:'minor',speed:.1};if(!t.tune.on){t.tune.on=true;commit(true);ensureTuned(t);toast('AutoPitch on for '+t.name)}}openDock('sound');setTimeout(()=>{const s=$('tOn')?.closest('.slot');if(s){s.scrollIntoView({block:'nearest',inline:'start'});s.classList.add('flash');setTimeout(()=>s.classList.remove('flash'),900)}},60);renderSound();return}
+ openDock(k)};
+$('bMixP').onclick=()=>openDock('mixer');$('dockX').onclick=closeDock;$('dockBg').onclick=closeDock;
+phoneQ.addEventListener('change',()=>{if(!isPhone())closeDock()});
+{let sy=null;const tb=$('tabs');tb.addEventListener('touchstart',e=>{sy=e.touches[0].clientY},{passive:true});tb.addEventListener('touchend',e=>{if(sy!==null&&e.changedTouches[0].clientY-sy>70)closeDock();sy=null})}
 
 /* ---------- clipboard & right-click menu ---------- */
 let CLIPB=null;
@@ -1288,7 +1374,7 @@ let tt;function toast(s,ms=3000){const m=$('msg');m.textContent=s;m.classList.ad
 
 /* ---------- frame loop ---------- */
 const meter=$('meter'),mx=meter.getContext('2d'),mbuf=new Float32Array(1024);let mpk=0;
-function updTime(){const s=pos*stepDur();$('time').firstChild.textContent=fmtT(s);$('bars').textContent='Bar '+(Math.floor(pos/SPB)+1)+' · Beat '+(Math.floor(pos%SPB/4)+1)}
+function updTime(){const s=pos*stepDur();$('time').firstChild.textContent=fmtT(s);const pt=$('ptime');if(pt)pt.textContent=fmtT(s);$('bars').textContent='Bar '+(Math.floor(pos/SPB)+1)+' · Beat '+(Math.floor(pos%SPB/4)+1)}
 function frame(){
  if(playing&&AC){const now=AC.currentTime;while(queue.length>1&&queue[1].t<=now)queue.shift();const q=queue[0];if(q&&q.t<=now)pos=q.s+Math.min(1,(now-q.t)/stepDur());
   drawTL();if(curTab==='auto')drawAuto();if(!$('p-editor').hidden){const c=curClip();if(c&&pos>=c.start&&pos<cEnd(c))drawPR()}rackHL();

@@ -236,3 +236,12 @@ body.has-player[data-view=studio] .transport{margin-bottom:64px}
  body[data-view=studio] header.top .logo{display:none}
  body[data-view=studio] .transport{padding-bottom:max(8px,env(safe-area-inset-bottom))}
  body.has-player[data-view=studio] .transport{margin-bottom:0}}
+
+/* project page */
+.vsec{margin:22px 0 8px;font-size:15px;display:flex;gap:8px;align-items:baseline}.vsec small{color:var(--dim);font-weight:600}
+.vcur{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px;display:grid;gap:12px}
+.vrow{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center}.vrow .art{width:52px;height:52px;border-radius:10px}
+.vrow small,.vrow2 small{display:block;color:var(--dim)}
+.vcur .btnrow{display:flex;gap:8px;flex-wrap:wrap}.vcur .btnrow button{min-height:40px}
+.pill{width:auto!important;padding:0 12px!important;border:1px solid var(--line)!important;border-radius:999px!important;min-height:34px}
+.vrow2 .num{font-weight:800;color:var(--acc)}
