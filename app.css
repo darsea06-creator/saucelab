@@ -250,4 +250,12 @@ body.has-player[data-view=studio] .transport{margin-bottom:64px}
 /* home header (no duplicate shortcuts: + does that) */
 .hero2{padding:8px 2px 18px}.hero2 h1{margin:0;font-size:32px;font-weight:800;letter-spacing:-.03em}.hero2 p{margin:6px 0 0;color:var(--dim)}
 .hero2 b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#1a0703;font-size:15px;vertical-align:-3px}
-@media(max-width:800px){#nav{grid-template-columns:1fr 1fr 1fr!important}}
+
+
+.impban{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;padding:14px 16px;margin-bottom:16px;border-radius:14px;background:linear-gradient(120deg,color-mix(in srgb,var(--acc) 14%,var(--panel)),var(--panel));border:1px solid color-mix(in srgb,var(--acc) 30%,var(--line))}
+.impban>div{flex:1 1 260px;display:grid;gap:3px}.impban b{font-size:15px}.impban span{color:var(--dim);font-size:13px;line-height:1.4}
+.impban.slim{padding:10px 12px}.impban.slim>span{flex:1 1 220px}.impban.slim b{font-size:13px;color:var(--ink)}
+.impban button{min-height:38px}
+
+.newcard{display:grid;place-content:center;justify-items:center;gap:8px;aspect-ratio:1;border:1.5px dashed var(--line);border-radius:12px;background:none;color:var(--dim);font-weight:700}
+.newcard span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--panel2);color:var(--acc)}
