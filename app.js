@@ -22,7 +22,7 @@ const ic=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${NI[k]}</s
 const views=document.createElement('div');views.id='views';views.innerHTML='<section class="view" id="v-home"></section><section class="view" id="v-library" hidden></section><section class="view" id="v-notes" hidden></section>';
 document.body.insertBefore(views,document.body.firstChild);
 const nav=document.createElement('nav');nav.id='nav';nav.setAttribute('aria-label','Main');
-nav.innerHTML=`<div class="navlogo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c5 7 10 12.5 10 18a10 10 0 0 1-20 0C6 14.5 11 9 16 2z" fill="var(--acc)"/><path d="M11 20v2M14 16v10M17 18v6M20 15v8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div>`+[['home','Home'],['library','Library'],['+',''],['notes','Notes'],['convert','Convert']].map(([k,l])=>k==='+'?`<button class="navplus" id="navPlus" aria-label="Create">${ic('plus')}</button>`:k==='convert'?`<a href="#library" data-conv>${ic('conv')}<span>${l}</span></a>`:`<a href="#${k}" data-v="${k}">${ic(k==='library'?'lib':k)}<span>${l}</span></a>`).join('');
+nav.innerHTML=`<div class="navlogo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c5 7 10 12.5 10 18a10 10 0 0 1-20 0C6 14.5 11 9 16 2z" fill="var(--acc)"/><path d="M11 20v2M14 16v10M17 18v6M20 15v8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div>`+[['home','Home'],['+',''],['library','Library']].map(([k,l])=>k==='+'?`<button class="navplus" id="navPlus" aria-label="Create">${ic('plus')}</button>`:k==='convert'?`<a href="#library" data-conv>${ic('conv')}<span>${l}</span></a>`:`<a href="#${k}" data-v="${k}">${ic(k==='library'?'lib':k)}<span>${l}</span></a>`).join('');
 document.body.appendChild(nav);
 const modal=document.createElement('div');modal.className='amodal';modal.hidden=true;modal.innerHTML='<div class="box" role="dialog" aria-modal="true"></div>';document.body.appendChild(modal);
 const mini=document.createElement('div');mini.id='mini';mini.hidden=true;document.body.appendChild(mini);
@@ -163,13 +163,9 @@ function songCard(p){return`<div class="pc" data-open="${p.id}" role="button" ta
 function colCard(a){return`<div class="pc" data-col="${a.id}" role="button" tabindex="0">${artHTML(a)}<b>${esc(a.name)}</b><small>${a.type==='album'?'Album':'Playlist'} · ${a.items.length} songs</small></div>`}
 function renderHome(){const el=$('v-home'),ps=P.live().sort((a,b)=>(b.opened||b.updated||0)-(a.opened||a.updated||0)),last=ps[0],h=new Date().getHours(),hi=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
  const ns=notes().sort((a,b)=>b.updated-a.updated).slice(0,4),cols=A.all().slice(0,8),hist=LS.get(K.hist,[]).filter(x=>itemMeta(x)).slice(0,6);
- el.innerHTML=`<div class="hero"><div><h1>${hi}.</h1><p>What are we making today?</p></div><div class="qa">
-  <button data-q="new" style="--c:var(--acc)">${ic('plus')}New song<small>Start a blank project</small></button>
-  <button data-q="rec" style="--c:#ff3b30">${ic('mic')}Record vocals<small>Artist session over your beat</small></button>
-  <button data-q="note" style="--c:var(--acc2)">${ic('notes')}Write lyrics<small>Start a songwriting note</small></button>
-  <button data-q="conv" style="--c:#5cc8ff">${ic('conv')}Import & convert<small>Video or audio to MP3/WAV</small></button></div></div>
+ el.innerHTML=`<div class="hero2"><h1>${hi}.</h1><p>${last?'Pick up where you left off, or tap <b>+</b> to start something new.':'Tap <b>+</b> to start your first song.'}</p></div>
  ${last?`<div class="sec"><h2>Continue where you left off</h2></div><div class="cont">${artHTML(last)}<div><b>${esc(last.title||'Untitled song')}</b><small>${last.tracks||0} tracks · ${last.bpm||''} BPM · edited ${ago(last.updated)}</small></div><button class="cta" data-open="${last.id}">${ic('studio')}Open</button></div>`:''}
- <div class="sec"><h2>Recent songs</h2><button class="linkb" data-goto="library">See all</button></div>${ps.length?`<div class="hscroll">${ps.slice(0,10).map(songCard).join('')}</div>`:`<div class="empty2"><b>No songs yet</b>Start one and it shows up here.<br><button class="cta" data-q="new">New song</button></div>`}
+ <div class="sec"><h2>${last?'Other songs':'Recent songs'}</h2><button class="linkb" data-goto="library">See all</button></div>${ps.length>1?`<div class="hscroll">${ps.slice(1,11).map(songCard).join('')}</div>`:ps.length?`<p class="dim" style="margin:0">Your other songs show up here.</p>`:`<div class="empty2"><b>No songs yet</b>Start one and it shows up here.<br><button class="cta" data-q="new">New song</button></div>`}
  ${ns.length?`<div class="sec"><h2>Recent notes</h2><button class="linkb" data-goto="notes">All notes</button></div><div class="rows">${ns.map(n=>`<button class="row1" data-note="${n.id}"><div class="art gen" style="--h:${hue(n.title)};width:48px;height:48px;font-size:18px">${ic('notes')}</div><div><b>${esc(n.title||'Untitled note')}</b><small>${esc(noteSnippet(n))}</small></div><small>${ago(n.updated)}</small></button>`).join('')}</div>`:''}
  <div class="sec"><h2>Albums & playlists</h2><button class="linkb" data-newcol="album">+ New album</button></div>${cols.length?`<div class="hscroll">${cols.map(colCard).join('')}</div>`:`<div class="empty2"><b>Make your first album</b>Group finished songs into albums like “Chapter One”, or make playlists.<br><button data-newcol="album">New album</button></div>`}
  ${hist.length?`<div class="sec"><h2>Recently played</h2></div><div class="rows">${hist.map((x,i)=>{const m=itemMeta(x);return`<button class="row1" data-hist="${i}">${artHTML(m)}<div><b>${esc(m.title)}</b><small>${esc(m.sub)}</small></div><span>${ic('play')}</span></button>`}).join('')}</div>`:''}`}
@@ -183,7 +179,7 @@ $('v-home').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches(
 
 /* ---------- library ---------- */
 const lib={tab:'songs',filter:'all',album:null,proj:null,q:''};
-const LTABS={songs:'Songs',albums:'Albums',playlists:'Playlists',imported:'Imported audio',recent:'Recently played',convert:'Convert',trash:'Trash'};
+const LTABS={songs:'Songs',notes:'Notes',albums:'Albums',playlists:'Playlists',imported:'Imported audio',recent:'Recently played',convert:'Convert',trash:'Trash'};
 function renderLib(){const el=$('v-library');
  let body='';
  if(lib.proj&&P.get(lib.proj)&&!P.get(lib.proj).deleted)body=projectPage(P.get(lib.proj));else if(lib.album&&A.get(lib.album))body=albumPage(A.get(lib.album));
@@ -197,7 +193,7 @@ function renderLib(){const el=$('v-library');
  else if(lib.tab==='recent'){const h=LS.get(K.hist,[]).filter(x=>itemMeta(x));body=h.length?`<div class="rows">${h.map((x,i)=>{const m=itemMeta(x);return`<button class="row1" data-hist="${i}">${artHTML(m)}<div><b>${esc(m.title)}</b><small>${esc(m.sub)} · ${ago(x.at)}</small></div><span>${ic('play')}</span></button>`}).join('')}</div>`:`<div class="empty2"><b>Nothing played yet</b>Songs you play from your Library show up here.</div>`}
  else if(lib.tab==='trash'){const t=P.all().filter(p=>p.deleted);body=`<p class="dim" style="margin-top:0">Deleted songs stay here for 30 days, then they’re removed for good.</p>${t.length?`<div class="rows">${t.map(p=>`<div class="row1">${artHTML(p)}<div><b>${esc(p.title||'Untitled song')}</b><small>Deleted ${ago(p.deleted)} · ${Math.max(0,30-Math.floor((now()-p.deleted)/864e5))} days left</small></div><div class="acts" style="gap:6px"><button data-restore="${p.id}" style="width:auto;padding:0 12px;border:1px solid var(--line)">Restore</button><button data-kill="${p.id}" aria-label="Delete forever" style="color:#ff6b6b">${ic('trash')}</button></div></div>`).join('')}</div>`:'<div class="empty2"><b>Trash is empty</b></div>'}`}
  else if(lib.tab==='convert')body=convHTML();
- el.innerHTML=`<div class="vh"><h1>Library</h1>${lib.tab==='songs'&&!lib.album&&!lib.proj?`<button data-openpf>${ic('upload')}Open project file</button><button class="cta" data-q="new">${ic('plus')}New song</button>`:''}</div>${lib.album||lib.proj?'':`<div class="chipsx">${Object.entries(LTABS).map(([k,l])=>`<button data-tab2="${k}" class="${lib.tab===k?'on':''}">${l}</button>`).join('')}</div>`}${body}`;
+ el.innerHTML=`<div class="vh"><h1>Library</h1>${lib.tab==='songs'&&!lib.album&&!lib.proj?`<button data-openpf>${ic('upload')}Open project file</button>`:''}</div>${lib.album||lib.proj?'':`<div class="chipsx">${Object.entries(LTABS).map(([k,l])=>`<button data-tab2="${k}" class="${lib.tab===k?'on':''}">${l}</button>`).join('')}</div>`}${body}`;
  if(lib.tab==='convert'&&!lib.album)bindConv();
  const s=$('libSearch');if(s)s.oninput=()=>{lib.q=s.value;const p=s.selectionStart;renderLib();const n=$('libSearch');n.focus();n.setSelectionRange(p,p)}}
 function albumPage(a){const items=a.items.map(it=>({it,m:itemMeta(it)})).filter(x=>x.m),dur=items.reduce((s,x)=>s+(x.m.dur||0),0);
@@ -217,7 +213,7 @@ function fileMenu(id){const f=F.get(id);if(!f)return;
 $('v-library').addEventListener('click',async e=>{const t=e.target;
  const menu=t.closest('[data-menu]');if(menu){e.stopPropagation();return songMenu(menu.dataset.menu)}
  const fv=t.closest('[data-fav]');if(fv){e.stopPropagation();P.upd(fv.dataset.fav,x=>x.fav=!x.fav);return renderLib()}
- const tb=t.closest('[data-tab2]');if(tb){lib.tab=tb.dataset.tab2;lib.album=null;lib.proj=null;return renderLib()}
+ const tb=t.closest('[data-tab2]');if(tb&&tb.dataset.tab2==='notes'){return go('notes')}if(tb){lib.tab=tb.dataset.tab2;lib.album=null;lib.proj=null;return renderLib()}
  const f=t.closest('[data-f]');if(f){lib.filter=f.dataset.f;return renderLib()}
  const q=t.closest('[data-q]');if(q)return newSong();
  if(t.closest('[data-openpf]')){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const id=S.importProjectJSON(JSON.parse(await f.text()));if(!id)throw 0;S.toast('Opened “'+(P.get(id)?.title||'song')+'”');renderLib()}catch(err){S.toast('That isn’t a SauceLab project file.')}};i.click();return}
@@ -286,7 +282,8 @@ function noteText(n){return n.sections.map(s=>s.text).join('\n')}
 function noteSnippet(n){const l=noteText(n).split('\n').find(x=>x.trim());return l?l.trim():(n.concept||'Empty note')}
 function syl(w){w=w.toLowerCase().replace(/[^a-z']/g,'').replace(/'/g,'');if(!w)return 0;if(w.length<=3)return 1;w=w.replace(/(?:[^laeiouy]es|[^laeiouy]ed|[^laeiouy]e)$/,'').replace(/^y/,'');const m=w.match(/[aeiouy]{1,2}/g);return m?m.length:1}
 const lineSyl=l=>l.split(/\s+/).reduce((s,w)=>s+syl(w),0);
-function renderNotes(){const el=$('v-notes');el.innerHTML=`<div class="vh"><h1>Notes</h1><button class="cta" id="nNew">${ic('plus')}New note</button><div class="sub">Write lyrics, save ideas, record voice memos, and link them to your songs.</div></div><div class="notes" id="nWrap"><div class="nlist" id="nList"></div><div class="ned" id="nEd"></div></div>`;
+document.addEventListener('click',e=>{if(e.target.closest('[data-notesback]')){lib.tab='songs';lib.proj=null;lib.album=null;go('library')}});
+function renderNotes(){const el=$('v-notes');el.innerHTML=`<button class="linkb" data-notesback style="margin-bottom:6px">${ic('back')} Library</button><div class="vh"><h1>Notes</h1><button class="cta" id="nNew">${ic('plus')}New note</button><div class="sub">Write lyrics, save ideas, record voice memos, and link them to your songs.</div></div><div class="notes" id="nWrap"><div class="nlist" id="nList"></div><div class="ned" id="nEd"></div></div>`;
  $('nNew').onclick=()=>{const n=newNote({});openNote(n.id)};renderNotesList();if(NS.cur&&getNote(NS.cur))openNote(NS.cur,true);else{const f=notes()[0];if(f&&innerWidth>900)openNote(f.id,true);else $('nEd').innerHTML=`<div class="empty2"><b>No note open</b>Pick a note or start a new one.</div>`}}
 function renderNotesList(){const el=$('nList');if(!el)return;const q=NS.q.toLowerCase(),fs=folders();
  const list=notes().filter(n=>(NS.folder==='all'||(NS.folder==='fav'?n.favs.length:n.folder===NS.folder))&&(!q||(n.title+'\n'+n.concept+'\n'+noteText(n)).toLowerCase().includes(q))).sort((a,b)=>b.updated-a.updated);

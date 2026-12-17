@@ -246,3 +246,8 @@ body.has-player[data-view=studio] .transport{margin-bottom:64px}
 .pill{width:auto!important;padding:0 12px!important;border:1px solid var(--line)!important;border-radius:999px!important;min-height:34px}
 .vrow2 .num{font-weight:800;color:var(--acc)}
 @media(max-width:600px){.vh{flex-wrap:wrap;row-gap:8px}.vh h1{flex:1 0 100%;margin-bottom:0}}
+
+/* home header (no duplicate shortcuts: + does that) */
+.hero2{padding:8px 2px 18px}.hero2 h1{margin:0;font-size:32px;font-weight:800;letter-spacing:-.03em}.hero2 p{margin:6px 0 0;color:var(--dim)}
+.hero2 b{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--acc);color:#1a0703;font-size:15px;vertical-align:-3px}
+@media(max-width:800px){#nav{grid-template-columns:1fr 1fr 1fr!important}}
