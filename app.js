@@ -22,16 +22,17 @@ const ic=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${NI[k]}</s
 const views=document.createElement('div');views.id='views';views.innerHTML='<section class="view" id="v-home"></section><section class="view" id="v-library" hidden></section><section class="view" id="v-notes" hidden></section>';
 document.body.insertBefore(views,document.body.firstChild);
 const nav=document.createElement('nav');nav.id='nav';nav.setAttribute('aria-label','Main');
-nav.innerHTML=`<div class="navlogo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c5 7 10 12.5 10 18a10 10 0 0 1-20 0C6 14.5 11 9 16 2z" fill="var(--acc)"/><path d="M11 20v2M14 16v10M17 18v6M20 15v8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div>`+[['home','Home'],['studio','Studio'],['library','Library'],['notes','Notes']].map(([k,l])=>`<a href="#${k}" data-v="${k}">${ic(k==='library'?'lib':k)}<span>${l}</span></a>`).join('');
+nav.innerHTML=`<div class="navlogo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c5 7 10 12.5 10 18a10 10 0 0 1-20 0C6 14.5 11 9 16 2z" fill="var(--acc)"/><path d="M11 20v2M14 16v10M17 18v6M20 15v8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div>`+[['home','Home'],['library','Library'],['+',''],['notes','Notes'],['studio','Studio']].map(([k,l])=>k==='+'?`<button class="navplus" id="navPlus" aria-label="Create">${ic('plus')}</button>`:`<a href="#${k}" data-v="${k}">${ic(k==='library'?'lib':k)}<span>${l}</span></a>`).join('');
 document.body.appendChild(nav);
 const modal=document.createElement('div');modal.className='amodal';modal.hidden=true;modal.innerHTML='<div class="box" role="dialog" aria-modal="true"></div>';document.body.appendChild(modal);
 const mini=document.createElement('div');mini.id='mini';mini.hidden=true;document.body.appendChild(mini);
 const artIn=document.createElement('input');artIn.type='file';artIn.accept='image/*';artIn.hidden=true;document.body.appendChild(artIn);
 const VIEWS=['home','studio','library','notes'];
-function go(v){if(!VIEWS.includes(v))v='home';document.body.dataset.view=v;nav.querySelectorAll('a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);a.toggleAttribute('aria-current',a.dataset.v===v)});
+function go(v,force){if(!VIEWS.includes(v))v='home';if(!force&&document.body.dataset.view==='studio'&&v!=='studio'&&S.dirty){if(location.hash!=='#studio')history.replaceState(null,'','#studio');return guard(()=>go(v,true))}document.body.dataset.view=v;nav.querySelectorAll('a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);a.toggleAttribute('aria-current',a.dataset.v===v)});
  VIEWS.forEach(k=>{const el=$('v-'+k);if(el)el.hidden=k!==v});if(v==='home')renderHome();if(v==='library')renderLib();if(v==='notes')renderNotes();if(v==='studio'){S.refresh();dispatchEvent(new Event('resize'));if(S.tab==='lyrics')renderStudioLyrics()}
  if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);views.scrollTop=0}
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
+nav.addEventListener('click',e=>{const a=e.target.closest('a[data-v]');if(!a)return;e.preventDefault();go(a.dataset.v)});
 
 /* ---------- modal helpers ---------- */
 let modalClose=null;
@@ -42,6 +43,33 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal()})
 function confirmBox(title,msg,ok='Delete',danger=true){return new Promise(res=>{let done=false;modalClose=()=>{if(!done)res(false)};openModal(`<h2>${esc(title)}</h2><p>${esc(msg)}</p><div class="row2"><button data-x>Cancel</button><button id="mOk" class="${danger?'danger':'cta'}">${esc(ok)}</button></div>`,b=>{b.querySelector('#mOk').onclick=()=>{done=true;modalClose=null;closeModal();res(true)}})})}
 function pickArt(){return new Promise(res=>{artIn.value='';artIn.onchange=()=>{const f=artIn.files[0];if(!f)return res(null);const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const c=document.createElement('canvas'),z=320;c.width=c.height=z;const s=Math.min(img.width,img.height),x=c.getContext('2d');x.drawImage(img,(img.width-s)/2,(img.height-s)/2,s,s,0,0,z,z);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.82))};img.onerror=()=>{S.toast('That image could not be opened.');res(null)};img.src=u};artIn.click()})}
 
+function guard(next){if(!S.dirty)return next();const t=S.project.title||'Untitled song';
+ openModal(`<h2>Save changes to “${esc(t)}”?</h2><p>You have changes that aren’t saved yet. If you leave without saving, they’ll be lost.</p><div class="row2"><button id="gDis" class="danger">Don’t save</button><span style="flex:1"></span><button data-x>Cancel</button><button class="cta" id="gSave">Save</button></div>`,b=>{
+  b.querySelector('#gSave').onclick=()=>{S.save();closeModal();S.toast('Saved “'+t+'”');next()};b.querySelector('#gDis').onclick=()=>{S.revert();closeModal();next()}})}
+function checkRecovery(){const w=S.workCopy();if(!w)return;const t=S.project.title||'Untitled song';
+ openModal(`<h2>Recover unsaved changes?</h2><p>“${esc(t)}” has changes from last time that weren’t saved (maybe the page closed or the browser crashed).</p><div class="row2"><button id="rDis">Discard them</button><button class="cta" id="rRec">Recover</button></div>`,b=>{
+  b.querySelector('#rRec').onclick=()=>{S.recoverWork();closeModal();S.toast('Recovered. Tap Save to keep them.')};b.querySelector('#rDis').onclick=()=>{S.discardWork();closeModal()}})}
+addEventListener('sl-open',()=>setTimeout(checkRecovery,50));
+function chooseSession(title,cb){openModal(`<h2>New song</h2><p>What are you making? You can switch later.</p><div class="igrid">
+ <button class="ib" data-ns="artist" style="--c:var(--acc)"><span class="av">${ic('mic')}</span>Artist session<small>Import a beat and record your vocals over it</small></button>
+ <button class="ib" data-ns="producer" style="--c:var(--acc2)"><span class="av">${ic('studio')}</span>Producer session<small>Make a beat with drums, 808s, synths and loops</small></button></div><div class="row2"><button data-x>Cancel</button></div>`,b=>b.onclick=e=>{const x=e.target.closest('[data-ns]');if(!x)return;closeModal();cb(x.dataset.ns)})}
+
+function createMenu(){openModal(`<h2>Create</h2><div class="mlist2">
+ <button data-c="artist">${ic('mic')}New artist session<small style="margin-left:auto;color:var(--dim)">Record over a beat</small></button>
+ <button data-c="producer">${ic('studio')}New producer session<small style="margin-left:auto;color:var(--dim)">Make a beat</small></button>
+ <button data-c="note">${ic('notes')}Write lyrics</button><button data-c="conv">${ic('conv')}Import & convert a file</button>
+ <button data-c="album">${ic('album')}New album or playlist</button></div><div class="row2"><button data-x>Close</button></div>`,b=>b.onclick=e=>{const c=e.target.closest('[data-c]');if(!c)return;const k=c.dataset.c;closeModal();
+ if(k==='artist'||k==='producer')newSong('Untitled song',k);else if(k==='note'){go('notes');const n=newNote({});openNote(n.id)}else if(k==='conv'){lib.tab='convert';lib.album=null;go('library')}else editCollection(null,'album')})}
+nav.addEventListener('click',e=>{if(e.target.closest('#navPlus'))createMenu()});
+{const lg=document.querySelector('header.top .logo');if(lg){const bb=document.createElement('button');bb.id='sBack';bb.setAttribute('aria-label','Back to home');bb.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';bb.onclick=()=>go('home');lg.before(bb)}}
+function versions(id){const e=P.get(id);let rv=[];try{rv=JSON.parse(localStorage.getItem('saucelab-revs:'+id)||'[]')}catch(err){}
+ openModal(`<h2>Versions of “${esc(e.title||'Untitled song')}”</h2><p>Every time you tap Save, the version before it is kept here (the last 10).</p><div class="rows">${rv.length?rv.map((r,i)=>{let n=0;try{n=JSON.parse(r.json).tracks.length}catch(err){}return`<div class="row1" style="cursor:default"><span class="num">${rv.length-i}</span><div><b>${new Date(r.at).toLocaleString([],{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'})}</b><small>${n} tracks</small></div><div class="acts" style="gap:4px"><button data-rv="open" data-i="${i}" style="width:auto;padding:0 10px">Restore</button><button data-rv="copy" data-i="${i}" style="width:auto;padding:0 10px">Copy</button></div></div>`}).join(''):'<div class="empty2">No older versions yet. They appear after you save changes.</div>'}</div><div class="row2"><button data-x>Close</button></div>`,
+ b=>b.onclick=async ev=>{const x=ev.target.closest('[data-rv]');if(!x)return;const r=rv[+x.dataset.i];closeModal();
+  if(x.dataset.rv==='copy'){const j=JSON.parse(r.json);j.title=(j.title||'Untitled song')+' ('+new Date(r.at).toLocaleDateString([],{month:'short',day:'numeric'})+')';const nid=S.importProjectJSON(j);if(nid){S.toast('Copied as a new song');rerender()}return}
+  if(!await confirmBox('Restore this version?','The current version is kept in Versions, so you can switch back.','Restore',false))return;
+  const doIt=()=>{const cur=localStorage.getItem(PJ(id));rv.unshift({at:now(),json:cur});rv.splice(rv.indexOf(r),1);LS.set('saucelab-revs:'+id,rv.slice(0,10));localStorage.setItem(PJ(id),r.json);try{const j=JSON.parse(r.json);P.upd(id,y=>{y.title=j.title||y.title;y.updated=now()})}catch(err){}
+   if(id===S.pid)S.open(id);S.toast('Version restored');rerender()};if(id===S.pid)guard(doIt);else doIt()})}
+
 /* ---------- data: projects ---------- */
 const P={all:()=>LS.get(K.proj,[]),save:v=>LS.set(K.proj,v),get:id=>P.all().find(p=>p.id===id),live:()=>P.all().filter(p=>!p.deleted),upd(id,f){const a=P.all(),e=a.find(p=>p.id===id);if(e){f(e);P.save(a)}return e}};
 const PJ=id=>'saucelab-proj:'+id;
@@ -51,8 +79,8 @@ function duplicateProject(id){if(id===S.pid)S.save();const src=localStorage.getI
  if(!LS.set(PJ(nid),j))return;const a=P.all();a.unshift({...e,id:nid,title:j.title,created:now(),updated:now(),opened:0,mixAt:0,fav:false,deleted:0});P.save(a);S.toast('Made a copy: '+j.title)}
 async function deleteProject(id){const e=P.get(id);if(!e)return;if(!await confirmBox('Delete “'+(e.title||'Untitled song')+'”?','It moves to Trash in your Library. You can restore it for 30 days.'))return;
  P.upd(id,x=>x.deleted=now());if(id===S.pid){const o=P.live()[0];if(o)S.open(o.id);else S.create('Untitled song')}S.toast('Moved to Trash');rerender()}
-function openInStudio(id){if(id!==S.pid&&!S.open(id))return;go('studio')}
-function newSong(title){const id=S.create(title||'Untitled song');if(id)go('studio');return id}
+function openInStudio(id){if(id===S.pid)return go('studio');guard(()=>{if(S.open(id))go('studio',true)})}
+function newSong(title,type){const run=tp=>guard(()=>{const id=S.create(title||'Untitled song',{type:tp});if(id)go('studio',true)});if(type)run(type);else chooseSession(title,run);return true}
 
 /* ---------- data: files, albums, history ---------- */
 const F={all:()=>LS.get(K.files,[]),save:v=>LS.set(K.files,v),get:id=>F.all().find(f=>f.id===id)};
@@ -92,10 +120,10 @@ function songMenu(id){const e=P.get(id);if(!e)return;const fin=e.status==='finis
  openModal(`<h2>${esc(e.title||'Untitled song')}</h2><p>Created ${fmtDate(e.created)} · edited ${ago(e.updated)}</p><div class="mlist2">
  <button data-a="open">${ic('studio')}Open in Studio</button><button data-a="play">${ic('play')}Play song</button><button data-a="details">${ic('notes')}Rename, artwork & description</button>
  <button data-a="status">${ic('star')}${fin?'Move back to Drafts':'Mark as finished'}</button><button data-a="add">${ic('album')}Add to album or playlist</button>
- <button data-a="dup">${ic('plus')}Duplicate</button><button data-a="dl">${ic('dl')}Download MP3</button><button data-a="note">${ic('notes')}Write lyrics for this song</button>
+ <button data-a="ver">${ic('list')}Versions</button><button data-a="dup">${ic('plus')}Duplicate</button><button data-a="dl">${ic('dl')}Download MP3</button><button data-a="pf">${ic('dl')}Download project file</button><button data-a="note">${ic('notes')}Write lyrics for this song</button>
  <button data-a="del" class="red">${ic('trash')}Delete</button></div>`,b=>b.onclick=async ev=>{const a=ev.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;closeModal();
   if(k==='open')openInStudio(id);else if(k==='play')playQueue([{t:'p',id}]);else if(k==='details')songDetails(id);else if(k==='status'){P.upd(id,x=>x.status=fin?'draft':'finished');S.toast(fin?'Moved to Drafts':'Marked as finished');rerender()}
-  else if(k==='add')addToCollection([{t:'p',id}]);else if(k==='dup'){duplicateProject(id);rerender()}else if(k==='dl'){const r=await getMix(id);if(r)S.saveFile(safeName(e.title)+'.mp3',r.blob,'audio/mpeg')}
+  else if(k==='add')addToCollection([{t:'p',id}]);else if(k==='ver')versions(id);else if(k==='dup'){duplicateProject(id);rerender()}else if(k==='pf'){const j=localStorage.getItem(PJ(id));if(j)S.saveFile(safeName(e.title)+'.saucelab.json',j,'application/json');S.toast('Recordings stay on this device. Export MP3 to share the audio.',5000)}else if(k==='dl'){const r=await getMix(id);if(r)S.saveFile(safeName(e.title)+'.mp3',r.blob,'audio/mpeg')}
   else if(k==='note'){const n=newNote({title:e.title||'Untitled song',project:id});go('notes');openNote(n.id)}else if(k==='del')deleteProject(id)})}
 const safeName=s=>String(s||'my-song').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'my-song';
 function songDetails(id){const e=P.get(id);let art=e.art;const linked=notes().filter(n=>n.project===id);
@@ -123,13 +151,13 @@ function editCollection(id,type,items){const e=id?A.get(id):{name:'',desc:'',art
 
 /* ---------- home ---------- */
 function rerender(){const v=document.body.dataset.view;if(v==='home')renderHome();else if(v==='library')renderLib();else if(v==='notes')renderNotesList()}
-function songCard(p){return`<div class="pc" data-open="${p.id}" role="button" tabindex="0">${artHTML(p)}${p.status==='finished'?'<span class="badge">Finished</span>':''}<button class="more" data-menu="${p.id}" aria-label="More options">${ic('more')}</button><b>${esc(p.title||'Untitled song')}</b><small>${ago(p.updated)}</small></div>`}
+function songCard(p){return`<div class="pc" data-open="${p.id}" role="button" tabindex="0">${artHTML(p)}${p.status==='finished'?'<span class="badge">Finished</span>':p.type?`<span class="badge">${p.type==='artist'?'Artist':'Producer'}</span>`:''}<button class="more" data-menu="${p.id}" aria-label="More options">${ic('more')}</button><b>${esc(p.title||'Untitled song')}</b><small>${ago(p.updated)}</small></div>`}
 function colCard(a){return`<div class="pc" data-col="${a.id}" role="button" tabindex="0">${artHTML(a)}<b>${esc(a.name)}</b><small>${a.type==='album'?'Album':'Playlist'} · ${a.items.length} songs</small></div>`}
 function renderHome(){const el=$('v-home'),ps=P.live().sort((a,b)=>(b.opened||b.updated||0)-(a.opened||a.updated||0)),last=ps[0],h=new Date().getHours(),hi=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
  const ns=notes().sort((a,b)=>b.updated-a.updated).slice(0,4),cols=A.all().slice(0,8),hist=LS.get(K.hist,[]).filter(x=>itemMeta(x)).slice(0,6);
  el.innerHTML=`<div class="hero"><div><h1>${hi}.</h1><p>What are we making today?</p></div><div class="qa">
   <button data-q="new" style="--c:var(--acc)">${ic('plus')}New song<small>Start a blank project</small></button>
-  <button data-q="rec" style="--c:#ff3b30">${ic('mic')}Record vocals<small>New song, ready to record</small></button>
+  <button data-q="rec" style="--c:#ff3b30">${ic('mic')}Record vocals<small>Artist session over your beat</small></button>
   <button data-q="note" style="--c:var(--acc2)">${ic('notes')}Write lyrics<small>Start a songwriting note</small></button>
   <button data-q="conv" style="--c:#5cc8ff">${ic('conv')}Import & convert<small>Video or audio to MP3/WAV</small></button></div></div>
  ${last?`<div class="sec"><h2>Continue where you left off</h2></div><div class="cont">${artHTML(last)}<div><b>${esc(last.title||'Untitled song')}</b><small>${last.tracks||0} tracks · ${last.bpm||''} BPM · edited ${ago(last.updated)}</small></div><button class="cta" data-open="${last.id}">${ic('studio')}Open</button></div>`:''}
@@ -138,7 +166,7 @@ function renderHome(){const el=$('v-home'),ps=P.live().sort((a,b)=>(b.opened||b.
  <div class="sec"><h2>Albums & playlists</h2><button class="linkb" data-newcol="album">+ New album</button></div>${cols.length?`<div class="hscroll">${cols.map(colCard).join('')}</div>`:`<div class="empty2"><b>Make your first album</b>Group finished songs into albums like “Chapter One”, or make playlists.<br><button data-newcol="album">New album</button></div>`}
  ${hist.length?`<div class="sec"><h2>Recently played</h2></div><div class="rows">${hist.map((x,i)=>{const m=itemMeta(x);return`<button class="row1" data-hist="${i}">${artHTML(m)}<div><b>${esc(m.title)}</b><small>${esc(m.sub)}</small></div><span>${ic('play')}</span></button>`}).join('')}</div>`:''}`}
 function homeClick(e){const t=e.target;const menu=t.closest('[data-menu]');if(menu){e.stopPropagation();return songMenu(menu.dataset.menu)}
- const q=t.closest('[data-q]');if(q){const k=q.dataset.q;if(k==='new')newSong();else if(k==='rec'){if(newSong('New recording'))S.toast('Ready. Tap the red button to record.',4000)}else if(k==='note'){const n=newNote({});go('notes');openNote(n.id)}else{lib.tab='convert';go('library')}return}
+ const q=t.closest('[data-q]');if(q){const k=q.dataset.q;if(k==='new')newSong();else if(k==='rec'){newSong('New recording','artist');S.toast('Tap the Beat lane to import your beat, then hit the red button to record.',5000)}else if(k==='note'){const n=newNote({});go('notes');openNote(n.id)}else{lib.tab='convert';go('library')}return}
  const o=t.closest('[data-open]');if(o)return openInStudio(o.dataset.open);const c=t.closest('[data-col]');if(c){lib.tab=A.get(c.dataset.col)?.type==='playlist'?'playlists':'albums';lib.album=c.dataset.col;return go('library')}
  const n=t.closest('[data-note]');if(n){go('notes');return openNote(n.dataset.note)}const g=t.closest('[data-goto]');if(g)return go(g.dataset.goto);const nc=t.closest('[data-newcol]');if(nc)return editCollection(null,nc.dataset.newcol);
  const h=t.closest('[data-hist]');if(h){const hist=LS.get(K.hist,[]).filter(x=>itemMeta(x));playQueue(hist.slice(0,6).map(x=>({t:x.t,id:x.id})),+h.dataset.hist)}}
@@ -161,7 +189,7 @@ function renderLib(){const el=$('v-library');
  else if(lib.tab==='recent'){const h=LS.get(K.hist,[]).filter(x=>itemMeta(x));body=h.length?`<div class="rows">${h.map((x,i)=>{const m=itemMeta(x);return`<button class="row1" data-hist="${i}">${artHTML(m)}<div><b>${esc(m.title)}</b><small>${esc(m.sub)} · ${ago(x.at)}</small></div><span>${ic('play')}</span></button>`}).join('')}</div>`:`<div class="empty2"><b>Nothing played yet</b>Songs you play from your Library show up here.</div>`}
  else if(lib.tab==='trash'){const t=P.all().filter(p=>p.deleted);body=`<p class="dim" style="margin-top:0">Deleted songs stay here for 30 days, then they’re removed for good.</p>${t.length?`<div class="rows">${t.map(p=>`<div class="row1">${artHTML(p)}<div><b>${esc(p.title||'Untitled song')}</b><small>Deleted ${ago(p.deleted)} · ${Math.max(0,30-Math.floor((now()-p.deleted)/864e5))} days left</small></div><div class="acts" style="gap:6px"><button data-restore="${p.id}" style="width:auto;padding:0 12px;border:1px solid var(--line)">Restore</button><button data-kill="${p.id}" aria-label="Delete forever" style="color:#ff6b6b">${ic('trash')}</button></div></div>`).join('')}</div>`:'<div class="empty2"><b>Trash is empty</b></div>'}`}
  else if(lib.tab==='convert')body=convHTML();
- el.innerHTML=`<div class="vh"><h1>Library</h1>${lib.tab==='songs'&&!lib.album?`<button class="cta" data-q="new">${ic('plus')}New song</button>`:''}</div>${lib.album?'':`<div class="chipsx">${Object.entries(LTABS).map(([k,l])=>`<button data-tab2="${k}" class="${lib.tab===k?'on':''}">${l}</button>`).join('')}</div>`}${body}`;
+ el.innerHTML=`<div class="vh"><h1>Library</h1>${lib.tab==='songs'&&!lib.album?`<button data-openpf>${ic('upload')}Open project file</button><button class="cta" data-q="new">${ic('plus')}New song</button>`:''}</div>${lib.album?'':`<div class="chipsx">${Object.entries(LTABS).map(([k,l])=>`<button data-tab2="${k}" class="${lib.tab===k?'on':''}">${l}</button>`).join('')}</div>`}${body}`;
  if(lib.tab==='convert'&&!lib.album)bindConv();
  const s=$('libSearch');if(s)s.oninput=()=>{lib.q=s.value;const p=s.selectionStart;renderLib();const n=$('libSearch');n.focus();n.setSelectionRange(p,p)}}
 function albumPage(a){const items=a.items.map(it=>({it,m:itemMeta(it)})).filter(x=>x.m),dur=items.reduce((s,x)=>s+(x.m.dur||0),0);
@@ -184,6 +212,7 @@ $('v-library').addEventListener('click',async e=>{const t=e.target;
  const tb=t.closest('[data-tab2]');if(tb){lib.tab=tb.dataset.tab2;lib.album=null;return renderLib()}
  const f=t.closest('[data-f]');if(f){lib.filter=f.dataset.f;return renderLib()}
  const q=t.closest('[data-q]');if(q)return newSong();
+ if(t.closest('[data-openpf]')){const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.onchange=async()=>{const f=i.files[0];if(!f)return;try{const id=S.importProjectJSON(JSON.parse(await f.text()));if(!id)throw 0;S.toast('Opened “'+(P.get(id)?.title||'song')+'”');renderLib()}catch(err){S.toast('That isn’t a SauceLab project file.')}};i.click();return}
  const nc=t.closest('[data-newcol]');if(nc)return editCollection(null,nc.dataset.newcol);
  const c=t.closest('[data-col]');if(c){lib.album=c.dataset.col;return renderLib()}
  if(t.closest('[data-backlib]')){lib.album=null;return renderLib()}
@@ -294,7 +323,7 @@ function bindNote(id){const ed=$('nEd'),N=()=>getNote(id);
  $('nF').onchange=e=>updNote(id,n=>n.folder=e.target.value);
  $('nP').onchange=e=>{updNote(id,n=>n.project=e.target.value);openNote(id,true)};
  const op=$('nOpen');if(op)op.onclick=()=>openInStudio(N().project);
- const mk=$('nMk');if(mk)mk.onclick=()=>{const n=N(),pid=S.create(n.title||'Untitled song');if(pid){updNote(id,x=>x.project=pid);go('studio');S.toast('New song linked to this note')}};
+ const mk=$('nMk');if(mk)mk.onclick=()=>{const n=N();chooseSession(n.title,tp=>{const pid=S.create(n.title||'Untitled song',{type:tp});if(pid){updNote(id,x=>x.project=pid);go('studio',true);S.toast('New song linked to this note')}})};
  $('nDel').onclick=async()=>{if(await confirmBox('Delete this note?','The lyrics, drafts and voice memos in it are deleted for good.')){const n=N();n.memos.forEach(m=>S.IDB.del('memo:'+m.id));saveNotes(notes().filter(x=>x.id!==id));NS.cur=null;renderNotes()}};
  ed.oninput=e=>{const ta=e.target.closest('[data-ly]');if(!ta)return;const sec=ta.closest('.secn'),i=+sec.dataset.si;ta.style.height=Math.max(130,ta.scrollHeight+4)+'px';$('nSaved').textContent='Saving…';
   deb('s'+i,()=>{updNote(id,n=>n.sections[i].text=ta.value.slice(0,20000),true);const n=N();gutter(n,sec);const lines=ta.value.split('\n'),bars=lines.filter(l=>l.trim()).length,sy=lines.map(lineSyl).filter(Boolean),avg=sy.length?Math.round(sy.reduce((a,b)=>a+b)/sy.length):0;sec.querySelector('[data-stat]').textContent=bars+' bars'+(avg?' · ~'+avg+' syllables/line':'')},350);gutter({favs:N().favs},sec)};
@@ -373,7 +402,7 @@ addEventListener('sl-tab',e=>{if(e.detail==='lyrics')renderStudioLyrics()});
 addEventListener('sl-open',()=>{if(S.tab==='lyrics')renderStudioLyrics()});
 
 /* ---------- boot ---------- */
-purgeTrash();addEventListener('sl-projects',()=>{if(document.body.dataset.view==='home')renderHome()});
+purgeTrash();if(!localStorage.getItem('saucelab-artist-demo')){try{localStorage.setItem('saucelab-artist-demo','1')}catch(e){}S.makeArtistDemo().then(()=>rerender()).catch(()=>{})}checkRecovery();addEventListener('sl-projects',()=>{if(document.body.dataset.view==='home')renderHome()});
 go(location.hash.slice(1)||'home');
 }
 if(window.SL)boot();else addEventListener('sl-ready',boot);
