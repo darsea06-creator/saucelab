@@ -143,7 +143,9 @@ body.pro .head.sel::before{display:none}
 #tl{display:block;touch-action:pan-x pan-y}
 @media(max-width:700px){.arr,body.pro .arr{grid-template-columns:118px minmax(0,1fr)}.hb,.kind{display:none!important}.av{width:30px;height:30px}.head{gap:6px;padding:0 4px 0 6px;grid-template-columns:auto minmax(0,1fr)}#bExport span{display:none}.seg button{padding:0 10px}}
 </style>
+<div id="cutPill" hidden role="status"><b>✂ Cut tool on</b><span>Tap a clip where you want to cut it</span><button data-cut class="on">Done</button></div>
 <div id="ptools" class="phone-only" role="toolbar" aria-label="Track tools">
+  <button data-cut aria-pressed="false"><span class="pti" data-i="split"></span><span>Cut</span></button>
   <button data-pt="sound"><span class="pti" data-i="fx"></span><span>Effects</span><small id="ptFx"></small></button>
   <button data-pt="pitch"><span class="pti" data-i="tune"></span><span>AutoPitch</span></button>
   <button data-pt="lib"><span class="pti" data-i="list"></span><span>Sounds</span></button>
@@ -297,6 +299,41 @@ body.pro .head.sel::before{display:none}
  body.pro .time{font-family:ui-monospace,Menlo,monospace;background:#0b0b0d;border:1px solid #2a2930;border-radius:4px;padding:3px 10px;color:#b8f5d0;letter-spacing:.04em}
  body.pro .time small{color:#6fa88a}
 }
+
+/* ===== clip toolbar + cut tool ===== */
+#clipbar{gap:8px!important;padding:6px 10px!important;background:#16151a!important;border-top:1px solid #2a2930!important}
+#clipbar .lbl{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--ink)}#clipbar .lbl i{width:10px;height:10px;border-radius:3px;background:var(--c)}
+.cbg{flex:none;display:flex;gap:2px;background:#0f0e12;border:1px solid #2a2930;border-radius:8px;padding:2px}
+.cbg button{display:flex;align-items:center;gap:5px;min-height:30px!important;height:30px;padding:0 9px!important;border:0!important;border-radius:6px!important;background:none!important;font-size:12px;font-weight:700;color:var(--ink)}
+.cbg button:hover{background:#26252c!important}.cbg svg{width:15px;height:15px}
+.cbg button.on,[data-cut].on{background:var(--acc)!important;color:#1a0703!important}
+.cbs{padding:2px 8px;gap:12px;align-items:center}.cbs label{display:flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--dim)}.cbs input{width:70px}
+#clipbar .del{flex:none;min-height:32px;border-radius:8px;display:flex;align-items:center;gap:5px;font-size:12px;font-weight:700}#clipbar .del svg{width:15px;height:15px}
+#clipbar .cbx{min-height:32px;width:32px;padding:0;border-radius:8px;margin-left:auto}
+body.cutting #tl{cursor:crosshair}
+#cutPill{position:fixed;left:50%;transform:translateX(-50%);top:calc(env(safe-area-inset-top) + 64px);z-index:45;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 14px;border-radius:999px;background:#2a1712;border:1px solid var(--acc);box-shadow:0 8px 24px rgba(0,0,0,.5);font-size:12.5px}
+#cutPill[hidden]{display:none}#cutPill span{color:var(--dim)}#cutPill button{min-height:30px;padding:0 14px;border-radius:999px;font-weight:800}
+body:not([data-view=studio]) #cutPill{display:none}
+@media(max-width:700px){#clipbar .lbl{display:none!important}.cbs{display:none}.cbg button span{font-size:11.5px}#cutPill span{display:none}}
+
+.fxwin .slh{flex-wrap:nowrap}.fxwin .slh>.sp{display:none}.fxwin .fxq{margin-left:auto}.fxwin .fxst{font-size:10.5px;color:var(--dim);font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.fxq{display:flex;gap:3px}.fxq button{min-height:28px!important;height:28px;padding:0 8px!important;border-radius:5px!important;font-size:11.5px;font-weight:700;display:grid;place-items:center}
+.fxq button svg{width:14px;height:14px}.fxq button.red{color:#ff6b5b}.fxq button:disabled{opacity:.35}
+.fxdesc{padding:10px 14px 0;font-size:12px;color:var(--dim);display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.grm{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;color:var(--ink)}.grm::before{content:'Gain reduction';color:var(--dim)}
+.grm i{display:block;width:0;height:6px;background:#ffc93c;border-radius:3px;min-width:2px;max-width:90px;transition:width .06s}.grm{position:relative}.grm output{font-variant-numeric:tabular-nums;min-width:48px}
+.fxwin .slb.krow{justify-content:flex-start;gap:18px;padding:14px 16px 18px}
+@media(max-width:700px){.fxq button:not(.red){padding:0 6px!important}.fxwin .slh b{white-space:nowrap}}
+
+#dockGrip{height:7px;cursor:ns-resize;position:relative;flex:none;background:linear-gradient(#1f1e24,#19181d);border-top:1px solid #2a2930}
+#dockGrip::after{content:'';position:absolute;left:50%;top:2px;width:44px;height:3px;margin-left:-22px;border-radius:2px;background:#3c3b43}
+#dockGrip:hover::after,body.resizing #dockGrip::after{background:var(--acc)}body.resizing{cursor:ns-resize;user-select:none}
+@media(max-width:700px){#dockGrip{display:none}}
+.dock .pane{overflow:auto}
+.phead{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;margin:0 0 10px}.phead h3{margin:0;font-size:15px}.phead .dim{font-size:12px}
+.mpanel .krow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));justify-items:center;gap:4px}
+@media(max-width:700px){.mpanel .knob{width:60px}.mpanel .knob svg{width:42px;height:42px}.mpanel .knob b{font-size:10px}.mtile{min-height:0;padding:10px}.mtile small{font-size:11px}}
+@media(min-width:701px){body:not(.pro) .strip .fz{height:140px}body:not(.pro) .strip .vfad{height:130px}}
 /* ===== phone studio (BandLab-style workflow, SauceLab look) ===== */
 .phone-only{display:none!important}
 .slot.flash{animation:slflash .9s}@keyframes slflash{30%{box-shadow:0 0 0 3px #ff7ab6}}
@@ -510,6 +547,7 @@ body.pro .head.sel::before{display:none}
 .steps .gap{width:6px}
 </style>
 <section class="dock">
+  <div id="dockGrip" title="Drag to resize · double-click to reset" aria-hidden="true"></div>
   <nav class="tabs" id="tabs">
     <button data-tab="rack" class="pro-only prod-only">Channel rack</button>
     <button data-tab="editor" class="prod-only">Piano roll</button>
@@ -588,6 +626,7 @@ const IC={play:'<path d="M7 4.5v15l13-7.5z"/>',pause:'<path d="M6 4h4v16H6zM14 4
 IC.more='<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>';IC.power='<path d="M12 3v8"/><path d="M6.3 6.3a8 8 0 1 0 11.4 0"/>';IC.list='<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>';IC.save='<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>';IC.check='<path d="M20 6L9 17l-5-5"/>';IC.sampler='<path d="M3 12h2l2-6 3 12 3-9 2 6 2-3h4"/>';IC.plus='<path d="M12 5v14M5 12h14"/>';IC.left='<path d="M15 18l-6-6 6-6"/>';IC.right='<path d="M9 18l6-6-6-6"/>';IC.import='<path d="M12 3v12M7 10l5 5 5-5"/><path d="M5 21h14"/>';IC.gear='<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>';IC.cut='<circle cx="6" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M20 4L8.1 15.9M14.5 14.5L20 20M8.1 8.1L12 12"/>';IC.paste='<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/>';IC.tune='<path d="M3 17l4-8 4 5 4-9 6 12"/>';
 const I=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${IC[k]}</svg>`;
 IC.gear='<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>';
+IC.trimL='<path d="M4 4v16"/><path d="M8 12h12"/><path d="M12 8l-4 4 4 4"/>';IC.trimR='<path d="M20 4v16"/><path d="M4 12h12"/><path d="M12 8l4 4-4 4"/>';
 IC.fx='<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>';
 IC.tune='<path d="M3 17l4-8 4 5 4-9 6 12"/>';
 IC.master='<circle cx="12" cy="12" r="8"/><path d="M12 12l4-3"/><path d="M12 4v2M20 12h-2M6 12H4"/>';
@@ -1081,9 +1120,9 @@ function zoomTL(f,cx){const w=$('tlWrap'),old=PX,nx=Math.max(2.5,Math.min(28,PX*
  w.addEventListener('touchend',e=>{if(e.touches.length<2)pz=null});
  w.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoomTL(e.deltaY<0?1.12:1/1.12,e.clientX-w.getBoundingClientRect().left)}},{passive:false})}
 // touch: swipe scrolls the song; only a clip that is already selected can be dragged
-tl.addEventListener('touchstart',e=>{if(rec||e.touches.length>1)return;const r=tl.getBoundingClientRect(),q=e.touches[0],hc=hitClip(q.clientX-r.left,q.clientY-r.top);if(hc&&hc.cl.id===selClip)e.preventDefault()},{passive:false});
+tl.addEventListener('touchstart',e=>{if(rec||e.touches.length>1||cutTool)return;const r=tl.getBoundingClientRect(),q=e.touches[0],hc=hitClip(q.clientX-r.left,q.clientY-r.top);if(hc&&hc.cl.id===selClip)e.preventDefault()},{passive:false});
 tl.addEventListener('pointerdown',e=>{if(rec)return;const r=tl.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
- if(e.pointerType!=='mouse'){const hc=hitClip(x,y);if(hc&&hc.cl.id===selClip){const cl=hc.cl,W=cl.len*PX,dx0=x-cl.start*PX,edge=Math.min(26,W/3);drag={mode:dx0<edge?'left':W-dx0<edge?'right':'move',t:hc.t,cl,x0:x,y0:y,s0:cl.start,l0:cl.len,o0:cl.off||0,p0:cl.ph||0,moved:false,pid:e.pointerId};tl.setPointerCapture(e.pointerId);return}
+ if(e.pointerType!=='mouse'){const hc=hitClip(x,y);if(hc&&hc.cl.id===selClip&&!cutTool){const cl=hc.cl,W=cl.len*PX,dx0=x-cl.start*PX,edge=Math.min(26,W/3);drag={mode:dx0<edge?'left':W-dx0<edge?'right':'move',t:hc.t,cl,x0:x,y0:y,s0:cl.start,l0:cl.len,o0:cl.off||0,p0:cl.ph||0,moved:false,pid:e.pointerId,wasSel:true};tl.setPointerCapture(e.pointerId);return}
   tapT={x,y,id:e.pointerId,at:Date.now()};return}
  tlPress(e,x,y,false)});
 tl.addEventListener('pointerup',e=>{if(!tapT||tapT.id!==e.pointerId)return;const r=tl.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,t=tapT;tapT=null;if(Math.hypot(x-t.x,y-t.y)>10||Date.now()-t.at>600)return;tlPress(e,x,y,true)});
@@ -1091,8 +1130,10 @@ function tlPress(e,x,y,touch){const step=x/PX;
  if(y<RUL){seek(Math.max(0,Math.round(step)));return}
  const ti=Math.floor((y-RUL)/RH),t=project.tracks[ti];if(!t)return;selTrack=t.id;
  const cl=[...t.clips].reverse().find(c=>step>=c.start&&step<cEnd(c));
- if(cl){selClip=cl.id;const W=cl.len*PX,dx0=x-cl.start*PX,edge=W>36?14:6;
-  drag={mode:dx0<edge?'left':W-dx0<edge?'right':'move',t,cl,x0:x,y0:y,s0:cl.start,l0:cl.len,o0:cl.off||0,p0:cl.ph||0,moved:false,pid:e.pointerId};
+ if(cl&&cutTool){const p=t.kind==='audio'?snapA(step,e):Math.round(step);selTrack=t.id;if(!splitAt(t,cl,p,true))toast('Tap a bit further inside the clip',1400);else{toast('Cut',900)}selChanged();return}
+ if(cl){const wasSel=selClip===cl.id;selClip=cl.id;const W=cl.len*PX,dx0=x-cl.start*PX,edge=W>36?14:6;
+  drag={mode:dx0<edge?'left':W-dx0<edge?'right':'move',t,cl,x0:x,y0:y,s0:cl.start,l0:cl.len,o0:cl.off||0,p0:cl.ph||0,moved:false,pid:e.pointerId,wasSel};
+  if(touch&&wasSel){drag=null;selClip=null;selChanged();return}
   if(touch){drag=null;try{if(!localStorage.getItem('saucelab-tip-clip')){localStorage.setItem('saucelab-tip-clip','1');toast('Clip selected · drag it to move, drag its edges to trim',2600)}}catch(err){}}else tl.setPointerCapture(e.pointerId)}
  else if(t.kind==='bus'){selClip=null}
  else if(t.kind==='audio'&&t.role==='beat'&&!t.clips.length){selClip=null;selTrack=t.id;pendingNew=false;beatTap=true}
@@ -1107,26 +1148,27 @@ tl.addEventListener('pointermove',e=>{if(!drag)return;const r=tl.getBoundingClie
  else{cl.start=Math.max(0,sn(drag.s0+dx));const nt=project.tracks[Math.floor((y-RUL)/RH)];
   if(nt&&nt!==drag.t&&nt.kind===drag.t.kind){drag.t.clips=drag.t.clips.filter(c=>c!==cl);nt.clips.push(cl);drag.t=nt;selTrack=nt.id;renderHeads()}}
  drag.moved=true;drawTL()});
-const endDrag=()=>{if(drag){const m=drag.moved;drag=null;if(m)commit();else renderClipbar()}};
+const endDrag=()=>{if(drag){const m=drag.moved,ws=drag.wasSel;drag=null;if(m)commit();else if(ws){selClip=null;selChanged()}else renderClipbar()}};
 tl.addEventListener('pointerup',endDrag);tl.addEventListener('pointercancel',()=>{drag=null;tapT=null});
 tl.addEventListener('dblclick',()=>{const t=curTrack();if(curClip()&&t&&t.kind!=='audio')showTab('editor')});
 
 /* ---------- clip toolbar ---------- */
 function renderClipbar(){const t=curTrack(),c=curClip(),el=$('clipbar');if(!c||rec){el.hidden=true;return}el.hidden=false;const aud=t.kind==='audio';
- el.innerHTML=`<span class="lbl" style="color:${t.color}">${esc(aud?(c.name||'Audio'):t.name)}</span>
- <button data-a="split" title="Split at the playhead (S)">${I('split')}Split</button>
- <button data-a="copy" title="Copy (Ctrl+C)">${I('copy')}Copy</button><button data-a="paste" title="Paste at playhead (Ctrl+V)">${I('paste')}Paste</button><button data-a="dup" title="Duplicate (Ctrl+D)">${I('copy')}Duplicate</button>
- ${aud?`<label>Fade in <input type="range" data-k="fi" min="0" max="4" step="0.05" value="${c.fi||0}"></label><label>Fade out <input type="range" data-k="fo" min="0" max="4" step="0.05" value="${c.fo||0}"></label><label>Volume <input type="range" data-k="g" min="0" max="2" step="0.01" value="${c.g??1}"></label>`:`<button data-a="notes">${I('notes')}Edit notes</button>`}
- <button data-a="del" class="del" title="Delete (Del)">${I('trash')}Delete</button>
- <span class="dim simple-only" style="font-size:12px">Drag edges to trim · right-click for more</span>`}
-$('clipbar').addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='split')splitClip();else if(a==='copy')copyClip(false);else if(a==='paste')pasteClip();else if(a==='dup')dupClip();else if(a==='del')delClip();else if(a==='notes')showTab('editor')});
+ el.innerHTML=`<span class="lbl" style="--c:${t.color}"><i></i>${esc(aud?(c.name||'Audio'):t.name)}</span>
+ <div class="cbg"><button data-cut aria-pressed="${cutTool}" class="${cutTool?'on':''}" title="Cut tool (C): tap a clip where you want to cut it">${I('split')}<span>Cut tool</span></button><button data-a="split" title="Cut the clip at the playhead (S)">${I('split')}<span>Cut here</span></button><button data-a="tstart" title="Remove everything before the playhead">${I('trimL')}<span>Cut start</span></button><button data-a="tend" title="Remove everything after the playhead">${I('trimR')}<span>Cut end</span></button></div>
+ <div class="cbg"><button data-a="copy" title="Copy (Ctrl+C)">${I('copy')}<span>Copy</span></button><button data-a="paste" title="Paste at playhead (Ctrl+V)">${I('paste')}<span>Paste</span></button><button data-a="dup" title="Duplicate (Ctrl+D)">${I('copy')}<span>Duplicate</span></button>${aud?'':`<button data-a="notes">${I('notes')}<span>Notes</span></button>`}</div>
+ ${aud?`<div class="cbg cbs"><label>Fade in<input type="range" data-k="fi" min="0" max="4" step="0.05" value="${c.fi||0}"></label><label>Fade out<input type="range" data-k="fo" min="0" max="4" step="0.05" value="${c.fo||0}"></label><label>Clip vol<input type="range" data-k="g" min="0" max="2" step="0.01" value="${c.g??1}"></label></div>`:''}
+ <button data-a="del" class="del" title="Delete (Del)">${I('trash')}<span>Delete</span></button><button data-a="desel" class="cbx" title="Unselect (Esc)" aria-label="Unselect clip">✕</button>`}
+$('clipbar').addEventListener('click',e=>{if(e.target.closest('[data-cut]')){setCut(!cutTool);return}const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='split')splitClip();else if(a==='tstart')trimClip('start');else if(a==='tend')trimClip('end');else if(a==='desel'){selClip=null;selChanged()}else if(a==='copy')copyClip(false);else if(a==='paste')pasteClip();else if(a==='dup')dupClip();else if(a==='del')delClip();else if(a==='notes')showTab('editor')});
 $('clipbar').addEventListener('input',e=>{const k=e.target.dataset.k,c=curClip();if(!k||!c)return;c[k]=+e.target.value;drawTL()});
 $('clipbar').addEventListener('change',()=>commit(true));
-function splitClip(){const t=curTrack(),c=curClip();if(!c)return;const p=t.kind==='audio'?pos:Math.round(pos);
- if(!(p>c.start+.05&&p<cEnd(c)-.05)){toast('Move the playhead over the clip where you want to cut it.');return}
- const d=p-c.start,r={...JSON.parse(JSON.stringify(c)),id:nid(),start:p,len:c.len-d};
- if(t.kind==='audio'){r.off=(c.off||0)+d*stepDur();r.fi=0;c.fo=0}else r.ph=((c.ph||0)+d)%c.pat;
- c.len=d;t.clips.push(r);selClip=r.id;commit();toast('Clip split')}
+function splitAt(t,c,p,quiet){if(!(p>c.start+.05&&p<cEnd(c)-.05))return false;const d=p-c.start,r={...JSON.parse(JSON.stringify(c)),id:nid(),start:p,len:c.len-d};
+ if(t.kind==='audio'){r.off=(c.off||0)+d*stepDur();r.fi=0;c.fo=0}else r.ph=((c.ph||0)+d)%c.pat;c.len=d;t.clips.push(r);selClip=r.id;commit();if(!quiet)toast('Cut! Tap a piece to select it, then delete or move it',2000);return true}
+function splitClip(){const t=curTrack(),c=curClip();if(!c)return;const p=t.kind==='audio'?pos:Math.round(pos);if(!splitAt(t,c,p))toast('Move the playhead over the clip where you want to cut it.')}
+function trimClip(side){const t=curTrack(),c=curClip();if(!c)return;const p=t.kind==='audio'?pos:Math.round(pos);if(!(p>c.start+.05&&p<cEnd(c)-.05))return toast('Move the playhead inside the clip first.');
+ if(side==='start'){const d=p-c.start;c.start=p;c.len-=d;if(t.kind==='audio'){c.off=(c.off||0)+d*stepDur();c.fi=0}else c.ph=((c.ph||0)+d)%c.pat}else{c.len=p-c.start;if(t.kind==='audio')c.fo=0}
+ commit();toast(side==='start'?'Removed everything before the playhead':'Removed everything after the playhead',1800)}
+let cutTool=false;function setCut(on){cutTool=on;document.body.classList.toggle('cutting',on);document.querySelectorAll('[data-cut]').forEach(b=>{b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});const pill=$('cutPill');if(pill)pill.hidden=!on;if(on)toast('Cut tool on: tap a clip exactly where you want to cut it',2400)}
 function dupClip(){const t=curTrack(),c=curClip();if(!c)return;const n={...JSON.parse(JSON.stringify(c)),id:nid(),start:cEnd(c)};t.clips.push(n);selClip=n.id;commit()}
 function delClip(){const t=curTrack(),c=curClip();if(!c)return;t.clips=t.clips.filter(x=>x!==c);selClip=null;commit();toast('Clip deleted. Undo brings it back.')}
 
@@ -1240,7 +1282,7 @@ function renderSound(){const t=curTrack(),el=$('p-sound');if(!t){el.innerHTML='<
  else if(t.kind==='b808')insH=`<div class="slot fixed" style="--sc:${t.color}"><div class="slh"><b>808</b></div><div class="slb krow" id="instK"></div></div>`;
  else if(t.kind==='synth')insH=`<div class="slot fixed wide" style="--sc:${t.color}"><div class="slh"><b>Synth</b><select id="synP" aria-label="Synth sound">${Object.entries(SYN).map(([k,v])=>`<option value="${k}"${t.inst.preset===k?' selected':''}>${v.name}</option>`).join('')}</select>${pro?`<select id="wave" aria-label="Wave">${Object.entries(WAVES).map(([k,v])=>`<option value="${k}"${t.inst.wave===k?' selected':''}>${v}</option>`).join('')}</select>`:''}</div><div class="slb krow" id="instK"></div></div>`;
  else if(t.kind==='sampler'){const sm=SMETA().find(s=>s.id===t.inst.smp);insH=`<div class="slot fixed" style="--sc:${t.color}"><div class="slh"><b>Sampler</b></div><div class="slb col"><small class="dim">${sm?esc(sm.name):'Sample missing. Pick one in Sounds › Samples.'}</small><label class="tgrp">Root note <select id="smpRoot">${Array.from({length:49},(_,i)=>36+i).map(m=>`<option value="${m}"${(t.inst.root||60)===m?' selected':''}>${nn(m)}</option>`).join('')}</select></label></div></div>`}
- ch.forEach((m,i)=>{const T=FXT[m.type];if(!T)return;modH[m.id]=`<div class="slot${m.on?'':' off'}" data-mid="${m.id}" style="--sc:${T.col}"><div class="slh"><span class="sn">${i+1}</span><button class="pw${m.on?' on':''}" data-fx="pw" aria-pressed="${m.on}" title="${m.on?'Bypass':'Turn on'}">${I('power')}</button><b>${T.name}</b><button class="sm" data-fx="menu" aria-label="${T.name} options">${I('more')}</button></div><div class="slb krow" data-kn="${m.id}"></div>${T.space?`<select class="spsel" data-space="${m.id}" aria-label="Reverb space">${Object.entries(SPACES).map(([k,v])=>`<option value="${k}"${m.p.space===k?' selected':''}>${v.name}</option>`).join('')}${IRMETA().length?`<optgroup label="Imported spaces">${IRMETA().map(r=>`<option value="${r.id}"${m.p.space===r.id?' selected':''}>${esc(r.name)}</option>`).join('')}</optgroup>`:''}</select>`:''}</div>`});
+ ch.forEach((m,i)=>{const T=FXT[m.type];if(!T)return;modH[m.id]=`<div class="slot${m.on?'':' off'}" data-mid="${m.id}" style="--sc:${T.col}"><div class="slh"><span class="sn">${i+1}</span><button class="pw${m.on?' on':''}" data-fx="pw" aria-pressed="${m.on}" title="${m.on?'Bypass':'Turn on'}">${I('power')}</button><b>${T.name}</b><small class="fxst">${m.on?'On':'Bypassed'}</small><span class="sp"></span><span class="fxq"><button data-fxq="l"${i===0?' disabled':''} title="Move earlier" aria-label="Move earlier">${I('left')}</button><button data-fxq="r"${i===ch.length-1?' disabled':''} title="Move later" aria-label="Move later">${I('right')}</button><button data-fxq="reset" title="Reset to default">Reset</button><button data-fxq="rm" class="red" title="Remove this effect" aria-label="Remove">${I('trash')}</button></span></div><div class="fxdesc">${T.d}${m.type==='comp'?' <span class="grm" data-gr="'+m.id+'"><i></i><output>0.0 dB</output></span>':''}</div><div class="slb krow" data-kn="${m.id}"></div>${T.space?`<select class="spsel" data-space="${m.id}" aria-label="Reverb space">${Object.entries(SPACES).map(([k,v])=>`<option value="${k}"${m.p.space===k?' selected':''}>${v.name}</option>`).join('')}${IRMETA().length?`<optgroup label="Imported spaces">${IRMETA().map(r=>`<option value="${r.id}"${m.p.space===r.id?' selected':''}>${esc(r.name)}</option>`).join('')}</optgroup>`:''}</select>`:''}</div>`});
  const mine=t.pref&&MY.find(q=>q.id===t.pref),modified=mine&&chainSig(myChain(mine))!==chainSig(ch);
  const ids=[...(pcH?['pc']:[]),...(insH?['ins']:[]),...ch.map(m=>m.id)];let sel=FXSEL[t.id];if(!ids.includes(sel))sel=FXSEL[t.id]=ch[0]?.id||(insH?'ins':pcH?'pc':null);
  const starters=allPresets().filter(q=>q.mine===undefined);
@@ -1288,7 +1330,11 @@ $('sheetBox').addEventListener('click',e=>{const a=e.target.closest('[data-addfx
 $('sheetBox').addEventListener('click',e=>{const a=e.target.closest('[data-fxm]');if(!a)return;const t=curTrack(),ch=t&&t.chain,i=ch?ch.findIndex(m=>m.id===a.dataset.id):-1;if(i<0)return;const k=a.dataset.fxm;closeSheet();
  if(k==='l'&&i>0)[ch[i-1],ch[i]]=[ch[i],ch[i-1]];else if(k==='r'&&i<ch.length-1)[ch[i+1],ch[i]]=[ch[i],ch[i+1]];else if(k==='dup'){if(ch.length>=MAXFX)return toast('Max '+MAXFX+' effects');ch.splice(i+1,0,{...JSON.parse(JSON.stringify(ch[i])),id:nid()})}else if(k==='reset')ch[i].p=mkMod(ch[i].type).p;else if(k==='rm')ch.splice(i,1);
  commit(true);renderSound()});
-$('p-sound').addEventListener('click',e=>{const t=curTrack();if(!t)return;const b=e.target.closest('[data-fx]');
+$('p-sound').addEventListener('click',e=>{const t=curTrack();if(!t)return;const q=e.target.closest('[data-fxq]');
+ if(q){const ch=t.chain,i=ch.findIndex(m=>m.id===q.closest('[data-mid]').dataset.mid);if(i<0)return;const k=q.dataset.fxq,nm=FXT[ch[i].type].name;
+  if(k==='l'&&i>0)[ch[i-1],ch[i]]=[ch[i],ch[i-1]];else if(k==='r'&&i<ch.length-1)[ch[i+1],ch[i]]=[ch[i],ch[i+1]];else if(k==='reset')ch[i].p=mkMod(ch[i].type).p;else if(k==='rm'){ch.splice(i,1);FXSEL[t.id]=ch[Math.min(i,ch.length-1)]?.id||null;toast(nm+' removed · Undo brings it back',1800)}
+  if(G)applyTrack(G,t);commit(true);renderSound();return}
+ const b=e.target.closest('[data-fx]');
  if(b){const m=t.chain.find(x=>x.id===b.closest('[data-mid]').dataset.mid);if(!m)return;
   if(b.dataset.fx==='pw'){m.on=!m.on;commit(true);renderSound();return}
   const i=t.chain.indexOf(m);sheet(`<h2>${FXT[m.type].name}</h2><p class="dim">Slot ${i+1} of ${t.chain.length}</p><div class="mlist"><button data-fxm="l" data-id="${m.id}"${i===0?' disabled':''}>${I('left')}Move earlier</button><button data-fxm="r" data-id="${m.id}"${i===t.chain.length-1?' disabled':''}>${I('right')}Move later</button><button data-fxm="dup" data-id="${m.id}">${I('copy')}Duplicate</button><button data-fxm="reset" data-id="${m.id}">${I('undo')}Reset to default</button><button data-fxm="rm" data-id="${m.id}" style="color:#ff6b5b">${I('trash')}Remove</button></div><div class="row2"><button data-close>Close</button></div>`);return}
@@ -1443,6 +1489,7 @@ function renderRack(){if(curTab!=='rack')return;const rows=[];let n=0;
  document.querySelectorAll('#p-rack [data-rk]').forEach(s=>{const t=project.tracks.find(x=>x.id===s.dataset.t);if(!t)return;const pan=s.dataset.rk==='pan';
   s.innerHTML=knob(pan?'Pan':'Volume',pan?t.pan:t.vol,pan?{min:-1,max:1,def:0,f:v=>v==0?'C':(v<0?'L':'R')+Math.round(Math.abs(v)*100)}:{min:0,max:1.2,def:.85,f:v=>volDb(v)},v=>{if(pan)t.pan=v;else t.vol=v;live(t)()},()=>{commit(true);renderHeads()},t.color)});
  kgc();$('rackAdd').onclick=()=>$('bAddTrack').click();lastHL=-2}
+function drawGR(){if(curTab!=='sound'||!G)return;document.querySelectorAll('#p-sound [data-gr]').forEach(el=>{const t=curTrack(),n=t&&G.tracks[t.id];const o=n&&n.mods.find(x=>x.id===el.dataset.gr);let r=0;if(o&&o.in&&o.in.reduction!==undefined)r=typeof o.in.reduction==='number'?o.in.reduction:o.in.reduction.value;r=Math.min(0,r||0);el.querySelector('i').style.width=Math.min(100,-r/20*100)+'%';el.querySelector('output').textContent=(r<-.05?r.toFixed(1):'0.0')+' dB'})}
 let lastHL=-2;
 function rackHL(){if(curTab!=='rack')return;const s=playing?Math.floor(pos):-1;if(s===lastHL)return;lastHL=s;
  document.querySelectorAll('#p-rack .now').forEach(b=>b.classList.remove('now'));if(s<0)return;
@@ -1548,7 +1595,12 @@ document.querySelectorAll('#ptools .pti').forEach(s=>s.innerHTML=I(s.dataset.i)|
 $('ptools').onclick=e=>{const b=e.target.closest('[data-pt]');if(!b)return;const k=b.dataset.pt;if(k==='settings'){$('bSet').click();return}
  if(k==='pitch'){autoPitch();return}
  openDock(k)};
-$('bMixP').onclick=()=>openDock('mixer');$('dockX').onclick=closeDock;$('dockBg').onclick=closeDock;
+$('bMixP').onclick=()=>openDock('mixer');
+{const g=$('dockGrip'),dk=g.parentElement,setH=v=>{if(v){dk.style.flex=`0 0 ${v}px`;dk.style.height=v+'px'}else{dk.style.flex='';dk.style.height=''}};let sh=0;try{sh=+localStorage.getItem('saucelab-dockh')||0}catch(e){}if(sh&&!isPhone())setH(sh);
+ let st=null;g.onpointerdown=e=>{if(isPhone())return;st={y:e.clientY,h:dk.getBoundingClientRect().height};g.setPointerCapture(e.pointerId);document.body.classList.add('resizing')};
+ g.onpointermove=e=>{if(!st)return;const v=Math.max(180,Math.min(innerHeight-220,st.h+(st.y-e.clientY)));setH(v);drawTL()};
+ g.onpointerup=()=>{if(!st)return;st=null;document.body.classList.remove('resizing');try{localStorage.setItem('saucelab-dockh',Math.round(dk.getBoundingClientRect().height))}catch(e){}};
+ g.ondblclick=()=>{setH(0);try{localStorage.removeItem('saucelab-dockh')}catch(e){}};phoneQ.addEventListener('change',()=>{if(isPhone())setH(0)})}document.addEventListener('click',e=>{const b=e.target.closest('#ptools [data-cut],#cutPill [data-cut]');if(b)setCut(!cutTool)});$('dockX').onclick=closeDock;$('dockBg').onclick=closeDock;
 phoneQ.addEventListener('change',()=>{if(!isPhone())closeDock()});
 {let sy=null;const tb=$('tabs');tb.addEventListener('touchstart',e=>{sy=e.touches[0].clientY},{passive:true});tb.addEventListener('touchend',e=>{if(sy!==null&&e.changedTouches[0].clientY-sy>70)closeDock();sy=null})}
 
@@ -1618,7 +1670,7 @@ addEventListener('keydown',e=>{const tg=e.target.tagName;if(tg==='INPUT'||tg==='
  else if(mod&&k==='d'){e.preventDefault();dupClip()}
  else if(mod&&k==='s'){e.preventDefault();if(saveNow())toast('Saved')}
  else if(!mod&&k==='r'){e.preventDefault();startRec()}
- else if(!mod&&k==='s'&&!e.shiftKey){splitClip()}
+ else if(!mod&&k==='s'&&!e.shiftKey){splitClip()}else if(k==='c'&&!e.ctrlKey&&!e.metaKey){setCut(!cutTool)}else if(k==='escape'&&cutTool){setCut(false)}
  else if(mod&&k==='c'){if(curClip()){e.preventDefault();copyClip(false)}}
  else if(mod&&k==='x'){if(curClip()){e.preventDefault();copyClip(true)}}
  else if(mod&&k==='v'){e.preventDefault();pasteClip()}
@@ -1632,7 +1684,7 @@ function frame(){
  if(playing&&AC){const now=AC.currentTime;while(queue.length>1&&queue[1].t<=now)queue.shift();const q=queue[0];if(q&&q.t<=now)pos=q.s+Math.min(1,(now-q.t)/stepDur());
   drawTL();if(curTab==='auto')drawAuto();if(!$('p-editor').hidden){const c=curClip();if(c&&pos>=c.start&&pos<cEnd(c))drawPR()}rackHL();
   const X=pos*PX,w=$('tlWrap');if(X>w.scrollLeft+w.clientWidth-40||X<w.scrollLeft)w.scrollLeft=Math.max(0,X-60);updTime()}
- if(curTab==='mixer')drawMeters();
+ if(curTab==='mixer')drawMeters();drawGR();
  let pk=0;if(playing&&G){G.master.an.getFloatTimeDomainData(mbuf);for(const v of mbuf)pk=Math.max(pk,Math.abs(v))}mpk=Math.max(pk,mpk*.9);
  const W=meter.width,H=meter.height,vert=!isPro();mx.fillStyle='#0b0a0e';mx.fillRect(0,0,W,H);mx.fillStyle=mpk>=1?'#ff3b30':mpk>.8?'#ffc93c':'#38d39f';
  if(vert){const hh=Math.min(1,mpk)*H;mx.fillRect(0,H-hh,W,hh)}else mx.fillRect(0,0,Math.min(1,mpk)*W,H);
