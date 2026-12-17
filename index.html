@@ -408,6 +408,8 @@ const fmtT=s=>{s=Math.max(0,s);const m=Math.floor(s/60),r=s-m*60;return String(m
 const BUF={},PEAKS={};
 const IDB={db:null,open(){if(this.db)return Promise.resolve(this.db);return new Promise((res,rej)=>{try{const r=indexedDB.open('saucelab',1);r.onupgradeneeded=()=>r.result.createObjectStore('audio');r.onsuccess=()=>res(this.db=r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})},
  async put(id,b){try{const db=await this.open(),ch=[];for(let i=0;i<b.numberOfChannels;i++)ch.push(b.getChannelData(i).slice());await new Promise((res,rej)=>{const tx=db.transaction('audio','readwrite');tx.objectStore('audio').put({sr:b.sampleRate,ch},id);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)})}catch(e){}},
+ async set(k,v){try{const db=await this.open();await new Promise((res,rej)=>{const tx=db.transaction('audio','readwrite');tx.objectStore('audio').put(v,k);tx.oncomplete=res;tx.onerror=()=>rej(tx.error)});return true}catch(e){return false}},
+ async del(k){try{const db=await this.open();await new Promise(res=>{const tx=db.transaction('audio','readwrite');tx.objectStore('audio').delete(k);tx.oncomplete=res;tx.onerror=res})}catch(e){}},
  async get(id){try{const db=await this.open();return await new Promise(res=>{const r=db.transaction('audio').objectStore('audio').get(id);r.onsuccess=()=>res(r.result||null);r.onerror=()=>res(null)})}catch(e){return null}}};
 async function loadBuffers(){const ids=new Set();project.tracks.forEach(t=>t.clips.forEach(c=>{if(c.buf&&!BUF[c.buf])ids.add(c.buf)}));
  for(const id of ids){const d=await IDB.get(id);if(!d)continue;try{const b=new AudioBuffer({length:d.ch[0].length,numberOfChannels:d.ch.length,sampleRate:d.sr});d.ch.forEach((a,i)=>b.copyToChannel(a,i));BUF[id]=b}catch(e){}}
@@ -618,7 +620,22 @@ function carve(t,s,e){const sd=stepDur(),out=[];
 
 /* ---------- history & saving ---------- */
 let saveT;
-function persist(){clearTimeout(saveT);saveT=setTimeout(()=>{try{localStorage.setItem(KEY,snap())}catch(e){}},400)}
+let curPid=null;const PK='saucelab-projects',PJ=id=>'saucelab-proj:'+id;
+const PIDX=()=>{try{return JSON.parse(localStorage.getItem(PK)||'[]')}catch(e){return[]}},PSAVE=v=>{try{localStorage.setItem(PK,JSON.stringify(v))}catch(e){}};
+function saveNow(){if(!curPid)return;clearTimeout(saveT);const s=snap();let changedNow=false;try{changedNow=localStorage.getItem(PJ(curPid))!==s;if(changedNow)localStorage.setItem(PJ(curPid),s)}catch(e){toast('Device storage is full. Delete old songs or memos in Library.',6000)}
+ const ix=PIDX();let e=ix.find(x=>x.id===curPid);if(!e){e={id:curPid,created:Date.now(),updated:Date.now(),status:'draft'};ix.unshift(e)}e.title=project.title||'Untitled song';e.bpm=project.bpm;e.tracks=project.tracks.length;if(changedNow)e.updated=Date.now();PSAVE(ix);dispatchEvent(new Event('sl-projects'))}
+function persist(){clearTimeout(saveT);saveT=setTimeout(saveNow,400)}
+function openProject(id){if(rec)return false;if(playing)pause();if(curPid)saveNow();let p=null;try{p=JSON.parse(localStorage.getItem(PJ(id)))}catch(e){}if(!p||!Array.isArray(p.tracks)){toast('Could not open that song');return false}
+ curPid=id;try{localStorage.setItem('saucelab-current',id)}catch(e){}project=migrate(p);undoS=[];redoS=[];lastSaved=snap();pos=0;selTrack=project.tracks[0]?.id||null;selClip=null;
+ const ix=PIDX(),en=ix.find(x=>x.id===id);if(en){en.opened=Date.now();PSAVE(ix)}changed(true);selChanged();updTime();loadBuffers();return true}
+function newProject(title,opts={}){if(rec)return null;const id=nid(),p={title:title||'Untitled song',bpm:opts.bpm||project?.bpm||140,loop:true,master:'balanced',pro:!!project?.pro,tracks:[]};
+ const v=newTrack('audio',null,0);v.name='Voice 1';p.tracks.push(v);try{localStorage.setItem(PJ(id),JSON.stringify(p))}catch(e){}
+ const ix=PIDX();ix.unshift({id,title:p.title,created:Date.now(),updated:Date.now(),opened:Date.now(),status:'draft',bpm:p.bpm,tracks:1});PSAVE(ix);openProject(id);return id}
+async function bounce(id){if(id===curPid){saveNow();await ensureAllTuned();return renderMix()}
+ let p=null;try{p=JSON.parse(localStorage.getItem(PJ(id)))}catch(e){}if(!p)throw new Error('Song not found');
+ const keep=project;project=migrate(p);try{await loadBuffers();await ensureAllTuned();return await renderMix()}finally{project=keep;drawAll()}}
+function addBufferTrack(b,name){const id=nid();BUF[id]=b;IDB.put(id,b);const t=newTrack('audio',null,project.tracks.length);t.name=(name||'Audio').slice(0,30);t.fx=PF({});project.tracks.push(t);
+ const c={id:nid(),start:Math.floor(pos/SPB)*SPB,len:b.duration/stepDur(),buf:id,off:0,fi:0,fo:0,g:1,name:(name||'Audio').slice(0,40)};t.clips.push(c);selTrack=t.id;selClip=c.id;commit();return t}
 function commit(soft){const now=snap();if(now===lastSaved)return;undoS.push(lastSaved);if(undoS.length>100)undoS.shift();redoS=[];lastSaved=now;changed(!soft)}
 function undo(){if(rec)return;if(!undoS.length)return toast('Nothing to undo');redoS.push(lastSaved);lastSaved=undoS.pop();project=JSON.parse(lastSaved);fixSel();changed(true)}
 function redo(){if(!redoS.length)return;undoS.push(lastSaved);lastSaved=redoS.pop();project=JSON.parse(lastSaved);fixSel();changed(true)}
@@ -974,7 +991,7 @@ $('sheetBox').addEventListener('click',e=>{const b=e.target.closest('[data-m]');
  if(m==='import'){pendingNew=false;$('fAudio').click()}
  else if(m==='open')$('fProj').click();
  else if(m==='save')saveFile(fileBase()+'.json',snap(),'application/json').then(ok=>{if(ok&&project.tracks.some(t=>t.kind==='audio'&&t.clips.length))toast('Backup saved. Recordings stay on this device, so export your song too.',5000)});
- else if(m==='new'){if(playing)pause();pos=0;const p={title:'New song',bpm:project.bpm,loop:true,master:'balanced',pro:project.pro,tracks:[]};const v=newTrack('audio',null,0);v.name='Voice 1';p.tracks.push(v);project=p;selTrack=v.id;selClip=null;commit();toast('New song started. Undo brings the old one back.')}});
+ else if(m==='new'){newProject('Untitled song');toast('New song started. Your other songs are in Library.')}});
 $('fProj').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const p=JSON.parse(await f.text());if(!Array.isArray(p.tracks))throw 0;project=p;fixSel();commit();loadBuffers();toast('Opened '+f.name)}catch(err){toast('That file is not a SauceLab project.')}};
 async function saveFile(name,data,type){
  if(window.claude&&window.claude.use){toast('Getting the download ready…',0);let dl=null;try{dl=await window.claude.use('downloads')}catch(e){}
@@ -1074,7 +1091,7 @@ $('bpm').onchange=e=>{const old=project.bpm,nb=Math.max(60,Math.min(200,Math.rou
 $('bUndo').onclick=undo;$('bRedo').onclick=redo;
 [['bSet','gear'],['bStop','back'],['bLoop','loop'],['bMet','met'],['bCount','count'],['bMon','head'],['bUndo','undo'],['bRedo','redo'],['bMenu','menu']].forEach(([id,k])=>$(id).innerHTML=I(k));
 $('bExport').innerHTML=I('share')+'<span>Export</span>';
-addEventListener('keydown',e=>{const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA'||!$('sheet').hidden)return;const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
+addEventListener('keydown',e=>{const tg=e.target.tagName;if(tg==='INPUT'||tg==='SELECT'||tg==='TEXTAREA'||e.target.isContentEditable||!$('sheet').hidden||(document.body.dataset.view&&document.body.dataset.view!=='studio')||document.querySelector('.amodal:not([hidden])'))return;const k=e.key.toLowerCase(),mod=e.ctrlKey||e.metaKey;
  if(e.code==='Space'){e.preventDefault();toggle()}
  else if(mod&&k==='z'){e.preventDefault();e.shiftKey?redo():undo()}
  else if(mod&&k==='y'){e.preventDefault();redo()}
@@ -1102,16 +1119,24 @@ function sizeMeter(){const pro=isPro();meter.width=pro?90:6;meter.height=pro?8:4
 
 /* ---------- boot ---------- */
 function migrate(p){p.tracks.forEach(t=>{t.fx=PF(t.fx)});p.tracks.forEach(t=>t.clips.forEach(c=>{if(t.kind==='audio'){c.off=c.off||0;c.g=c.g??1}else c.ph=c.ph||0}));return p}
-function start(d){let p=d&&d.project;if(!p||!Array.isArray(p.tracks)){try{p=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){p=null}}
+function start(d){let p=d&&d.project,pid=d&&d.pid;
+ if(!p||!Array.isArray(p.tracks)){pid=null;try{pid=localStorage.getItem('saucelab-current');if(pid)p=JSON.parse(localStorage.getItem(PJ(pid))||'null')}catch(e){p=null}
+  if(!p||!Array.isArray(p.tracks)){pid=null;try{p=JSON.parse(localStorage.getItem(KEY)||'null')}catch(e){p=null}}}
+ curPid=pid||nid();try{localStorage.setItem('saucelab-current',curPid)}catch(e){}
  const fresh=!p||!Array.isArray(p.tracks);project=fresh?demo():migrate(p);if(!project.title||project.title==='My first beat')project.title=project.title||'My first song';
- lastSaved=snap();selTrack=project.tracks[0]?.id||null;selClip=null;
+ lastSaved=snap();selTrack=project.tracks[0]?.id||null;selClip=null;saveNow();
  renderLoops();changed(true);sizeMeter();showTab('sound');selChanged();setPlayBtn();updTime();requestAnimationFrame(frame);loadBuffers();
  if(fresh)toast('Welcome to SauceLab. Tap the red button to record, or Play to hear the sample beat.',6000)}
 const _sm=setMode;
-window.claude?.hot?.snapshot?.(()=>({project}));
+window.claude?.hot?.snapshot?.(()=>({project,pid:curPid}));
+window.SL={get project(){return project},get pid(){return curPid},open:openProject,create:newProject,save:saveNow,refresh:()=>changed(true),toast,esc,I,nid,IDB,BUF,
+ saveFile,loadLame,toMp3,toWav,bounce,ensureAC,getMic,addBufferTrack,pause:()=>{if(playing)pause()},get playing(){return playing},isClaude:()=>!!(window.claude&&window.claude.use)};
+dispatchEvent(new Event('sl-ready'));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 $('mSimple').addEventListener('click',sizeMeter);$('mPro').addEventListener('click',sizeMeter);
 }
 </script>
+<link rel="stylesheet" href="app.css">
+<script src="app.js"></script>
 </body>
 </html>
