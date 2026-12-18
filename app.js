@@ -130,23 +130,24 @@ mini.addEventListener('input',e=>{if(e.target.id==='miniSeek')PL.a.currentTime=+
 ['bPlay','bRec'].forEach(id=>{const b=$(id);b&&b.addEventListener('click',()=>{if(!PL.a.paused)PL.a.pause()},true)});
 
 /* ---------- song menu ---------- */
-function songMenu(id){const e=P.get(id);if(!e)return;const fin=e.status==='finished';
- openModal(`<h2>${esc(e.title||'Untitled song')}</h2><p>Created ${fmtDate(e.created)} · edited ${ago(e.updated)}</p><div class="mlist2">
- <button data-a="open">${ic('studio')}Open in Studio</button><button data-a="play">${ic('play')}Play song</button><button data-a="details">${ic('notes')}Rename, artwork & description</button>
- <button data-a="status">${ic('star')}${fin?'Move back to Drafts':'Mark as finished'}</button><button data-a="add">${ic('album')}Add to album or playlist</button>
- <button data-a="ver">${ic('list')}Project page & versions</button><button data-a="dup">${ic('plus')}Duplicate</button><button data-a="dl">${ic('dl')}Download MP3</button><button data-a="pf">${ic('dl')}Download project file</button><button data-a="note">${ic('notes')}Write lyrics for this song</button>
- <button data-a="del" class="red">${ic('trash')}Delete</button></div>`,b=>b.onclick=async ev=>{const a=ev.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;closeModal();
+function songMenu(id,fromPage){const e=P.get(id);if(!e)return;const fin=e.status==='finished';
+ openModal(`<div class="smh">${artHTML(e)}<div><h2>${esc(e.title||'Untitled song')}</h2><p>${fin?'Finished':'Draft'} · edited ${ago(e.updated)}</p></div></div>
+ ${fromPage?'':`<div class="smtop"><button class="cta" data-a="open">${ic('studio')}Open in Studio</button><button data-a="play">${ic('play')}Play</button></div>`}
+ <div class="smgrp"><button data-a="details">${ic('notes')}Edit details<small>Name, artwork, description, lyrics</small></button><button data-a="add">${ic('album')}Add to album or playlist</button><button data-a="status">${ic('star')}${fin?'Move back to Drafts':'Mark as finished'}</button></div>
+ <div class="smgrp"><button data-a="save">${ic('dl')}Download<small>MP3 or project file</small></button><button data-a="dup">${ic('plus')}Duplicate</button>${fromPage?'':`<button data-a="ver">${ic('list')}Versions<small>Older saves you can go back to</small></button>`}</div>
+ <div class="smgrp"><button data-a="del" class="red">${ic('trash')}Delete</button></div>`,b=>b.onclick=async ev=>{const a=ev.target.closest('[data-a]');if(!a)return;const k=a.dataset.a;closeModal();
   if(k==='open')openInStudio(id);else if(k==='play')playQueue([{t:'p',id}]);else if(k==='details')songDetails(id);else if(k==='status'){P.upd(id,x=>x.status=fin?'draft':'finished');S.toast(fin?'Moved to Drafts':'Marked as finished');rerender()}
-  else if(k==='add')addToCollection([{t:'p',id}]);else if(k==='ver')versions(id);else if(k==='dup'){duplicateProject(id);rerender()}else if(k==='pf'){const j=localStorage.getItem(PJ(id));if(j)S.saveFile(safeName(e.title)+'.saucelab.json',j,'application/json');S.toast('Recordings stay on this device. Export MP3 to share the audio.',5000)}else if(k==='dl'){const r=await getMix(id);if(r)S.saveFile(safeName(e.title)+'.mp3',r.blob,'audio/mpeg')}
-  else if(k==='note'){const n=newNote({title:e.title||'Untitled song',project:id});go('notes');openNote(n.id)}else if(k==='del')deleteProject(id)})}
+  else if(k==='add')addToCollection([{t:'p',id}]);else if(k==='ver')versions(id);else if(k==='dup'){duplicateProject(id);rerender()}else if(k==='save')saveChoice(id);else if(k==='del')deleteProject(id)})}
+function saveChoice(id){const e=P.get(id);openModal(`<h2>Download</h2><p>${esc(e.title||'Untitled song')}</p><div class="smgrp"><button data-k="mp3">${ic('dl')}MP3 audio<small>To listen anywhere or share</small></button><button data-k="pf">${ic('dl')}SauceLab project file<small>To open and keep working on another device</small></button></div><div class="row2"><button data-x>Cancel</button></div>`,b=>b.onclick=async ev=>{const a=ev.target.closest('[data-k]');if(!a)return;closeModal();
+  if(a.dataset.k==='pf'){const j=localStorage.getItem(PJ(id));if(j)S.saveFile(safeName(e.title)+'.saucelab.json',j,'application/json');S.toast('Recordings stay on this device. Export MP3 to share the audio.',5000)}else{const r=await getMix(id);if(r)S.saveFile(safeName(e.title)+'.mp3',r.blob,'audio/mpeg')}})}
 const safeName=s=>String(s||'my-song').replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'my-song';
 function songDetails(id){const e=P.get(id);let art=e.art;const linked=notes().filter(n=>n.project===id);
  openModal(`<h2>Song details</h2><div style="display:grid;grid-template-columns:110px 1fr;gap:14px;align-items:start;margin-top:10px"><div id="dArt">${artHTML({...e,art})}</div><div><button id="dPick">${ic('upload')}Choose artwork</button>${art?' <button id="dRm">Remove</button>':''}<p style="margin-top:8px;font-size:12px">Created ${fmtDate(e.created)}${e.dur?' · '+fmtDur(e.dur):''}</p></div></div>
  <label class="fl">Title<input type="text" id="dT" value="${esc(e.title||'')}" maxlength="60"></label><label class="fl">Description<textarea id="dD" maxlength="500" placeholder="What’s this song about?">${esc(e.desc||'')}</textarea></label>
- ${linked.length?`<p>Lyrics notes: ${linked.map(n=>`<button class="linkb" data-n="${n.id}">${esc(n.title||'Untitled note')}</button>`).join(' ')}</p>`:''}
+ <p>Lyrics: ${linked.map(n=>`<button class="linkb" data-n="${n.id}">${esc(n.title||'Untitled note')}</button>`).join(' ')} <button class="linkb" id="dLyr">+ Write lyrics</button></p>
  <div class="row2"><button data-x>Cancel</button><button class="cta" id="dSave">Save</button></div>`,b=>{
   b.querySelector('#dPick').onclick=async()=>{const u=await pickArt();if(u){art=u;b.querySelector('#dArt').innerHTML=artHTML({...e,art})}};const rm=b.querySelector('#dRm');if(rm)rm.onclick=()=>{art='';b.querySelector('#dArt').innerHTML=artHTML({...e,art:''})};
-  b.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>{closeModal();go('notes');openNote(x.dataset.n)});
+  b.querySelectorAll('[data-n]').forEach(x=>x.onclick=()=>{closeModal();go('notes');openNote(x.dataset.n)});b.querySelector('#dLyr').onclick=()=>{closeModal();const n=newNote({title:e.title||'Untitled song',project:id});go('notes');openNote(n.id)};
   b.querySelector('#dSave').onclick=()=>{renameProject(id,b.querySelector('#dT').value);P.upd(id,x=>{x.desc=b.querySelector('#dD').value.slice(0,500);x.art=art||''});closeModal();rerender();renderMini();S.toast('Saved')}})}
 function addToCollection(items){const all=A.all();
  openModal(`<h2>Add to…</h2><div class="mlist2">${all.map(a=>`<button data-al="${a.id}">${ic(a.type==='album'?'album':'list')}${esc(a.name)} <small style="margin-left:auto;color:var(--dim)">${a.items.length} songs</small></button>`).join('')||'<p>No albums or playlists yet.</p>'}
@@ -305,7 +306,7 @@ $('v-library').addEventListener('click',async e=>{const t=e.target;
  const pl=t.closest('[data-plug]');if(pl){const k=pl.dataset.plug,i=document.createElement('input');i.type='file';i.multiple=true;i.accept=k==='pre'?'.json,.fst,.fxp,.fxb,.vstpreset,.aupreset,.xps,.tfx,.preset,.vst3,.dll,.component,.aax,.vst':'audio/*,.wav,.aiff,.mp3,.m4a,.flac';
   i.onchange=async()=>{const fs=[...i.files];if(!fs.length)return;const bins=fs.filter(f=>/\.(vst3?|dll|component|aaxplugin|aax)$/i.test(f.name));if(bins.length)openModal(`<h2>Desktop plugins can’t run here</h2><p>${bins.map(f=>esc(f.name)).join(', ')} ${bins.length>1?'are':'is a'} desktop plugin${bins.length>1?'s':''} (VST/AU/AAX). Web apps can’t load them, so SauceLab skipped ${bins.length>1?'them':'it'}. Use SauceLab’s built-in effects, or bring that plugin’s sound in as a sample.</p><div class="row2"><button data-x>OK</button></div>`);
    const rest=fs.filter(f=>!bins.includes(f));if(rest.length){if(k==='pre')await S.importPresets(rest);else await S.importAudioKind(rest,k)}setTimeout(renderLib,300)};i.click();return}
- if(lib.proj&&P.get(lib.proj)){const id=lib.proj;if(t.closest('[data-pst]'))return openInStudio(id);if(t.closest('[data-pplay]'))return playQueue([{t:'p',id}]);if(t.closest('[data-pmore]'))return songMenu(id);
+ if(lib.proj&&P.get(lib.proj)){const id=lib.proj;if(t.closest('[data-pst]'))return openInStudio(id);if(t.closest('[data-pplay]'))return playQueue([{t:'p',id}]);if(t.closest('[data-pmore]'))return songMenu(id,true);
   if(t.closest('[data-pdl]')){(async()=>{const r=await getMix(id);if(r)S.saveFile(safeName(P.get(id).title)+'.mp3',r.blob,'audio/mpeg')})();return}
   const pv=t.closest('[data-pv]');if(pv)return versionAct(id,+pv.dataset.i,pv.dataset.pv)}
  const a=lib.album&&A.get(lib.album);

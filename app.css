@@ -1,5 +1,5 @@
 /* SauceLab app shell: navigation, Home, Library, Notes, Converter, player */
-body:not([data-view=studio]) :is(header.top,#transport,main.arr,#clipbar,section.dock){display:none!important}
+body:not([data-view=studio]) :is(header.top,#transport,main.arr,#clipbar,section.dock,#ptools){display:none!important}
 body[data-view=studio] #views{display:none}
 #views{flex:1;overflow:auto;order:0;scroll-behavior:smooth}
 .view{max-width:1240px;margin:0 auto;padding:22px 20px 120px;animation:vin .22s ease}
@@ -341,3 +341,12 @@ img,svg,canvas{-webkit-user-drag:none}
 .lbinv{display:flex;gap:8px;align-items:flex-start;margin:8px 0 4px;font-size:12px;color:var(--dim);line-height:1.45}.lbinv .ico{flex:none;width:15px;height:15px;margin-top:1px}
 .lbpage .prows{max-height:none}
 .lead{flex:none}.prow .lead{margin-left:auto}
+
+/* song menu */
+.smh{display:grid;grid-template-columns:56px 1fr;gap:14px;align-items:center;margin-bottom:14px}.smh .art,.smh>*:first-child{width:56px;height:56px;border-radius:10px;overflow:hidden}.smh h2{margin:0;font-size:18px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.smh p{margin:2px 0 0;font-size:12.5px}
+.smtop{display:grid;grid-template-columns:1fr auto;gap:8px;margin-bottom:10px}.smtop button{min-height:46px;justify-content:center;font-weight:800}
+.smgrp{display:grid;background:var(--panel2);border-radius:12px;overflow:hidden;margin-top:8px}
+.smgrp button{display:grid;grid-template-columns:22px 1fr;column-gap:12px;align-items:center;text-align:left;min-height:48px;padding:8px 14px;border:0;border-radius:0;background:transparent;font-weight:700}
+.smgrp button+button{border-top:1px solid var(--line)}.smgrp button:hover{background:rgba(255,255,255,.04)}
+.smgrp button svg{grid-row:span 2}.smgrp small{grid-column:2;font-size:11.5px;font-weight:600;color:var(--dim);margin-top:1px}
+.smgrp .red{color:#ff6b5b}
