@@ -2,8 +2,15 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#131217">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0d0c10">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="SauceLab">
 <title>SauceLab</title>
 <meta name="claude:search" content="SauceLab is a free, easy music studio in the browser for recording vocals and making songs, with a Pro switch for a full beat-making workspace. Record takes with a count-in, split, trim, fade and move clips, add one-tap vocal presets, build beats with drum kits, 808s, synths, loops, a step sequencer and piano roll, mix and master, then export an MP3 to your phone or computer. Dark studio look with sauce red and mustard accents.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -532,6 +539,25 @@ body:not([data-view=studio]) #snack{display:none}
 .bia button{border-radius:8px!important;min-height:32px!important;font-weight:800}
 .star{background:none!important;border:0!important;min-height:0!important;padding:0!important;color:#55545c;font-size:15px}.star.on{color:#ffc93c}
 @media(max-width:700px){.bgrid{grid-template-columns:repeat(2,minmax(0,1fr))!important}.bi::before{height:56px}.bia button{padding:0 8px!important;font-size:12px}}
+
+.fxpp{display:flex;align-items:center;gap:4px;min-height:24px!important;height:24px;padding:0 8px!important;border-radius:999px!important;font-size:11px;font-weight:800;background:rgba(0,0,0,.28)!important;border:1px solid rgba(255,255,255,.08)!important;margin-left:auto}
+.fxpp svg{width:12px;height:12px}.pedals .fxpp{margin-left:auto}.fxwin .fxpp{margin-left:6px}
+.fpm-h{display:flex;align-items:center;gap:12px;margin-bottom:12px}.fpm-h h2{margin:0}.fpm-dot{width:36px;height:36px;border-radius:10px;background:linear-gradient(135deg,var(--sc),color-mix(in srgb,var(--sc) 40%,#111))}
+.fpm-save{display:flex;align-items:center;gap:12px;width:100%;text-align:left;justify-content:flex-start!important;min-height:56px;padding:8px 12px;border-radius:12px;border:1.5px dashed color-mix(in srgb,var(--acc) 55%,#333)!important;background:none!important}
+.fpm-save span{display:grid}.fpm-save small{color:var(--dim);font-size:11.5px}.fpm-save svg{color:var(--acc)}
+.fpm-sec{margin:14px 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.fpm-row{display:flex;gap:4px;align-items:center;margin-bottom:4px}
+.fpm-row>button:first-child{flex:1;display:grid;justify-items:start;text-align:left;min-height:44px;padding:6px 12px;border-radius:10px}
+.fpm-row small{color:var(--dim);font-size:11.5px}.fpm-row .sm{min-height:36px;padding:0 10px;border-radius:8px;font-size:12px}
+.fpm-def{display:flex!important;align-items:center;gap:8px;width:100%;min-height:40px;padding:0 12px;border-radius:10px;margin-top:8px;color:var(--dim);justify-content:flex-start!important}
+
+/* ===== feels like an app, not a web page ===== */
+html{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-text-size-adjust:100%;overscroll-behavior:none}
+body{-webkit-user-select:none;user-select:none;touch-action:manipulation;overscroll-behavior:none}
+input,textarea,select,[contenteditable="true"],.lyr,.nbody,.ned textarea{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+img,svg,canvas{-webkit-user-drag:none;user-drag:none}
+button,a{-webkit-user-select:none;user-select:none}
+button:focus:not(:focus-visible){outline:none}
 /* ===== phone studio (BandLab-style workflow, SauceLab look) ===== */
 .phone-only{display:none!important}
 .slot.flash{animation:slflash .9s}@keyframes slflash{30%{box-shadow:0 0 0 3px #ff7ab6}}
@@ -1498,7 +1524,7 @@ function renderSound(){const t=curTrack(),el=$('p-sound');if(!t){el.innerHTML='<
  else if(t.kind==='b808')insH=`<div class="slot fixed" style="--sc:${t.color}"><div class="slh"><b>808</b></div><div class="slb krow" id="instK"></div></div>`;
  else if(t.kind==='synth')insH=`<div class="slot fixed wide" style="--sc:${t.color}"><div class="slh"><b>Synth</b><select id="synP" aria-label="Synth sound">${Object.entries(SYN).map(([k,v])=>`<option value="${k}"${t.inst.preset===k?' selected':''}>${v.name}</option>`).join('')}</select>${pro?`<select id="wave" aria-label="Wave">${Object.entries(WAVES).map(([k,v])=>`<option value="${k}"${t.inst.wave===k?' selected':''}>${v}</option>`).join('')}</select>`:''}</div><div class="slb krow" id="instK"></div></div>`;
  else if(t.kind==='sampler'){const sm=SMETA().find(s=>s.id===t.inst.smp);insH=`<div class="slot fixed" style="--sc:${t.color}"><div class="slh"><b>Sampler</b></div><div class="slb col"><small class="dim">${sm?esc(sm.name):'Sample missing. Pick one in Presets › Samples.'}</small><label class="tgrp">Root note <select id="smpRoot">${Array.from({length:49},(_,i)=>36+i).map(m=>`<option value="${m}"${(t.inst.root||60)===m?' selected':''}>${nn(m)}</option>`).join('')}</select></label></div></div>`}
- ch.forEach((m,i)=>{const T=FXT[m.type];if(!T)return;modH[m.id]=`<div class="slot${m.on?'':' off'}" data-mid="${m.id}" style="--sc:${T.col}"><div class="slh"><span class="sn">${i+1}</span><button class="pw${m.on?' on':''}" data-fx="pw" aria-pressed="${m.on}" title="${m.on?'Bypass':'Turn on'}">${I('power')}</button><b>${T.name}</b><small class="fxst">${m.on?'On':'Bypassed'}</small><span class="sp"></span><span class="fxq"><button data-fxq="l"${i===0?' disabled':''} title="Move earlier" aria-label="Move earlier">${I('left')}</button><button data-fxq="r"${i===ch.length-1?' disabled':''} title="Move later" aria-label="Move later">${I('right')}</button><button data-fxq="reset" title="Reset to default">Reset</button><button data-fxq="rm" class="red" title="Remove this effect" aria-label="Remove">${I('trash')}</button></span></div><div class="fxdesc">${T.d}${m.type==='comp'?' <span class="grm" data-gr="'+m.id+'"><i></i><output>0.0 dB</output></span>':''}</div><div class="slb krow" data-kn="${m.id}"></div>${T.space?`<select class="spsel" data-space="${m.id}" aria-label="Reverb space">${Object.entries(SPACES).map(([k,v])=>`<option value="${k}"${m.p.space===k?' selected':''}>${v.name}</option>`).join('')}${IRMETA().length?`<optgroup label="Imported spaces">${IRMETA().map(r=>`<option value="${r.id}"${m.p.space===r.id?' selected':''}>${esc(r.name)}</option>`).join('')}</optgroup>`:''}</select>`:''}</div>`});
+ ch.forEach((m,i)=>{const T=FXT[m.type];if(!T)return;modH[m.id]=`<div class="slot${m.on?'':' off'}" data-mid="${m.id}" style="--sc:${T.col}"><div class="slh"><span class="sn">${i+1}</span><button class="pw${m.on?' on':''}" data-fx="pw" aria-pressed="${m.on}" title="${m.on?'Bypass':'Turn on'}">${I('power')}</button><b>${T.name}</b><button class="fxpp" data-fxpp="${m.id}" title="Presets for ${T.name}">${I('list')}<span>Presets</span></button><small class="fxst">${m.on?'On':'Bypassed'}</small><span class="sp"></span><span class="fxq"><button data-fxq="l"${i===0?' disabled':''} title="Move earlier" aria-label="Move earlier">${I('left')}</button><button data-fxq="r"${i===ch.length-1?' disabled':''} title="Move later" aria-label="Move later">${I('right')}</button><button data-fxq="reset" title="Reset to default">Reset</button><button data-fxq="rm" class="red" title="Remove this effect" aria-label="Remove">${I('trash')}</button></span></div><div class="fxdesc">${T.d}${m.type==='comp'?' <span class="grm" data-gr="'+m.id+'"><i></i><output>0.0 dB</output></span>':''}</div><div class="slb krow" data-kn="${m.id}"></div>${T.space?`<select class="spsel" data-space="${m.id}" aria-label="Reverb space">${Object.entries(SPACES).map(([k,v])=>`<option value="${k}"${m.p.space===k?' selected':''}>${v.name}</option>`).join('')}${IRMETA().length?`<optgroup label="Imported spaces">${IRMETA().map(r=>`<option value="${r.id}"${m.p.space===r.id?' selected':''}>${esc(r.name)}</option>`).join('')}</optgroup>`:''}</select>`:''}</div>`});
  const mine=t.pref&&MY.find(q=>q.id===t.pref),modified=mine&&chainSig(myChain(mine))!==chainSig(ch);
  const ids=[...(pcH?['pc']:[]),...(insH?['ins']:[]),...ch.map(m=>m.id)];let sel=FXSEL[t.id];if(!ids.includes(sel))sel=FXSEL[t.id]=ch[0]?.id||(insH?'ins':pcH?'pc':null);
  const starters=allPresets().filter(q=>q.mine===undefined);
@@ -1546,7 +1572,7 @@ $('sheetBox').addEventListener('click',e=>{const a=e.target.closest('[data-addfx
 $('sheetBox').addEventListener('click',e=>{const a=e.target.closest('[data-fxm]');if(!a)return;const t=curTrack(),ch=t&&t.chain,i=ch?ch.findIndex(m=>m.id===a.dataset.id):-1;if(i<0)return;const k=a.dataset.fxm;closeSheet();
  if(k==='l'&&i>0)[ch[i-1],ch[i]]=[ch[i],ch[i-1]];else if(k==='r'&&i<ch.length-1)[ch[i+1],ch[i]]=[ch[i],ch[i+1]];else if(k==='dup'){if(ch.length>=MAXFX)return toast('Max '+MAXFX+' effects');ch.splice(i+1,0,{...JSON.parse(JSON.stringify(ch[i])),id:nid()})}else if(k==='reset')ch[i].p=mkMod(ch[i].type).p;else if(k==='rm')ch.splice(i,1);
  commit(true);renderSound()});
-$('p-sound').addEventListener('click',e=>{const t=curTrack();if(!t)return;const q=e.target.closest('[data-fxq]');
+$('p-sound').addEventListener('click',e=>{const t=curTrack();if(!t)return;const pp=e.target.closest('[data-fxpp]');if(pp){const m=t.chain.find(x=>x.id===pp.dataset.fxpp);if(m)fxPresetMenu(t,m);return}const q=e.target.closest('[data-fxq]');
  if(q){const ch=t.chain,i=ch.findIndex(m=>m.id===q.closest('[data-mid]').dataset.mid);if(i<0)return;const k=q.dataset.fxq,nm=FXT[ch[i].type].name;
   if(k==='l'&&i>0)[ch[i-1],ch[i]]=[ch[i],ch[i-1]];else if(k==='r'&&i<ch.length-1)[ch[i+1],ch[i]]=[ch[i],ch[i+1]];else if(k==='reset')ch[i].p=mkMod(ch[i].type).p;else if(k==='rm'){ch.splice(i,1);FXSEL[t.id]=ch[Math.min(i,ch.length-1)]?.id||null;toast(nm+' removed · Undo brings it back',1800)}
   if(G)applyTrack(G,t);commit(true);renderSound();return}
@@ -1615,6 +1641,24 @@ const FXPRE=[
  {name:'Small room',d:'Short, subtle space',mods:[['reverb',{mix:.15,space:'room'}]]},
  {name:'Big hall',d:'Long and lush',mods:[['reverb',{mix:.4,space:'hall'}]]},
  {name:'Plate shine',d:'Bright vocal plate',mods:[['reverb',{mix:.25,space:'plate'}]]}];
+// presets for single effects (like a plugin's own preset menu)
+const FXP_EXTRA={lowcut:[['Gentle',{freq:70}],['Vocal',{freq:120}],['Radio',{freq:400}]],echo:[['Quarter note',{mix:.3,fb:.35,div:2}],['Dub',{mix:.35,fb:.65,div:3}]],dbl:[['Subtle',{amt:.3,width:.6}],['Huge',{amt:.9,width:1}]],eq:[['Flat',{low:0,mid:0,high:0,air:0}],['Telephone',{low:-12,mid:4,high:-8,air:-6}]],comp:[['Smash',{amt:.95,speed:.9}]],sat:[['Clean',{drive:0,mix:0}]],reverb:[['Huge cave',{mix:.55,space:'hall'}]]};
+const FXP_USER_KEY='saucelab-fxpresets';let FXPU={};try{FXPU=JSON.parse(localStorage.getItem(FXP_USER_KEY)||'{}')}catch(e){}
+const saveFXPU=()=>{try{localStorage.setItem(FXP_USER_KEY,JSON.stringify(FXPU))}catch(e){toast('Couldn’t save: storage is full')}};
+function fxPresetsFor(type){const out=[];FXPRE.forEach(x=>{const m=x.mods.find(q=>q[0]===type);if(m&&x.mods.length===1)out.push({name:x.name,d:x.d,p:m[1]})});(FXP_EXTRA[type]||[]).forEach(([n,p])=>out.push({name:n,p}));return out}
+function fxPresetMenu(t,m){const T=FXT[m.type],mine=FXPU[m.type]||[],built=fxPresetsFor(m.type);
+ sheet(`<div class="fpm-h" style="--sc:${T.col}"><span class="fpm-dot"></span><div><h2>${T.name} presets</h2><small class="dim">${esc(t.name)}</small></div></div>
+ <button class="fpm-save" id="fpmSave">${I('save')}<span><b>Save current settings</b><small>Keep this ${T.name} sound to use on any track</small></span></button>
+ ${mine.length?`<h3 class="fpm-sec">Yours</h3>${mine.map((q,i)=>`<div class="fpm-row"><button data-fpu="${i}"><b>${esc(q.name)}</b></button><button class="sm" data-fpren="${i}">Rename</button><button class="sm red" data-fpdel="${i}" aria-label="Delete ${esc(q.name)}">${I('trash')}</button></div>`).join('')}`:''}
+ <h3 class="fpm-sec">Built in</h3>${built.map((q,i)=>`<div class="fpm-row"><button data-fpb="${i}"><b>${esc(q.name)}</b>${q.d?`<small>${esc(q.d)}</small>`:''}</button></div>`).join('')}
+ <button class="fpm-row fpm-def" data-fpdefault>${I('undo')}<span>Default settings</span></button>`);
+ const box=$('sheetBox'),load=(p,n)=>{Object.assign(m.p,JSON.parse(JSON.stringify(p)));m.on=true;if(G)applyTrack(G,t);commit(true);closeSheet();renderSound();snack(T.name+': '+n,'undo')};
+ box.querySelectorAll('[data-fpb]').forEach(b=>b.onclick=()=>{const q=built[+b.dataset.fpb];load(q.p,q.name)});
+ box.querySelectorAll('[data-fpu]').forEach(b=>b.onclick=()=>{const q=mine[+b.dataset.fpu];load(q.p,q.name)});
+ box.querySelector('[data-fpdefault]').onclick=()=>load(mkMod(m.type).p,'default settings');
+ $('fpmSave').onclick=()=>{const n=prompt('Name this '+T.name+' preset',t.name+' '+T.name);if(!n||!n.trim())return;(FXPU[m.type]=FXPU[m.type]||[]).push({name:n.trim().slice(0,28),p:JSON.parse(JSON.stringify(m.p))});saveFXPU();fxPresetMenu(t,m);snack('Saved “'+n.trim()+'”')};
+ box.querySelectorAll('[data-fpren]').forEach(b=>b.onclick=()=>{const q=mine[+b.dataset.fpren],n=prompt('Rename preset',q.name);if(n&&n.trim()){q.name=n.trim().slice(0,28);saveFXPU();fxPresetMenu(t,m)}});
+ box.querySelectorAll('[data-fpdel]').forEach(b=>b.onclick=()=>{const i=+b.dataset.fpdel;if(!confirm('Delete “'+mine[i].name+'”?'))return;mine.splice(i,1);saveFXPU();fxPresetMenu(t,m)})}
 const BCATS=[['loops','Loops','prod'],['vocal','Vocal chains'],['fx','Effects'],['inst','Instruments','prod'],['kits','Drum kits','prod'],['samples','Samples'],['spaces','Reverb spaces'],['mine','My presets'],['master','Mastering'],['fav','★ Favorites'],['plugins','Plugins (VST/AU)']];
 let libCat='vocal',libQ='',FAV=new Set();try{FAV=new Set(JSON.parse(localStorage.getItem('saucelab-favs')||'[]'))}catch(e){}
 const saveFav=()=>{try{localStorage.setItem('saucelab-favs',JSON.stringify([...FAV]))}catch(e){}};
@@ -1942,7 +1986,7 @@ function start(d){let p=d&&d.project,pid=d&&d.pid;
 const _sm=setMode;
 window.claude?.hot?.snapshot?.(()=>({project,pid:curPid}));
 window.SL={showLoader,hideLoader,get dirty(){return isDirty()},revert,workCopy,recoverWork,discardWork,makeArtistDemo,importProjectJSON,get savedJSON(){try{return localStorage.getItem(PJ(curPid))}catch(e){return null}},get tab(){return curTab},showTab:n=>showTab(n),get project(){return project},get pid(){return curPid},open:openProject,create:newProject,save:saveNow,refresh:()=>changed(true),toast,esc,I,nid,IDB,BUF,
- saveFile,loadLame,toMp3,toWav,bounce,ensureAC,getMic,addBufferTrack,pause:()=>{if(playing)pause()},get playing(){return playing},seek,seekBeat:b=>seek(b*4),selectClip:(tid,cid)=>{selTrack=tid;selClip=cid;selChanged();return true},hasBuf:k=>!!BUF[k],mkMod,isClaude:()=>!!(window.claude&&window.claude.use)};
+ saveFile,loadLame,toMp3,toWav,bounce,ensureAC,getMic,addBufferTrack,pause:()=>{if(playing)pause()},get playing(){return playing},seek,seekBeat:b=>seek(b*4),selectClip:(tid,cid)=>{selTrack=tid;selClip=cid;selChanged();return true},hasBuf:k=>!!BUF[k],mkMod,importPresets:(f)=>importPresets(f),importAudioKind:(f,k)=>importAudioKind(f,k),plugInfo:()=>({mine:MY.map(q=>({name:q.name,n:(q.chain||[]).length})),fx:Object.entries(FXPU).flatMap(([t,a])=>a.map(q=>({name:q.name,type:FXT[t]?.name||t}))),irs:IRMETA(),smps:SMETA()}),isClaude:()=>!!(window.claude&&window.claude.use)};
 dispatchEvent(new Event('sl-ready'));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 $('mSimple').addEventListener('click',sizeMeter);$('mPro').addEventListener('click',sizeMeter);

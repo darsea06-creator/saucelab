@@ -5,3 +5,13 @@
   for = "/*"
   [headers.values]
     Permissions-Policy = "microphone=(self), midi=(self)"
+
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Content-Type = "application/manifest+json"

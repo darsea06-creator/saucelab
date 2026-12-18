@@ -18,27 +18,27 @@ const COVC={};function cover(t){if(COVC[t])return COVC[t];let s=0;for(const c of
  const svg=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><defs><linearGradient id="a" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h} 85% 62%)"/><stop offset="1" stop-color="hsl(${h2} 80% 55%)"/></linearGradient><radialGradient id="b" cx="${20+r()*60}%" cy="${20+r()*60}%" r="80%"><stop offset="0" stop-color="hsl(${h} 60% 22%)"/><stop offset="1" stop-color="#0d0c10"/></radialGradient></defs><rect width="200" height="200" fill="url(#b)"/>${g}</svg>`;
  return COVC[t]="url('data:image/svg+xml,"+encodeURIComponent(svg).replace(/'/g,'%27')+"')"}
 const artHTML=(o,cls='art')=>{const t=(o&&(o.title||o.name))||'?';return o&&artOK(o.art)?`<img class="${cls}" src="${o.art}" alt="">`:`<div class="${cls} gen cov" style="background-image:${cover(t)}" aria-hidden="true"></div>`};
-const NI={home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',studio:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',lib:'<rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1" transform="rotate(-8 17.5 12)"/>',notes:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
+const NI={profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',share:'<path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',right:'<path d="M9 6l6 6-6 6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',people:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-3.5 3.5-5 7-5s6 1.5 7 5"/><circle cx="17" cy="7" r="2.8"/><path d="M17 13c2.5 0 4.2 1.4 5 4"/>',home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',studio:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',lib:'<rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1" transform="rotate(-8 17.5 12)"/>',notes:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/>',up:'<path d="M12 19V5M5 12l7-7 7 7"/>',down:'<path d="M12 5v14M19 12l-7 7-7-7"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
  play:'<path d="M7 4.5v15l13-7.5z"/>',pause:'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>',next:'<path d="M5 4l10 8-10 8zM19 5v14"/>',prev:'<path d="M19 4L9 12l10 8zM5 5v14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',back:'<path d="M15 18l-6-6 6-6"/>',
  conv:'<path d="M4 7h13l-3-3M20 17H7l3 3"/>',upload:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',album:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',star:'<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',shuffle:'<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',dl:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>'};
 const ic=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${NI[k]}</svg>`;
 
 /* ---------- shell ---------- */
-const views=document.createElement('div');views.id='views';views.innerHTML='<section class="view" id="v-home"></section><section class="view" id="v-library" hidden></section><section class="view" id="v-notes" hidden></section>';
+const views=document.createElement('div');views.id='views';views.innerHTML='<section class="view" id="v-home"></section><section class="view" id="v-library" hidden></section><section class="view" id="v-notes" hidden></section><section class="view" id="v-profile" hidden></section>';
 document.body.insertBefore(views,document.body.firstChild);
 const nav=document.createElement('nav');nav.id='nav';nav.setAttribute('aria-label','Main');
-nav.innerHTML=`<div class="navlogo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c5 7 10 12.5 10 18a10 10 0 0 1-20 0C6 14.5 11 9 16 2z" fill="var(--acc)"/><path d="M11 20v2M14 16v10M17 18v6M20 15v8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div>`+[['home','Home'],['library','Library'],['+',''],['convert','Convert'],['notes','Notes']].map(([k,l])=>k==='+'?`<button class="navplus" id="navPlus" aria-label="Create">${ic('plus')}</button>`:k==='convert'?`<a href="#library" data-conv>${ic('conv')}<span>${l}</span></a>`:`<a href="#${k}" data-v="${k}">${ic(k==='library'?'lib':k)}<span>${l}</span></a>`).join('');
+nav.innerHTML=`<div class="navlogo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c5 7 10 12.5 10 18a10 10 0 0 1-20 0C6 14.5 11 9 16 2z" fill="var(--acc)"/><path d="M11 20v2M14 16v10M17 18v6M20 15v8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div>`+[['home','Home'],['library','Library'],['+',''],['convert','Convert'],['notes','Notes'],['profile','Profile']].map(([k,l])=>k==='+'?`<button class="navplus" id="navPlus" aria-label="Create">${ic('plus')}</button>`:k==='convert'?`<a href="#library" data-conv>${ic('conv')}<span>${l}</span></a>`:`<a href="#${k}" data-v="${k}">${ic(k==='library'?'lib':k)}<span>${l}</span></a>`).join('');
 document.body.appendChild(nav);
 const modal=document.createElement('div');modal.className='amodal';modal.hidden=true;modal.innerHTML='<div class="box" role="dialog" aria-modal="true"></div>';document.body.appendChild(modal);
 const mini=document.createElement('div');mini.id='mini';mini.hidden=true;document.body.appendChild(mini);
 const artIn=document.createElement('input');artIn.type='file';artIn.accept='image/*';artIn.hidden=true;document.body.appendChild(artIn);
-const VIEWS=['home','studio','library','notes'];
+const VIEWS=['home','studio','library','notes','profile'];
 function go(v,force){if(!VIEWS.includes(v))v='home';if(!force&&document.body.dataset.view==='studio'&&v!=='studio'&&S.dirty){if(location.hash!=='#studio')history.replaceState(null,'','#studio');return guard(()=>go(v,true))}const wasStudio=document.body.dataset.view==='studio';if(v==='studio'&&!wasStudio&&S.showLoader){S.showLoader(S.project&&S.project.title);clearTimeout(window._ldT);window._ldT=setTimeout(()=>S.hideLoader(),1100)}document.body.dataset.view=v;nav.querySelectorAll('a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);a.toggleAttribute('aria-current',a.dataset.v===v)});
- VIEWS.forEach(k=>{const el=$('v-'+k);if(el)el.hidden=k!==v});if(v==='home')renderHome();if(v==='library')renderLib();if(v==='notes')renderNotes();if(v==='studio'){S.refresh();dispatchEvent(new Event('resize'));if(S.tab==='lyrics')renderStudioLyrics()}
+ VIEWS.forEach(k=>{const el=$('v-'+k);if(el)el.hidden=k!==v});if(v==='home')renderHome();if(v==='library')renderLib();if(v==='notes')renderNotes();if(v==='profile')renderProfile();if(v==='studio'){S.refresh();dispatchEvent(new Event('resize'));if(S.tab==='lyrics')renderStudioLyrics()}
  if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);views.scrollTop=0}
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
-nav.addEventListener('click',e=>{const a=e.target.closest('a[data-v]');if(!a)return;e.preventDefault();go(a.dataset.v)});
+nav.addEventListener('click',e=>{const a=e.target.closest('a[data-v]');if(!a)return;e.preventDefault();if(a.dataset.v==='library'){lib.tab='songs';lib.album=null;lib.proj=null;lib.filter='all'}go(a.dataset.v)});
 
 /* ---------- modal helpers ---------- */
 let modalClose=null;
@@ -164,11 +164,80 @@ function editCollection(id,type,items){const e=id?A.get(id):{name:'',desc:'',art
    closeModal();if(document.body.dataset.view!=='library')go('library');else rerender();S.toast(id?'Saved':'Created '+name)}})}
 
 /* ---------- home ---------- */
-function rerender(){const v=document.body.dataset.view;if(v==='home')renderHome();else if(v==='library')renderLib();else if(v==='notes')renderNotesList()}
+function rerender(){const v=document.body.dataset.view;if(v==='profile')renderProfile();if(v==='home')renderHome();else if(v==='library')renderLib();else if(v==='notes')renderNotesList()}
 function songCard(p){return`<div class="pc" data-open="${p.id}" role="button" tabindex="0">${artHTML(p)}${p.status==='finished'?'<span class="badge">Finished</span>':p.type?`<span class="badge">${p.type==='artist'?'Artist':'Producer'}</span>`:''}<button class="more" data-menu="${p.id}" aria-label="More options">${ic('more')}</button><b>${esc(p.title||'Untitled song')}</b><small>${ago(p.updated)}</small></div>`}
 function colCard(a){return`<div class="pc" data-col="${a.id}" role="button" tabindex="0">${artHTML(a)}<b>${esc(a.name)}</b><small>${a.type==='album'?'Album':'Playlist'} · ${a.items.length} songs</small></div>`}
 const LINES=['What are we cooking today?','What kind of beat are we cooking up?','Studio’s warm. Let’s make something.','Got a hook stuck in your head? Get it down.','Who’s getting a feature today?','Time to make a hit.','Lay a verse down while it’s fresh.','What are we making today?','New day, new record.','Let’s finish that song.'];
 const HOMELINE=LINES[Math.floor(Math.random()*LINES.length)];
+/* ---------- profile ---------- */
+const ME_KEY='saucelab-profile';const ME={get(){try{return JSON.parse(localStorage.getItem(ME_KEY))||{}}catch(e){return{}}},set(o){try{localStorage.setItem(ME_KEY,JSON.stringify(o));return true}catch(e){S.toast('Couldn’t save: storage is full');return false}}};
+const LB_KEY='saucelab-labels';const LB={all(){try{return JSON.parse(localStorage.getItem(LB_KEY))||[]}catch(e){return[]}},save(a){try{localStorage.setItem(LB_KEY,JSON.stringify(a));return true}catch(e){S.toast('Couldn’t save: storage is full');return false}}};
+const ROLES=['Artist','Producer','Songwriter','Engineer','DJ'],LTYPES=['Label','Band','Group','Duo'];let ptab='songs';
+const avatarHTML=(me,cls='pav')=>me.photo?`<img class="${cls}" src="${me.photo}" alt="">`:`<div class="${cls} gen" style="background-image:${cover((me.name||'You')+'·me')}" aria-hidden="true"></div>`;
+function pickImage(size,aspect,cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;const img=new Image();img.src=URL.createObjectURL(f);try{await img.decode()}catch(e){return S.toast('That image couldn’t be opened')}
+ const W=size,H=Math.round(size/aspect),c=document.createElement('canvas');c.width=W;c.height=H;const r=Math.max(W/img.width,H/img.height),w=img.width*r,h=img.height*r;c.getContext('2d').drawImage(img,(W-w)/2,(H-h)/2,w,h);cb(c.toDataURL('image/jpeg',.84))};i.click()}
+function renderProfile(){const el=$('v-profile'),me=ME.get(),ps=P.all().filter(p=>!p.deleted),albums=A.all(),labels=LB.all(),name=me.name||'Your name';
+ const tabs=[['songs','Songs'],['albums','Albums'],['labels','Labels']];let body='';
+ if(ptab==='songs')body=ps.length?`<div class="prows">${ps.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)).map(p=>`<button class="prow" data-pp="${p.id}">${artHTML(p,'pra')}<span><b>${esc(p.title||'Untitled song')}</b><small>${p.type==='producer'?'Producer':'Artist'} session · ${p.tracks||0} tracks</small></span>${ic('right')}</button>`).join('')}</div>`:`<div class="pempty">No songs yet. Tap <b>+</b> to start one.</div>`;
+ else if(ptab==='albums')body=albums.length?`<div class="cards2">${albums.map(a=>`<button class="pc" data-palb="${a.id}">${artHTML(a)}<b>${esc(a.name||a.title||'Untitled')}</b><small>${(a.items||[]).length} songs</small></button>`).join('')}</div>`:`<div class="pempty">No albums yet. Make one in Library › Albums.</div>`;
+ else body=`${labels.map(l=>`<button class="lbcard" data-lb="${l.id}"><span class="lblogo" style="background-image:${l.logo?`url('${l.logo}')`:cover(l.name+'label')}"></span><span class="lbtxt"><small>${esc(l.type)}</small><b>${esc(l.name)}</b><em>${l.members.length} member${l.members.length>1?'s':''} · ${l.catalog.length} release${l.catalog.length===1?'':'s'}</em></span>${ic('right')}</button>`).join('')}
+  <button class="lbnew" data-lbnew><span>${ic('plus')}</span><span><b>Start a label, band or group</b><small>You’re the leader. Put your songs and albums under one name.</small></span></button>`;
+ el.innerHTML=`<div class="pbanner" style="background-image:${me.banner?`url('${me.banner}')`:cover(name+'banner')}"><button class="pban-edit" data-pban>${ic('cam')}<span>Edit banner</span></button></div>
+ <div class="phead"><div class="pav-wrap">${avatarHTML(me)}<button class="pav-cam" data-pphoto aria-label="Change profile picture">${ic('cam')}</button></div>
+  <div class="pid"><h1>${esc(name)}</h1><div class="phandle">${me.nick?`“${esc(me.nick)}” · `:''}${me.handle?'@'+esc(me.handle):'Add a username'}</div></div></div>
+ <div class="pbtns"><button data-pedit>Edit profile</button><button data-pshare>${ic('share')}Share</button></div>
+ ${(me.roles||[]).length?`<div class="proles">${me.roles.map(r=>`<span>${esc(r)}</span>`).join('')}</div>`:''}
+ ${me.bio?`<p class="pbio">${esc(me.bio)}</p>`:`<button class="pbio-add" data-pedit>+ Add a bio</button>`}
+ <div class="pstats two"><div><b>${ps.length}</b><span>Songs</span></div><div><b>${albums.length}</b><span>Albums</span></div></div>
+ <div class="ptabs" role="tablist">${tabs.map(([k,l])=>`<button role="tab" aria-selected="${ptab===k}" class="${ptab===k?'on':''}" data-ptab="${k}">${l}</button>`).join('')}</div>
+ <div class="pbody">${body}</div>`}
+function editProfile(){const me=ME.get();let photo=me.photo||'',banner=me.banner||'';
+ openModal(`<h2>Edit profile</h2><div class="pe-ban" id="peBan" style="background-image:${banner?`url('${banner}')`:cover((me.name||'You')+'banner')}"><button id="peBanPick">${ic('cam')}Banner</button>${banner?'<button id="peBanDel">Remove</button>':''}</div>
+ <div class="pe-photo"><div id="pePrev">${avatarHTML({...me,photo})}</div><div class="btnrow"><button id="pePick">${ic('cam')}Profile picture</button>${photo?'<button id="peDel">Remove</button>':''}</div></div>
+ <label class="pe-f"><span>Name</span><input id="peName" maxlength="40" value="${esc(me.name||'')}" placeholder="Your artist or producer name"></label>
+ <label class="pe-f"><span>Nickname</span><input id="peNick" maxlength="30" value="${esc(me.nick||'')}" placeholder="What people call you"></label>
+ <label class="pe-f"><span>Username</span><div class="pe-at"><i>@</i><input id="peHandle" maxlength="24" value="${esc(me.handle||'')}" placeholder="username" autocapitalize="off" autocorrect="off"></div></label>
+ <label class="pe-f"><span>Bio</span><textarea id="peBio" maxlength="160" rows="3" placeholder="What do you make?">${esc(me.bio||'')}</textarea></label>
+ <div class="pe-f"><span>I'm a…</span><div class="pe-roles">${ROLES.map(r=>`<button type="button" data-role="${r}" class="${(me.roles||[]).includes(r)?'on':''}" aria-pressed="${(me.roles||[]).includes(r)}">${r}</button>`).join('')}</div></div>
+ <div class="row2"><span class="sp"></span><button data-x>Cancel</button><button class="cta" id="peSave">Save</button></div>`,b=>{
+ b.querySelectorAll('[data-role]').forEach(x=>x.onclick=()=>{x.classList.toggle('on');x.setAttribute('aria-pressed',x.classList.contains('on'))});
+ b.querySelector('#peHandle').oninput=e=>{e.target.value=e.target.value.toLowerCase().replace(/[^a-z0-9._]/g,'')};
+ b.querySelector('#pePick').onclick=()=>pickImage(256,1,d=>{photo=d;b.querySelector('#pePrev').innerHTML=avatarHTML({photo})});
+ b.querySelector('#peBanPick').onclick=()=>pickImage(900,3,d=>{banner=d;b.querySelector('#peBan').style.backgroundImage=`url('${d}')`});
+ const del=b.querySelector('#peDel');if(del)del.onclick=()=>{photo='';b.querySelector('#pePrev').innerHTML=avatarHTML({name:b.querySelector('#peName').value})};
+ const bd=b.querySelector('#peBanDel');if(bd)bd.onclick=()=>{banner='';b.querySelector('#peBan').style.backgroundImage=cover((b.querySelector('#peName').value||'You')+'banner')};
+ b.querySelector('#peSave').onclick=()=>{if(ME.set({name:b.querySelector('#peName').value.trim(),nick:b.querySelector('#peNick').value.trim(),handle:b.querySelector('#peHandle').value.trim(),bio:b.querySelector('#peBio').value.trim(),roles:[...b.querySelectorAll('[data-role].on')].map(x=>x.dataset.role),photo,banner})){closeModal();renderProfile();S.toast('Profile saved')}}})}
+function editLabel(id){const all=LB.all(),me=ME.get(),l=all.find(x=>x.id===id)||{id:S.nid(),name:'',type:'Label',logo:'',bio:'',members:[{name:me.name||'You',role:'Leader',me:true}],catalog:[],created:now()};let logo=l.logo;
+ openModal(`<h2>${id?'Edit':'Start a'} ${id?esc(l.type):'label or group'}</h2>
+ <div class="pe-photo"><span class="lblogo big" id="lbPrev" style="background-image:${logo?`url('${logo}')`:cover((l.name||'label')+'label')}"></span><button id="lbPick">${ic('cam')}Logo</button></div>
+ <label class="pe-f"><span>Name</span><input id="lbName" maxlength="40" value="${esc(l.name)}" placeholder="e.g. Sauce Gang Records"></label>
+ <div class="pe-f"><span>Type</span><div class="pe-roles">${LTYPES.map(t=>`<button type="button" data-lt="${t}" class="${l.type===t?'on':''}">${t}</button>`).join('')}</div></div>
+ <label class="pe-f"><span>About</span><textarea id="lbBio" maxlength="200" rows="2" placeholder="What’s it about?">${esc(l.bio||'')}</textarea></label>
+ <div class="row2">${id?'<button id="lbDel" class="red">Delete</button>':''}<span class="sp"></span><button data-x>Cancel</button><button class="cta" id="lbSave">${id?'Save':'Create'}</button></div>`,b=>{
+ b.querySelectorAll('[data-lt]').forEach(x=>x.onclick=()=>{b.querySelectorAll('[data-lt]').forEach(y=>y.classList.toggle('on',y===x))});
+ b.querySelector('#lbPick').onclick=()=>pickImage(300,1,d=>{logo=d;b.querySelector('#lbPrev').style.backgroundImage=`url('${d}')`});
+ b.querySelector('#lbSave').onclick=()=>{const n=b.querySelector('#lbName').value.trim();if(!n)return S.toast('Give it a name');l.name=n;l.type=b.querySelector('[data-lt].on')?.dataset.lt||'Label';l.bio=b.querySelector('#lbBio').value.trim();l.logo=logo;if(!id)all.unshift(l);if(LB.save(all)){closeModal();if(id)openLabel(l.id);else{ptab='labels';renderProfile();openLabel(l.id)}}};
+ const d=b.querySelector('#lbDel');if(d)d.onclick=async()=>{if(!await confirmBox('Delete '+l.name+'?','Your songs stay in your Library. Only this '+l.type.toLowerCase()+' page is removed.','Delete',true))return;LB.save(all.filter(x=>x.id!==id));renderProfile()}})}
+function openLabel(id){const all=LB.all(),l=all.find(x=>x.id===id);if(!l)return;const items=l.catalog.map(c=>c.t==='p'?P.get(c.id):A.get(c.id)).filter(Boolean);
+ openModal(`<div class="lbpage"><div class="lbhero"><span class="lblogo big" style="background-image:${l.logo?`url('${l.logo}')`:cover(l.name+'label')}"></span><div><small>${esc(l.type)}</small><h2>${esc(l.name)}</h2>${l.bio?`<p>${esc(l.bio)}</p>`:''}</div></div>
+ <h3 class="plsec">Members<small>${l.members.length}</small></h3><div class="prows">${l.members.map(m=>`<div class="prow static">${m.me?avatarHTML(ME.get(),'pra round'):`<span class="pra round" style="background-image:${cover(m.name)}"></span>`}<span><b>${esc(m.me?(ME.get().name||'You'):m.name)}</b><small>${esc(m.role)}</small></span>${m.role==='Leader'?'<span class="lead">Leader</span>':''}</div>`).join('')}</div>
+ <div class="lbinv">${ic('lock')}<span>Inviting members needs online SauceLab accounts, so your friends can accept from their own phones. That part isn’t switched on yet.</span></div>
+ <h3 class="plsec">Releases<small>${items.length}</small></h3>${items.length?`<div class="prows">${items.map((it,i)=>`<div class="prow static">${artHTML(it,'pra')}<span><b>${esc(it.title||it.name||'Untitled')}</b><small>${l.catalog[i].t==='p'?'Song':'Album'}</small></span><button class="sm" data-lbrm="${i}">Remove</button></div>`).join('')}</div>`:'<div class="pempty">Add your songs or albums to release them under this name.</div>'}
+ <div class="row2"><button id="lbEdit">Edit</button><span class="sp"></span><button data-x>Close</button><button class="cta" id="lbAdd">${ic('plus')}Add release</button></div></div>`,b=>{
+ b.querySelector('#lbEdit').onclick=()=>{closeModal();editLabel(id)};
+ b.querySelectorAll('[data-lbrm]').forEach(x=>x.onclick=()=>{l.catalog.splice(+x.dataset.lbrm,1);LB.save(all);openLabel(id);renderProfile()});
+ b.querySelector('#lbAdd').onclick=()=>{const ps=P.all().filter(p=>!p.deleted),as=A.all(),has=c=>l.catalog.some(x=>x.t===c.t&&x.id===c.id);
+  openModal(`<h2>Add a release</h2><div class="prows">${[...as.map(a=>({t:'a',o:a})),...ps.map(p=>({t:'p',o:p}))].map(c=>`<button class="prow" data-lbpick="${c.t}:${c.o.id}"${has({t:c.t,id:c.o.id})?' disabled':''}>${artHTML(c.o,'pra')}<span><b>${esc(c.o.title||c.o.name||'Untitled')}</b><small>${c.t==='p'?'Song':'Album'}${has({t:c.t,id:c.o.id})?' · already added':''}</small></span></button>`).join('')||'<div class="pempty">Make a song first.</div>'}</div><div class="row2"><span class="sp"></span><button data-x>Cancel</button></div>`,bb=>bb.querySelectorAll('[data-lbpick]').forEach(x=>x.onclick=()=>{const[t,i]=x.dataset.lbpick.split(':');l.catalog.push({t,id:i});LB.save(all);openLabel(id);renderProfile()}))}})}
+document.addEventListener('click',e=>{if(document.body.dataset.view!=='profile')return;const t=e.target;
+ const tb=t.closest('[data-ptab]');if(tb){ptab=tb.dataset.ptab;return renderProfile()}
+ if(t.closest('[data-pedit]'))return editProfile();
+ if(t.closest('[data-pphoto]'))return pickImage(256,1,d=>{const me=ME.get();me.photo=d;if(ME.set(me))renderProfile()});
+ if(t.closest('[data-pban]'))return pickImage(900,3,d=>{const me=ME.get();me.banner=d;if(ME.set(me))renderProfile()});
+ if(t.closest('[data-lbnew]'))return editLabel(null);
+ const lb=t.closest('[data-lb]');if(lb)return openLabel(lb.dataset.lb);
+ if(t.closest('[data-pshare]')){const me=ME.get(),txt=`${me.name||'My music'}${me.handle?' (@'+me.handle+')':''} on SauceLab`;if(navigator.share)navigator.share({title:'SauceLab',text:txt}).catch(()=>{});else{navigator.clipboard?.writeText(txt);S.toast('Copied')}return}
+ const pp=t.closest('[data-pp]');if(pp){lib.proj=pp.dataset.pp;lib.album=null;return go('library')}
+ const pa=t.closest('[data-palb]');if(pa){lib.album=pa.dataset.palb;lib.proj=null;lib.tab='albums';return go('library')}});
 function renderHome(){const el=$('v-home'),ps=P.live().sort((a,b)=>(b.opened||b.updated||0)-(a.opened||a.updated||0)),last=ps[0],h=new Date().getHours(),hi=h<12?'Good morning':h<18?'Good afternoon':'Good evening';
  const ns=notes().sort((a,b)=>b.updated-a.updated).slice(0,4),cols=A.all().slice(0,8),hist=LS.get(K.hist,[]).filter(x=>itemMeta(x)).slice(0,6);
  el.innerHTML=`<div class="hero2"><h1>${hi}.</h1><p>${HOMELINE}</p></div>
@@ -187,7 +256,7 @@ $('v-home').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.matches(
 
 /* ---------- library ---------- */
 const lib={tab:'songs',filter:'all',album:null,proj:null,q:''};
-const LTABS={songs:'Songs',imported:'Imported',albums:'Albums',playlists:'Playlists',recent:'Recently played',convert:'Convert',trash:'Trash'};
+const LTABS={songs:'Songs',plugins:'Plugins',imported:'Imported',albums:'Albums',playlists:'Playlists',recent:'Recently played',convert:'Convert',trash:'Trash'};
 function renderLib(){const el=$('v-library');
  let body='';
  if(lib.proj&&P.get(lib.proj)&&!P.get(lib.proj).deleted)body=projectPage(P.get(lib.proj));else if(lib.album&&A.get(lib.album))body=albumPage(A.get(lib.album));
@@ -197,6 +266,9 @@ function renderLib(){const el=$('v-library');
   ${list.length?`<div class="cards2">${list.map(p=>songCard(p).replace('<button class="more"',`<button class="fav" data-fav="${p.id}" aria-label="Favorite">${p.fav?'★':'☆'}</button><button class="more"`)).join('')}</div>`:`<div class="empty2"><b>${all.length?'Nothing here':'No songs yet'}</b>${all.length?'Try another filter.':'Your songs show up here.'}<br><button class="cta" data-q="new">New song</button></div>`}`}
  else if(lib.tab==='albums'||lib.tab==='playlists'){const type=lib.tab==='albums'?'album':'playlist',list=A.all().filter(a=>a.type===type);
   body=list.length?`<div class="cards2"><button class="newcard" data-newcol="${type}"><span>${ic('plus')}</span>New ${type}</button>${list.map(colCard).join('')}</div>`:`<div class="empty2"><b>No ${type}s yet</b>${type==='album'?'Put finished songs together, like an album called “Chapter One”.':'Make playlists of your songs and imported audio.'}<br><button class="cta" data-newcol="${type}">${ic('plus')}New ${type}</button></div>`}
+ else if(lib.tab==='plugins'){const pi=S.plugInfo?S.plugInfo():{mine:[],fx:[],irs:[],smps:[]},sec=(t,arr,f)=>arr.length?`<h3 class="plsec">${t}<small>${arr.length}</small></h3><div class="prows">${arr.map(f).join('')}</div>`:'';
+  body=`<div class="plhead"><div><b>Plugins & sound packs</b><span>Add preset packs, effect presets, reverb spaces (impulse responses) and sample packs. Everything you add shows up in the studio.</span></div><div class="btnrow"><button class="cta" data-plug="pre">${ic('upload')}Preset pack</button><button data-plug="ir">${ic('upload')}Reverb space</button><button data-plug="smp">${ic('upload')}Samples</button></div><p class="plnote">${ic('lock')}VST, AU and AAX plugins (Waves, Auto-Tune, Serum…) are desktop programs and can’t run inside a web app. If you add one, SauceLab tells you which plugin it is.</p></div>
+  ${sec('Vocal chains',pi.mine,q=>`<div class="prow static"><span class="pri" style="background-image:${cover(q.name+'preset')}"></span><span><b>${esc(q.name)}</b><small>${q.n} effects</small></span></div>`)}${sec('Effect presets',pi.fx,q=>`<div class="prow static"><span class="pri" style="background-image:${cover(q.name+'fx')}"></span><span><b>${esc(q.name)}</b><small>${esc(q.type)}</small></span></div>`)}${sec('Reverb spaces',pi.irs,q=>`<div class="prow static"><span class="pri" style="background-image:${cover(q.name+'ir')}"></span><span><b>${esc(q.name)}</b><small>Impulse response</small></span></div>`)}${sec('Samples',pi.smps,q=>`<div class="prow static"><span class="pri" style="background-image:${cover(q.name+'smp')}"></span><span><b>${esc(q.name)}</b><small>${q.dur?q.dur.toFixed(1)+' s':'Sample'}</small></span></div>`)}${pi.mine.length+pi.fx.length+pi.irs.length+pi.smps.length?'':'<div class="pempty">Nothing added yet.</div>'}`}
  else if(lib.tab==='imported'){const fs=F.all().sort((a,b)=>b.added-a.added);
   body=`<div class="impban"><div><b>Bring in your old songs</b><span>Add finished songs, beats or demos from your phone or computer: MP3, WAV, M4A and more. They stay saved here and play in the player.</span></div><button class="cta" data-impsongs>${ic('upload')}Import songs</button><button data-tab2="convert">${ic('conv')}Convert a video</button></div>${fs.length?`<div class="rows">${fs.map((f,i)=>`<div class="row1" data-file="${f.id}">${artHTML({name:f.name})}<div><b>${esc(f.name)}</b><small>${esc(({beat:'Beat',song:'Song',sample:'Sample'})[f.kind]||'Audio')} · ${fmtDur(f.dur)} · ${fmtSize(f.size)} · added ${fmtDate(f.added)}</small></div><div class="acts"><button data-fa="play" aria-label="Play">${ic('play')}</button><button data-fa="more" aria-label="More">${ic('more')}</button></div></div>`).join('')}</div>`:`<div class="empty2"><b>No imported audio yet</b>Convert a video or audio file and save it here to reuse in any song.</div>`}`}
  else if(lib.tab==='recent'){const h=LS.get(K.hist,[]).filter(x=>itemMeta(x));body=h.length?`<div class="rows">${h.map((x,i)=>{const m=itemMeta(x);return`<button class="row1" data-hist="${i}">${artHTML(m)}<div><b>${esc(m.title)}</b><small>${esc(m.sub)} · ${ago(x.at)}</small></div><span>${ic('play')}</span></button>`}).join('')}</div>`:`<div class="empty2"><b>Nothing played yet</b>Songs you play from your Library show up here.</div>`}
@@ -230,6 +302,9 @@ $('v-library').addEventListener('click',async e=>{const t=e.target;
  const c=t.closest('[data-col]');if(c){lib.album=c.dataset.col;return renderLib()}
  if(t.closest('[data-backlib]')){lib.album=null;lib.proj=null;return renderLib()}
  if(t.closest('[data-impsongs]'))return importSongs();
+ const pl=t.closest('[data-plug]');if(pl){const k=pl.dataset.plug,i=document.createElement('input');i.type='file';i.multiple=true;i.accept=k==='pre'?'.json,.fst,.fxp,.fxb,.vstpreset,.aupreset,.xps,.tfx,.preset,.vst3,.dll,.component,.aax,.vst':'audio/*,.wav,.aiff,.mp3,.m4a,.flac';
+  i.onchange=async()=>{const fs=[...i.files];if(!fs.length)return;const bins=fs.filter(f=>/\.(vst3?|dll|component|aaxplugin|aax)$/i.test(f.name));if(bins.length)openModal(`<h2>Desktop plugins can’t run here</h2><p>${bins.map(f=>esc(f.name)).join(', ')} ${bins.length>1?'are':'is a'} desktop plugin${bins.length>1?'s':''} (VST/AU/AAX). Web apps can’t load them, so SauceLab skipped ${bins.length>1?'them':'it'}. Use SauceLab’s built-in effects, or bring that plugin’s sound in as a sample.</p><div class="row2"><button data-x>OK</button></div>`);
+   const rest=fs.filter(f=>!bins.includes(f));if(rest.length){if(k==='pre')await S.importPresets(rest);else await S.importAudioKind(rest,k)}setTimeout(renderLib,300)};i.click();return}
  if(lib.proj&&P.get(lib.proj)){const id=lib.proj;if(t.closest('[data-pst]'))return openInStudio(id);if(t.closest('[data-pplay]'))return playQueue([{t:'p',id}]);if(t.closest('[data-pmore]'))return songMenu(id);
   if(t.closest('[data-pdl]')){(async()=>{const r=await getMix(id);if(r)S.saveFile(safeName(P.get(id).title)+'.mp3',r.blob,'audio/mpeg')})();return}
   const pv=t.closest('[data-pv]');if(pv)return versionAct(id,+pv.dataset.i,pv.dataset.pv)}
@@ -434,3 +509,6 @@ go(location.hash.slice(1)||'home');
 }
 if(window.SL)boot();else addEventListener('sl-ready',boot);
 })();
+
+// installable app + offline
+try{if('serviceWorker' in navigator&&location.protocol==='https:'&&!/claude|anthropic/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
