@@ -350,3 +350,17 @@ img,svg,canvas{-webkit-user-drag:none}
 .smgrp button+button{border-top:1px solid var(--line)}.smgrp button:hover{background:rgba(255,255,255,.04)}
 .smgrp button svg{grid-row:span 2}.smgrp small{grid-column:2;font-size:11.5px;font-weight:600;color:var(--dim);margin-top:1px}
 .smgrp .red{color:#ff6b5b}
+
+/* sidebar show/hide (laptop) */
+#navTog{display:none}
+@media(min-width:801px){
+ #navTog{display:grid;place-items:center;position:fixed;z-index:30;left:20px;top:12px;width:36px;height:36px;min-height:0;padding:0;border-radius:10px;background:transparent;border:0;color:var(--dim)}
+ #navTog:hover{background:var(--panel2);color:var(--ink)}#navTog svg{width:20px;height:20px}
+ #nav .navlogo{margin-top:40px}
+ body.navhide{padding-left:0!important}body.navhide #nav{display:none!important}body.navhide #mini{left:0}
+ body.navhide #navTog{left:8px;top:8px;width:32px;height:32px;background:var(--panel2);border:1px solid var(--line)}
+ body.navhide:not([data-view=studio]) #views{padding-left:44px}
+ body.navhide[data-view=studio] header.top{padding-left:48px!important}
+ body.navhide.pro[data-view=studio] #navTog{top:4px;left:6px;width:26px;height:26px;border-radius:3px;background:#2f3439;border-color:#23272b;color:#cfd6dc}
+ body.navhide.pro[data-view=studio] header.top{padding-left:38px!important}
+}

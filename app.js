@@ -29,6 +29,9 @@ const views=document.createElement('div');views.id='views';views.innerHTML='<sec
 document.body.insertBefore(views,document.body.firstChild);
 const nav=document.createElement('nav');nav.id='nav';nav.setAttribute('aria-label','Main');
 nav.innerHTML=`<div class="navlogo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c5 7 10 12.5 10 18a10 10 0 0 1-20 0C6 14.5 11 9 16 2z" fill="var(--acc)"/><path d="M11 20v2M14 16v10M17 18v6M20 15v8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div>`+[['home','Home'],['library','Library'],['+',''],['convert','Convert'],['notes','Notes'],['profile','Profile']].map(([k,l])=>k==='+'?`<button class="navplus" id="navPlus" aria-label="Create">${ic('plus')}</button>`:k==='convert'?`<a href="#library" data-conv>${ic('conv')}<span>${l}</span></a>`:`<a href="#${k}" data-v="${k}">${ic(k==='library'?'lib':k)}<span>${l}</span></a>`).join('');
+{const tb=document.createElement('button');tb.id='navTog';tb.type='button';tb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
+ const set=hid=>{document.body.classList.toggle('navhide',hid);tb.title=hid?'Show sidebar':'Hide sidebar';tb.setAttribute('aria-label',tb.title);tb.setAttribute('aria-expanded',String(!hid));try{localStorage.setItem('saucelab-navhide',hid?'1':'0')}catch(e){}dispatchEvent(new Event('resize'))};
+ tb.onclick=()=>set(!document.body.classList.contains('navhide'));document.body.appendChild(tb);let v=null;try{v=localStorage.getItem('saucelab-navhide')}catch(e){}set(v==='1')}
 document.body.appendChild(nav);
 const modal=document.createElement('div');modal.className='amodal';modal.hidden=true;modal.innerHTML='<div class="box" role="dialog" aria-modal="true"></div>';document.body.appendChild(modal);
 const mini=document.createElement('div');mini.id='mini';mini.hidden=true;document.body.appendChild(mini);
