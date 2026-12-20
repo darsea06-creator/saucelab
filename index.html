@@ -57,6 +57,7 @@ header.top{order:0}main.arr{order:2}#clipbar{order:3}section.dock{order:4}.trans
   <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c5 7 10 12.5 10 18a10 10 0 0 1-20 0C6 14.5 11 9 16 2z" fill="var(--acc)"/><path d="M11 20v2M14 16v10M17 18v6M20 15v8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg><span>Sauce<b>Lab</b></span></div>
   <nav id="flmenu" class="pro-only" aria-label="Menu"></nav>
   <input id="songTitle" class="songt" type="text" aria-label="Song name">
+  <div id="blseg" class="phone-only" role="tablist" aria-label="View"><button data-bs="tracks" class="on" aria-label="Tracks"></button><button data-bs="lyrics" aria-label="Lyrics"></button><button data-bs="settings" aria-label="Settings"></button></div>
   <div class="sp"></div>
   <div class="seg" role="group" aria-label="Layout"><button id="mSimple" class="on">Simple</button><button id="mPro">Pro</button></div>
   <button id="bUndo" class="ibtn" title="Undo (Ctrl+Z)" aria-label="Undo"></button>
@@ -157,6 +158,16 @@ body.pro .head.sel::before{display:none}
 </style>
 <div id="snack" role="status" aria-live="polite"></div>
 <div id="cutPill" hidden role="status"><b>✂ Cut tool on</b><span>Tap a clip where you want to cut it</span><button data-cut class="on">Done</button></div>
+<div id="blbar" class="phone-only" role="toolbar" aria-label="Track controls">
+  <button data-bl="mic" aria-label="Input settings" title="Input"></button>
+  <button data-bl="pre" class="blav" aria-label="Presets" title="Presets"><span class="blart"></span><b>FX</b></button>
+  <button data-bl="ap" class="blap" aria-label="AutoPitch"><span></span>AutoPitch</button>
+  <span class="sp"></span>
+  <button data-bl="fx" aria-label="Effects" title="Effects"></button>
+  <button data-bl="loop" aria-label="Loop" title="Loop"></button>
+  <button data-bl="mon" aria-label="Hear yourself" title="Hear yourself"></button>
+</div>
+<button id="blfab" class="phone-only" aria-label="Add loops and sounds" title="Sounds"></button>
 <div id="ptools" class="phone-only" role="toolbar" aria-label="Track tools">
   <button data-pt="sound"><span class="pti" data-i="fx"></span><span>Effects</span><small id="ptFx"></small></button>
   <button data-pt="pitch"><span class="pti" data-i="tune"></span><span>AutoPitch</span></button>
@@ -852,8 +863,78 @@ body.pro #mselBar{border-radius:3px;background:#3a3f45;border-color:#23272b}body
 .thsw button.on{color:var(--ink)}.thsw button.on i{box-shadow:0 0 0 3px #0b0a0e,0 0 0 5px var(--sw)}
 @media(max-width:520px){.thsw{grid-template-columns:repeat(4,1fr)}}
 @media(min-width:701px){body[data-view=studio] .msg{top:calc(var(--sideT,140px) + 12px)!important;bottom:auto!important}}body[data-view=studio] .msg{z-index:44!important}
+
+/* ===== BandLab phone controls (Simple) ===== */
+#blbar,#blfab,#blseg{display:none}
+@media(max-width:700px){
+ body[data-view=studio]:not(.pro) #ptools{display:none!important}
+ body[data-view=studio]:not(.pro) #blbar{display:flex!important;flex-direction:row!important;order:5;align-items:center;gap:6px;padding:8px 10px 4px;background:#0c0b0f}
+ body[data-view=studio]:not(.pro) .transport{order:6!important;background:#0c0b0f!important;border-top:0!important;padding:2px 6px calc(env(safe-area-inset-bottom) + 6px)!important}
+ #blbar>button{width:42px;height:42px;min-height:0!important;padding:0!important;border:0!important;border-radius:50%!important;background:none!important;color:#d9d8de;display:grid;place-items:center}
+ #blbar>button svg{width:22px;height:22px}
+ #blbar>button.on{color:var(--acc)}
+ #blbar .blav{position:relative;width:44px;height:44px}
+ #blbar .blart svg{width:36px;height:36px;border-radius:50%;display:block}
+ #blbar .blav b{position:absolute;right:-4px;top:-2px;font:800 8.5px/1 Manrope,sans-serif;padding:3px 4px;border-radius:6px;background:#1b1a20;color:#fff;border:1px solid #33323a}
+ #blbar .blav.off .blart{filter:grayscale(1) brightness(.6)}
+ #blbar .blav.act .blart svg{box-shadow:0 0 0 2px #0c0b0f,0 0 0 4px #fff}
+ #blbar .blap{width:auto!important;height:36px!important;padding:0 14px 0 10px!important;border-radius:999px!important;background:#1d1c22!important;display:flex!important;gap:6px;font-size:13px;font-weight:700;color:#fff}
+ #blbar .blap svg{width:17px;height:17px}#blbar .blap[hidden]{display:none!important}
+ #blbar .sp{flex:1}
+ body[data-view=studio]:not(.pro) #bLoop{display:none!important}
+ body[data-view=studio]:not(.pro) .tc{justify-content:space-between!important;flex:1!important}
+ body[data-view=studio]:not(.pro) #bMixP{order:1}body[data-view=studio]:not(.pro) #bUndoP{order:2}body[data-view=studio]:not(.pro) #bStop{order:3}
+ body[data-view=studio]:not(.pro) #bRec{order:4}body[data-view=studio]:not(.pro) #bPlay{order:5}body[data-view=studio]:not(.pro) #bRedoP{order:6}
+ body[data-view=studio]:not(.pro) .transport .play{order:5;background:none!important;color:#fff!important;width:46px!important;height:46px!important}
+ body[data-view=studio]:not(.pro) .transport .play svg{width:26px;height:26px}
+ body[data-view=studio]:not(.pro) .transport .recb{order:4;border:0!important;width:58px!important;height:58px!important;background:none!important}
+ body[data-view=studio]:not(.pro) .transport .recb::before{width:46px!important;height:46px!important;background:#ff2d20!important}
+ body[data-view=studio]:not(.pro) .transport .recb.live::before{width:24px!important;height:24px!important;border-radius:6px}
+ body[data-view=studio]:not(.pro) .transport .rnd{background:none!important;color:#d9d8de}
+ body[data-view=studio]:not(.pro) #blfab{display:grid!important;place-items:center;position:fixed;right:14px;bottom:calc(env(safe-area-inset-bottom) + 132px);z-index:9;width:48px;height:48px;min-height:0;padding:0;border-radius:50%;background:#26252c;border:1px solid #34333b;color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.45)}
+ body[data-view=studio]:not(.pro).dsheet #blfab{display:none}
+ #blfab svg{width:22px;height:22px}
+ body[data-view=studio]:not(.pro) #blseg{display:flex!important;flex-direction:row!important;gap:2px;margin:0 auto;padding:3px;border-radius:999px;background:#1b1a20;border:1px solid #2a2930}
+ #blseg button{width:44px;height:32px;min-height:0!important;padding:0!important;border:0!important;border-radius:999px!important;background:none!important;color:#b7b5c0;display:grid;place-items:center}
+ #blseg button svg{width:19px;height:19px}#blseg button.on{background:#fff!important;color:#0b0a0e}
+ body[data-view=studio]:not(.pro) header.top .songt{display:none!important}
+}
+
+/* BandLab preset grid */
+svg.part rect{stroke:none!important}svg.part{overflow:hidden}
+.blp{display:flex;flex-direction:column;gap:12px;min-height:100%}
+.blp-tabs{display:flex;gap:18px;overflow-x:auto;scrollbar-width:none;border-bottom:1px solid #26252b;padding:0 2px}
+.blp-tabs::-webkit-scrollbar{display:none}
+.blp-tabs button{flex:none;min-height:36px!important;padding:0!important;border:0!important;border-radius:0!important;background:none!important;font-weight:700;font-size:14px;color:var(--dim);border-bottom:2px solid transparent!important}
+.blp-tabs button.on{color:var(--ink);border-bottom-color:var(--ink)!important}
+.blp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:14px 12px}
+.blp-t{position:relative;display:grid;gap:6px;padding:0!important;border:0!important;background:none!important;min-height:0!important;text-align:center;color:var(--dim);font-size:12px;font-weight:700}
+.blp-t svg{width:100%;height:auto;aspect-ratio:1;border-radius:10px;display:block;transition:transform .12s}
+.blp-t:hover svg{transform:translateY(-2px)}
+.blp-t.on{color:var(--ink)}.blp-t.on svg{box-shadow:0 0 0 2px #0e0d11,0 0 0 4px #fff}
+.blp-t span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.blp-fav{position:absolute;top:5px;right:7px;font-style:normal;color:#ffd23f;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.6)}
+.blp-empty{grid-column:1/-1;padding:16px 0}
+.blp-q{min-height:38px;border-radius:999px;padding:0 14px;background:#121116;border:1px solid #2a2930}
+.blp-note{display:flex;align-items:center;gap:10px;justify-content:space-between}
+.blp-cur{position:sticky;bottom:0;margin-top:auto;display:grid;gap:10px;padding:12px;border-radius:16px;background:linear-gradient(180deg,#232229,#1b1a20);border:1px solid #302f37;box-shadow:0 -8px 24px rgba(0,0,0,.35)}
+.blp-c1{display:flex;align-items:center;gap:10px}.blp-c1 svg{width:44px;height:44px;border-radius:9px;flex:none}
+.blp-c1 span{display:grid;flex:1;min-width:0}.blp-c1 b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.blp-c1 small{font-size:11.5px;color:var(--dim)}
+.blp-ic{width:38px;height:38px;min-height:0!important;padding:0!important;border-radius:50%!important;display:grid;place-items:center;background:#2c2b33!important;border:0!important}
+.blp-ic svg{width:18px;height:18px}
+.blp-save{min-height:36px!important;padding:0 16px!important;border-radius:999px!important;background:var(--ink)!important;color:#0b0a0e!important;font-weight:800;border:0!important}
+.blp-bl{display:flex;align-items:center;gap:10px;font-size:12px;font-weight:700;color:var(--dim)}.blp-bl input{flex:1;accent-color:var(--ink)}.blp-bl output{min-width:38px;text-align:right;color:var(--ink)}
+.blp-act{display:flex;gap:8px}.blp-act>button:first-child{flex:1;min-height:42px!important;border-radius:999px!important;display:flex;justify-content:center;align-items:center;gap:6px;font-weight:800;background:#2c2b33!important;border:0!important}
+.blp-act svg{width:17px;height:17px}
+@media(max-width:700px){
+ .blp-grid{grid-template-columns:repeat(3,1fr)}
+ body[data-view=studio]:not(.pro) .dock .tabs [data-tab]{display:none!important}
+ body[data-view=studio]:not(.pro) .dock .tabs{min-height:44px!important;padding:6px 12px 6px 16px!important;align-items:center;border-bottom:1px solid #26252b}
+ body[data-view=studio]:not(.pro) .dock .tabs::before{content:attr(data-title);font-weight:800;font-size:15px;color:var(--ink);margin-right:auto}
+ body[data-view=studio]:not(.pro) #selName{display:none!important}
+}
 /* desktop Simple panel header + full mixer */
-body:not(.pro) .pedals>.slot.fixed,body:not(.pro) #p-mixer .bmrow[data-gomaster]{display:none!important}
+body:not(.pro) .pedals>.slot.fixed{display:none!important}@media(min-width:701px){body:not(.pro) #p-mixer .bmrow[data-gomaster]{display:none!important}}
 #p-mixer .bmrow.mv{display:grid!important;grid-template-columns:auto auto 1fr 70px;gap:14px;align-items:center}#p-mixer .bmrow.mv>*{display:block!important}#p-mixer .bmrow.mv .bmi{display:grid!important}.mvl{font-size:14px;white-space:nowrap}#p-mixer .bmrow.mv .bvol{width:100%!important;min-width:0}
 @media(min-width:701px){
  body:not(.pro) .dock .tabs{min-height:40px!important;padding:0 10px 0 16px!important;align-items:center}
@@ -2052,6 +2133,7 @@ function addLoop(L){let t=curTrack();if(!t||t.kind!==L.kind||(L.kind==='synth'&&
  for(let g=0;g<200;g++){const o=t.clips.find(c=>s<cEnd(c)&&s+len>c.start);if(!o)break;s=Math.ceil(cEnd(o)/SPB)*SPB}const c=mkClip(s,len,L);t.clips.push(c);selTrack=t.id;selClip=c.id;commit();toast(L.name+' added to '+t.name+' at bar '+(s/SPB+1))}
 function renderLib(){const el=$('p-lib'),t=curTrack(),q=libQ.toLowerCase(),prod=project.type!=='artist';
  const cats=BCATS.filter(c=>(c[2]!=='prod'||prod)&&(isPro()&&!isPhone()||libGrp(c[0])===libGrp(libCat)));if(!cats.some(c=>c[0]===libCat))libCat=cats[0]?cats[0][0]:'vocal';$('tabs').dataset.title=isPro()&&!isPhone()?'Browser - All':libGrp(libCat)==='sounds'?'Sounds':'Presets';
+ if(!isPro()&&libGrp(libCat)==='presets'&&libCat!=='plugins')return renderPresetsBL(el,cats,t,q);
  let body='';
  if(libCat==='plugins')body=`<div class="card" style="max-width:720px"><h3>Plugins (VST3 / AU)</h3><p>Desktop plugins like Waves or Auto-Tune are Windows and Mac program files. A web browser can’t load or run them, so SauceLab on the web can’t host them, and nothing here pretends to.</p><p class="dim">What you can bring in today: SauceLab presets (.json files or whole folders), your own <b>samples</b> to play as an instrument, and <b>reverb spaces</b> (impulse response .wav files) to use in the Reverb effect. Hosting licensed VST3/AU plugins needs a SauceLab desktop app.</p><button class="cta" id="libImp2">${I('import')}Import presets or sounds</button></div>`;
  else{const items=libItems().filter(i=>(libCat==='fav'?FAV.has(i.id):i.cat===libCat)&&(!q||(i.name+' '+i.d).toLowerCase().includes(q)));
@@ -2380,13 +2462,60 @@ function fxbRender(){const box=$('sheetBox'),c=box.querySelector('.fxbr-c'),l=bo
 
 
 /* preset steppers: BandLab ‹ art › for the whole chain, FL ◀ ▶ per plugin (same idea, same code path) */
-function presetArt(n){let x=0;for(const c of String(n||''))x=(x*31+c.charCodeAt(0))>>>0;const h1=x%360,h2=(h1+50+x%70)%360;
- return`<svg class="part" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="pa${x}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h1} 80% 58%)"/><stop offset="1" stop-color="hsl(${h2} 70% 32%)"/></linearGradient></defs><rect width="40" height="40" rx="7" fill="url(#pa${x})"/><path d="M7 22c3-6 5-6 8 0s5 6 8 0 5-6 8 0 3 4 3 4" fill="none" stroke="#fff" stroke-opacity=".9" stroke-width="2.4" stroke-linecap="round"/></svg>`}
+function presetArt(n){let x=0;for(const c of String(n||''))x=(x*31+c.charCodeAt(0))>>>0;const h1=x%360,h2=(h1+40+(x>>>3)%90)%360,k=(x>>>5)%5;
+ const G=['<path d="M7 22c3-6 5-6 8 0s5 6 8 0 5-6 8 0 3 4 3 4" fill="none" stroke="#fff" stroke-opacity=".92" stroke-width="2.4" stroke-linecap="round"/>',
+  '<path d="M10 28V18M15 28V12M20 28V16M25 28V10M30 28V19" stroke="#fff" stroke-opacity=".92" stroke-width="3" stroke-linecap="round"/>',
+  '<circle cx="20" cy="20" r="6" fill="#fff" fill-opacity=".92"/><circle cx="20" cy="20" r="11" fill="none" stroke="#fff" stroke-opacity=".45" stroke-width="2"/>',
+  '<path d="M20 8l3 9 9 3-9 3-3 9-3-9-9-3 9-3z" fill="#fff" fill-opacity=".9"/>',
+  '<path d="M6 20h6l3-8 5 16 4-12 3 4h7" fill="none" stroke="#fff" stroke-opacity=".92" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>'][k];
+ return`<svg class="part" viewBox="0 0 40 40" aria-hidden="true"><defs><linearGradient id="pa${x}" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="hsl(${h1} 82% 60%)"/><stop offset="1" stop-color="hsl(${h2} 72% 30%)"/></linearGradient><radialGradient id="pr${x}" cx=".25" cy=".2" r=".9"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient></defs><rect width="40" height="40" rx="7" fill="url(#pa${x})"/><rect width="40" height="40" rx="7" fill="url(#pr${x})"/>${G}</svg>`}
 function stepChain(t,d){const L=allPresets();if(!L.length)return;let i=L.findIndex(p=>p.k===(t.pref||t.pk));i=i<0?(d>0?0:L.length-1):(i+d+L.length)%L.length;loadPreset(t,L[i].k)}
 function stepFx(t,m,d){const T=FXT[m.type],L=[...(FXPU[m.type]||[]).map(q=>({name:q.name,p:q.p})),...fxPresetsFor(m.type)];if(!L.length)return toast('No presets for '+T.name+' yet. Save one from the ▾ menu.');
  let i=L.findIndex(q=>q.name===m.pn);i=i<0?(d>0?0:L.length-1):(i+d+L.length)%L.length;const q=L[i];m.pn=q.name;Object.assign(m.p,JSON.parse(JSON.stringify(q.p)));m.on=true;if(G)applyTrack(G,t);commit(true);renderSound()}
 $('p-sound').addEventListener('click',e=>{const t=curTrack();if(!t)return;const a=e.target.closest('[data-pstep]');if(a){e.stopPropagation();return stepChain(t,+a.dataset.pstep)}
  const b=e.target.closest('[data-fxstep]');if(b){e.stopPropagation();const m=(t.chain||[]).find(x=>x.id===b.dataset.mid);if(m)stepFx(t,m,+b.dataset.fxstep)}},true);
+
+
+/* BandLab-style phone controls (Simple) */
+{const B=q=>document.querySelector(q);
+ B('#blbar [data-bl=mic]').innerHTML=I('audio');B('#blbar [data-bl=fx]').innerHTML=I('fx');B('#blbar [data-bl=loop]').innerHTML=I('loop');B('#blbar [data-bl=mon]').innerHTML=I('head');B('#blbar .blap span').innerHTML=I('tune');
+ B('#blfab').innerHTML=I('notes').replace('</svg>','')+'</svg>';B('#blfab').innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V6l9-2v11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="15.5" cy="15" r="2.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M19 1v6M16 4h6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>`;
+ const segI={tracks:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9v6M8 6v12M12 9v6M16 4v16M20 8v8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',lyrics:I('notes'),settings:I('gear')};
+ document.querySelectorAll('#blseg [data-bs]').forEach(b=>b.innerHTML=segI[b.dataset.bs]);
+ B('#blseg').onclick=e=>{const b=e.target.closest('[data-bs]');if(!b)return;const k=b.dataset.bs;if(k==='settings'){openSettings();return}if(k==='lyrics'){openDock('lyrics')}else closeDock();syncBl()};
+ B('#blbar').onclick=e=>{const b=e.target.closest('[data-bl]');if(!b)return;const k=b.dataset.bl;
+  if(k==='mic')openSettings();else if(k==='pre'){if(libGrp(libCat)!=='presets')libCat='vocal';openDock('lib')}else if(k==='ap')autoPitch();else if(k==='fx')openDock('sound');else if(k==='loop')$('bLoop').click();else if(k==='mon')$('bMon').click();setTimeout(syncBl,60)};
+ B('#blfab').onclick=()=>{libCat='loops';openDock('lib')}}
+let blKey='';function syncBl(){const t=curTrack();if(!t)return;const n=presetName(t)||'No effects',on=(t.chain||[]).some(m=>m.on),k=t.id+n+on;
+ if(k!==blKey){blKey=k;const a=document.querySelector('#blbar .blart');a.innerHTML=presetArt(n);document.querySelector('#blbar .blav').classList.toggle('off',!on)}
+ document.querySelector('#blbar .blap').hidden=t.kind!=='audio';
+ document.querySelector('#blbar [data-bl=loop]').classList.toggle('on',!!project.loop);document.querySelector('#blbar [data-bl=mon]').classList.toggle('on',$('bMon').classList.contains('on'));
+ const open=document.body.classList.contains('dsheet');document.querySelectorAll('#blseg [data-bs]').forEach(b=>b.classList.toggle('on',b.dataset.bs==='lyrics'?open&&curTab==='lyrics':b.dataset.bs==='tracks'?!(open&&curTab==='lyrics'):false));
+ document.querySelector('#blbar [data-bl=fx]').classList.toggle('on',open&&curTab==='sound');document.querySelector('#blbar .blav').classList.toggle('act',open&&curTab==='lib')}
+setInterval(()=>{if(isPhone()&&document.body.dataset.view==='studio')syncBl()},300);
+
+
+/* BandLab-style preset grid (Simple) */
+function renderPresetsBL(el,cats,t,q){const items=libItems().filter(i=>(libCat==='fav'?FAV.has(i.id):i.cat===libCat)&&(!q||(i.name+' '+i.d).toLowerCase().includes(q)));
+ const curN=t?presetName(t):'',mine=t&&t.pref&&MY.find(x=>x.id===t.pref),isMaster=libCat==='master',cur=isMaster?(MASTERS[mset().preset]||{}).name:curN;
+ const tabs=cats.map(([k,l])=>`<button data-cat="${k}" class="${libCat===k?'on':''}">${k==='fav'?'★':esc(l)}</button>`).join('');
+ el.innerHTML=`<div class="blp"><nav class="blp-tabs">${tabs}</nav>
+ ${libCat==='spaces'?'<div class="blp-note"><span class="dim">Import impulse responses (.wav) to use as reverb spaces.</span><button id="libImp">'+I('import')+'Import</button></div>':''}
+ ${q||window._blpQ?`<input type="search" id="libQ" class="blp-q" placeholder="Search presets" value="${esc(libQ)}" aria-label="Search presets">`:''}
+ <div class="blp-grid">${items.length?items.map(i=>{const on=(isMaster?(MASTERS[mset().preset]||{}).name:curN)===i.name;return`<button class="blp-t${on?' on':''}" data-apply="${esc(i.id)}" title="${esc(i.d||'')}">${presetArt(i.name)}<span>${esc(i.name)}</span>${FAV.has(i.id)?'<i class="blp-fav">★</i>':''}</button>`}).join(''):`<p class="dim blp-empty">${libCat==='mine'?'No presets of your own yet. Tap Create, add effects, then Save.':libCat==='fav'?'No favorites yet. Long-press a preset to favorite it.':'Nothing here yet.'}</p>`}</div>
+ ${t&&!isMaster?`<div class="blp-cur"><div class="blp-c1">${presetArt(cur||'none')}<span><b>${esc(cur||'No effects')}</b><small>${mine?'By you':'SauceLab'}</small></span><button class="blp-ic" id="blpEdit" title="Edit effects" aria-label="Edit effects">${I('fx')}</button><button id="blpSave" class="blp-save">Save</button></div>
+  <label class="blp-bl"><span>Blend</span><input type="range" id="blpBlend" min="0" max="1" step="0.01" value="${t.blend??1}" aria-label="Effects blend"><output>${Math.round((t.blend??1)*100)}%</output></label>
+  <div class="blp-act"><button id="blpNew">${I('plus')}Create</button><button class="blp-ic" id="blpQ" aria-label="Search presets"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div></div>`:''}</div>`;
+ const g=id=>el.querySelector(id);
+ if(g('#libImp'))g('#libImp').onclick=openImport;
+ const qi=g('#libQ');if(qi){qi.oninput=e=>{libQ=e.target.value;const p=e.target.selectionStart;renderLib();const n=$('libQ');if(n){n.focus();n.setSelectionRange(p,p)}}}
+ if(!t||isMaster)return;
+ g('#blpEdit').onclick=()=>openDock('sound');g('#blpSave').onclick=()=>savePreset(t);
+ g('#blpNew').onclick=()=>{loadPreset(t,'__new');openDock('sound');fxBrowser()};
+ g('#blpQ').onclick=()=>{window._blpQ=!window._blpQ;if(!window._blpQ)libQ='';renderLib();const n=$('libQ');if(n)n.focus()};
+ const bl=g('#blpBlend');bl.oninput=()=>{t.blend=+bl.value;bl.nextElementSibling.textContent=Math.round(t.blend*100)+'%';if(G)applyTrack(G,t)};bl.onchange=()=>commit(true);
+ let lp;el.querySelectorAll('.blp-t').forEach(b=>{b.addEventListener('contextmenu',e=>{e.preventDefault();favT(b)});b.addEventListener('touchstart',()=>{lp=setTimeout(()=>{lp='done';favT(b)},600)},{passive:true});b.addEventListener('touchend',e=>{if(lp==='done'){e.preventDefault();lp=null}else clearTimeout(lp)})})}
+function favT(b){const id=b.dataset.apply;FAV.has(id)?FAV.delete(id):FAV.add(id);saveFav();toast(FAV.has(id)?'Added to ★ favorites':'Removed from favorites',1400);renderLib()}
 
 $('bLoop').onclick=()=>{project.loop=!project.loop;if(!project.loop)project.cyc=null;commit(true)};
 $('bMet').onclick=()=>{met=!met;$('bMet').classList.toggle('on',met)};
