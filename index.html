@@ -161,6 +161,7 @@ body.pro .head.sel::before{display:none}
   <button data-pt="sound"><span class="pti" data-i="fx"></span><span>Effects</span><small id="ptFx"></small></button>
   <button data-pt="pitch"><span class="pti" data-i="tune"></span><span>AutoPitch</span></button>
   <button data-pt="lib"><span class="pti" data-i="list"></span><span>Presets</span></button>
+  <button data-pt="sounds" class="prod-only"><span class="pti" data-i="loop"></span><span>Sounds</span></button>
   <button data-pt="lyrics"><span class="pti" data-i="notes"></span><span>Lyrics</span></button>
   <button data-pt="rack" class="pro-only prod-only"><span class="pti" data-i="drums"></span><span>Channel rack</span></button>
   <button data-pt="editor" class="prod-only"><span class="pti" data-i="keys"></span><span>Piano roll</span></button>
@@ -836,6 +837,21 @@ body.pro #sheetBox:has(.fxbr){background:#30353a;border-color:#1f2327;border-rad
  body.pro.dsheet .dock{flex:0 0 52vh!important}
  body.pro .strip .fz{height:120px!important}body.pro .strip .vfad{height:110px!important}
 }
+
+#mselBar{position:fixed;left:50%;transform:translateX(-50%);bottom:72px;z-index:46;display:flex;align-items:center;gap:6px;padding:6px 6px 6px 14px;border-radius:999px;background:#1d1c22;border:1px solid #33323a;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#mselBar[hidden]{display:none}#mselBar b{font-size:13px;margin-right:6px}
+#mselBar button{display:flex;align-items:center;gap:6px;min-height:32px!important;padding:0 12px!important;border-radius:999px!important;font-size:12.5px;font-weight:700}
+#mselBar svg{width:15px;height:15px}#mselBar .red{color:#ff6b5b}
+body:not([data-view=studio]) #mselBar{display:none}
+body.pro #mselBar{border-radius:3px;background:#3a3f45;border-color:#23272b}body.pro #mselBar button{border-radius:2px!important}
+
+.seth{margin:16px 0 8px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.thsw{display:grid;grid-template-columns:repeat(8,1fr);gap:6px}
+.thsw button{display:grid;justify-items:center;gap:5px;padding:6px 0!important;min-height:0!important;background:none!important;border:0!important;font-size:11px;font-weight:700;color:var(--dim)}
+.thsw i{width:30px;height:30px;border-radius:50%;background:var(--sw);box-shadow:inset 0 -3px 0 rgba(0,0,0,.2)}
+.thsw button.on{color:var(--ink)}.thsw button.on i{box-shadow:0 0 0 3px #0b0a0e,0 0 0 5px var(--sw)}
+@media(max-width:520px){.thsw{grid-template-columns:repeat(4,1fr)}}
+@media(min-width:701px){body[data-view=studio] .msg{top:calc(var(--sideT,140px) + 12px)!important;bottom:auto!important}}body[data-view=studio] .msg{z-index:44!important}
 /* desktop Simple panel header + full mixer */
 body:not(.pro) .pedals>.slot.fixed,body:not(.pro) #p-mixer .bmrow[data-gomaster]{display:none!important}
 #p-mixer .bmrow.mv{display:grid!important;grid-template-columns:auto auto 1fr 70px;gap:14px;align-items:center}#p-mixer .bmrow.mv>*{display:block!important}#p-mixer .bmrow.mv .bmi{display:grid!important}.mvl{font-size:14px;white-space:nowrap}#p-mixer .bmrow.mv .bvol{width:100%!important;min-width:0}
@@ -1558,6 +1574,8 @@ function drawTL(){requestAnimationFrame(positionClipbar);const cv=$('tl'),bars=M
  project.tracks.forEach((t,i)=>t.clips.forEach(c=>drawClip(x,t,c,RUL+i*RH)));
  project.tracks.forEach((t,i)=>{if(t.kind==='audio'&&t.role==='beat'&&!t.clips.length&&!rec){const Y=RUL+i*RH+8,W=Math.min(300,Math.max(200,(tl.parentElement?.clientWidth||400)-24));x.save();x.setLineDash([6,5]);x.strokeStyle=t.color;x.lineWidth=1.5;rr(x,10,Y,W,RH-16,10);x.stroke();x.restore();x.fillStyle=t.color+'22';rr(x,10,Y,W,RH-16,10);x.fill();
   x.fillStyle='#fff';x.font='800 14px Manrope,sans-serif';x.fillText('+  Import your beat',26,Y+(RH-16)/2-2);x.fillStyle=PAL.txt;x.font='600 11.5px Manrope,sans-serif';x.fillText('MP3, WAV or M4A · tap here',26,Y+(RH-16)/2+15)}});
+ if(MSEL.size)project.tracks.forEach((t,i)=>t.clips.forEach(c=>{if(!MSEL.has(c.id))return;x.save();x.lineWidth=2;x.strokeStyle='#fff';x.fillStyle='rgba(255,255,255,.12)';rr(x,c.start*PX+1,RUL+i*RH+6,c.len*PX-2,RH-12,6);x.fill();x.stroke();x.restore()}));
+ if(box&&box.moved){const bx=Math.min(box.x0,box.x1),by=Math.min(box.y0,box.y1);x.save();x.fillStyle='rgba(92,200,255,.12)';x.strokeStyle='rgba(92,200,255,.9)';x.lineWidth=1;x.setLineDash([4,3]);x.fillRect(bx,by,Math.abs(box.x1-box.x0),Math.abs(box.y1-box.y0));x.strokeRect(bx+.5,by+.5,Math.abs(box.x1-box.x0),Math.abs(box.y1-box.y0));x.restore()}
  if(rec){const i=project.tracks.findIndex(t=>t.id===rec.t.id);if(i>=0)drawRec(x,RUL+i*RH)}
  x.fillStyle=rec?'#ff3b30':PAL.ph;x.fillRect(pos*PX-1,0,2,h);x.beginPath();x.moveTo(pos*PX-6,0);x.lineTo(pos*PX+6,0);x.lineTo(pos*PX,8);x.fill()}
 function drawRec(x,y){const r=rec,X=r.startStep*PX,W=Math.max(0,(pos-r.startStep)*PX),Y=y+6,H=RH-12;if(W<=0)return;
@@ -1660,8 +1678,24 @@ tl.addEventListener('pointerdown',e=>{if(rec)return;const r=tl.getBoundingClient
   tapT={x,y,id:e.pointerId,at:Date.now()};return}
  tlPress(e,x,y,false)});
 tl.addEventListener('pointerup',e=>{if(!tapT||tapT.id!==e.pointerId)return;const r=tl.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,t=tapT;tapT=null;if(Math.hypot(x-t.x,y-t.y)>10||Date.now()-t.at>600)return;tlPress(e,x,y,true)});
+const MSEL=new Set();let box=null;
+function msClear(){if(MSEL.size){MSEL.clear();mselBar()}}
 function tlPress(e,x,y,touch){const step=x/PX;
  if(y<RUL){seek(Math.max(0,Math.round(step)));return}
+ if(!touch&&!cutTool){const ti0=Math.floor((y-RUL)/RH),t0=project.tracks[ti0],hit=t0&&t0.clips.some(c=>step>=c.start&&step<cEnd(c));
+  if(MSEL.size&&hit){const c0=[...t0.clips].reverse().find(c=>step>=c.start&&step<cEnd(c));if(MSEL.has(c0.id)&&!e.shiftKey){box=null;drag={mode:'multi',x0:x,moved:false,orig:[...MSEL].map(id=>{const r=findClip(id);return r&&[r.c,r.c.start]}).filter(Boolean),pid:e.pointerId};tl.setPointerCapture(e.pointerId);return}}
+  if(!hit||e.shiftKey){if(!e.shiftKey)msClear();box={x0:x,y0:y,x1:x,y1:y,act:()=>tlPress2(e,x,y,touch),moved:false,pid:e.pointerId};tl.setPointerCapture(e.pointerId);return}}
+ msClear();tlPress2(e,x,y,touch)}
+function findClip(id){for(const t of project.tracks){const c=t.clips.find(c=>c.id===id);if(c)return{t,c}}return null}
+function boxSel(){const x0=Math.min(box.x0,box.x1),x1=Math.max(box.x0,box.x1),y0=Math.min(box.y0,box.y1),y1=Math.max(box.y0,box.y1);MSEL.clear();
+ project.tracks.forEach((t,i)=>{const ty=RUL+i*RH+6,tb=ty+RH-12;if(tb<y0||ty>y1)return;t.clips.forEach(c=>{if(c.start*PX<x1&&cEnd(c)*PX>x0)MSEL.add(c.id)})})}
+function mselBar(){let b=$('mselBar');if(!b){b=document.createElement('div');b.id='mselBar';b.setAttribute('role','toolbar');document.body.appendChild(b);
+  b.onclick=e=>{const a=e.target.closest('[data-ms]');if(!a)return;const k=a.dataset.ms;if(k==='del')delMulti();else if(k==='dup')dupMulti();else msClear();drawTL()}}
+ if(MSEL.size<2){b.hidden=true;return}b.hidden=false;b.innerHTML=`<b>${MSEL.size} clips selected</b><button data-ms="del" class="red">${I('trash')}Delete</button><button data-ms="dup">${I('dup')}Duplicate</button><button data-ms="x" aria-label="Clear selection">✕</button>`}
+function delMulti(){const n=MSEL.size;project.tracks.forEach(t=>t.clips=t.clips.filter(c=>!MSEL.has(c.id)));MSEL.clear();selClip=null;commit();mselBar();selChanged();snack(n+' clips deleted','undo')}
+function dupMulti(){const items=[...MSEL].map(findClip).filter(Boolean);if(!items.length)return;const a=Math.min(...items.map(r=>r.c.start)),b=Math.max(...items.map(r=>cEnd(r.c))),sh=Math.ceil((b-a)/SPB)*SPB||SPB;MSEL.clear();
+ items.forEach(({t,c})=>{const n=JSON.parse(JSON.stringify(c));n.id=nid();n.start=c.start+sh;t.clips.push(n);MSEL.add(n.id)});commit();mselBar();snack(items.length+' clips duplicated','undo')}
+function tlPress2(e,x,y,touch){const step=x/PX;
  const ti=Math.floor((y-RUL)/RH),t=project.tracks[ti];if(!t)return;selTrack=t.id;
  const cl=[...t.clips].reverse().find(c=>step>=c.start&&step<cEnd(c));
  if(cl&&cutTool){const p=t.kind==='audio'?snapA(step,e):Math.round(step);selTrack=t.id;if(!splitAt(t,cl,p,true))toast('Tap a bit further inside the clip',1400);else setCut(false,true);selChanged();return}
@@ -1674,7 +1708,9 @@ function tlPress(e,x,y,touch){const step=x/PX;
  else if(t.kind!=='audio'&&project.type!=='artist'){selClip=null;const c={id:nid(),start:Math.floor(step/SPB)*SPB,len:SPB,pat:SPB,ph:0,notes:[]};t.clips.push(c);selClip=c.id;commit();showTab('editor')}
  else{selClip=null;seek(Math.max(0,Math.round(step)))}
  selChanged()}
-tl.addEventListener('pointermove',e=>{if(!drag)return;const r=tl.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+tl.addEventListener('pointermove',e=>{if(box){const r=tl.getBoundingClientRect();box.x1=e.clientX-r.left;box.y1=e.clientY-r.top;if(Math.abs(box.x1-box.x0)+Math.abs(box.y1-box.y0)>6){box.moved=true;boxSel();drawTL()}return}
+ if(drag&&drag.mode==='multi'){const r=tl.getBoundingClientRect(),dx=(e.clientX-r.left-drag.x0)/PX;if(Math.abs(dx)*PX>3)drag.moved=true;const mn=Math.min(...drag.orig.map(o=>o[1]));const d=Math.max(-mn,Math.round(dx/4)*4);drag.orig.forEach(([c,s])=>c.start=s+d);drawTL();return}
+ if(!drag)return;const r=tl.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
  if(drag.wait){if(Math.abs(x-drag.x0)>8&&Math.abs(x-drag.x0)>Math.abs(y-drag.y0)){drag.wait=false;try{tl.setPointerCapture(drag.pid)}catch(err){}}else{if(Math.abs(y-drag.y0)>8)drag=null;return}}
  e.preventDefault();const dx=(x-drag.x0)/PX,{cl}=drag,aud=drag.t.kind==='audio',sn=v=>aud?snapA(v,e):Math.round(v/4)*4,sd=stepDur(),b=aud&&BUF[cl.buf],maxL=b?(b.duration-(cl.off||0))/sd:1e9;
  if(drag.mode==='right'){cl.len=Math.max(aud?.5:4,Math.min(aud?maxL:1e9,sn(drag.l0+dx)))}
@@ -1682,7 +1718,9 @@ tl.addEventListener('pointermove',e=>{if(!drag)return;const r=tl.getBoundingClie
  else{cl.start=Math.max(0,sn(drag.s0+dx));const nt=project.tracks[Math.floor((y-RUL)/RH)];
   if(nt&&nt!==drag.t&&nt.kind===drag.t.kind){drag.t.clips=drag.t.clips.filter(c=>c!==cl);nt.clips.push(cl);drag.t=nt;selTrack=nt.id;renderHeads()}}
  drag.moved=true;drawTL()});
-const endDrag=()=>{if(drag){const m=drag.moved,ws=drag.wasSel,md=drag.mode;drag=null;if(m){commit();snack(md==='move'?'Clip moved':'Clip trimmed','undo')}else if(ws){selClip=null;selChanged()}else renderClipbar()}};
+const endDrag=()=>{if(box){const b=box;if(b.moved)boxSel();box=null;if(b.moved){mselBar();if(MSEL.size===1){const r=findClip([...MSEL][0]);MSEL.clear();selTrack=r.t.id;selClip=r.c.id;selChanged()}else{selClip=null;renderClipbar()}drawTL()}else b.act();return}
+ if(drag&&drag.mode==='multi'){const m=drag.moved;drag=null;if(m){commit();snack('Clips moved','undo')}else{msClear();drawTL()}return}
+ if(drag){const m=drag.moved,ws=drag.wasSel,md=drag.mode;drag=null;if(m){commit();snack(md==='move'?'Clip moved':'Clip trimmed','undo')}else if(ws){selClip=null;selChanged()}else renderClipbar()}};
 tl.addEventListener('pointerup',endDrag);tl.addEventListener('pointercancel',()=>{drag=null;tapT=null});
 tl.addEventListener('dblclick',()=>{const t=curTrack();if(curClip()&&t&&t.kind!=='audio')showTab('editor')});
 
@@ -1990,7 +2028,8 @@ function fxPresetMenu(t,m){const T=FXT[m.type],mine=FXPU[m.type]||[],built=fxPre
  $('fpmSave').onclick=()=>{const n=prompt('Name this '+T.name+' preset',t.name+' '+T.name);if(!n||!n.trim())return;(FXPU[m.type]=FXPU[m.type]||[]).push({name:n.trim().slice(0,28),p:JSON.parse(JSON.stringify(m.p))});saveFXPU();fxPresetMenu(t,m);snack('Saved “'+n.trim()+'”')};
  box.querySelectorAll('[data-fpren]').forEach(b=>b.onclick=()=>{const q=mine[+b.dataset.fpren],n=prompt('Rename preset',q.name);if(n&&n.trim()){q.name=n.trim().slice(0,28);saveFXPU();fxPresetMenu(t,m)}});
  box.querySelectorAll('[data-fpdel]').forEach(b=>b.onclick=()=>{const i=+b.dataset.fpdel;if(!confirm('Delete “'+mine[i].name+'”?'))return;mine.splice(i,1);saveFXPU();fxPresetMenu(t,m)})}
-const BCATS=[['loops','Loops','prod'],['vocal','Vocal chains'],['fx','Effects'],['inst','Instruments','prod'],['kits','Drum kits','prod'],['samples','Samples'],['spaces','Reverb spaces'],['mine','My presets'],['master','Mastering'],['fav','★ Favorites'],['plugins','Plugins (VST/AU)']];
+SOUNDCATS=['loops','inst','kits','samples'],libGrp=c=>SOUNDCATS.includes(c)?'sounds':'presets',
+BCATS=[['loops','Loops','prod'],['vocal','Vocal chains'],['fx','Effects'],['inst','Instruments','prod'],['kits','Drum kits','prod'],['samples','Samples'],['spaces','Reverb spaces'],['mine','My presets'],['master','Mastering'],['fav','★ Favorites'],['plugins','Plugins (VST/AU)']];
 let libCat='vocal',libQ='',FAV=new Set();try{FAV=new Set(JSON.parse(localStorage.getItem('saucelab-favs')||'[]'))}catch(e){}
 const saveFav=()=>{try{localStorage.setItem('saucelab-favs',JSON.stringify([...FAV]))}catch(e){}};
 function upsertMods(t,mods){for(const[type,p]of mods){const m=t.chain.find(x=>x.type===type);if(m){Object.assign(m.p,p);m.on=true}else{if(t.chain.length>=MAXFX){toast('Max '+MAXFX+' effects on a track');return false}t.chain.push(mkMod(type,p))}}return true}
@@ -2012,7 +2051,7 @@ function addLoop(L){let t=curTrack();if(!t||t.kind!==L.kind||(L.kind==='synth'&&
  if(!t){t=newTrack(L.kind,L.preset,project.tracks.length);project.tracks.push(t)}const len=L.pat<64?L.pat*2:L.pat;let s=Math.floor(pos/SPB)*SPB;
  for(let g=0;g<200;g++){const o=t.clips.find(c=>s<cEnd(c)&&s+len>c.start);if(!o)break;s=Math.ceil(cEnd(o)/SPB)*SPB}const c=mkClip(s,len,L);t.clips.push(c);selTrack=t.id;selClip=c.id;commit();toast(L.name+' added to '+t.name+' at bar '+(s/SPB+1))}
 function renderLib(){const el=$('p-lib'),t=curTrack(),q=libQ.toLowerCase(),prod=project.type!=='artist';
- const cats=BCATS.filter(c=>c[2]!=='prod'||prod);if(!cats.some(c=>c[0]===libCat))libCat='vocal';
+ const cats=BCATS.filter(c=>(c[2]!=='prod'||prod)&&(isPro()&&!isPhone()||libGrp(c[0])===libGrp(libCat)));if(!cats.some(c=>c[0]===libCat))libCat=cats[0]?cats[0][0]:'vocal';$('tabs').dataset.title=isPro()&&!isPhone()?'Browser - All':libGrp(libCat)==='sounds'?'Sounds':'Presets';
  let body='';
  if(libCat==='plugins')body=`<div class="card" style="max-width:720px"><h3>Plugins (VST3 / AU)</h3><p>Desktop plugins like Waves or Auto-Tune are Windows and Mac program files. A web browser can’t load or run them, so SauceLab on the web can’t host them, and nothing here pretends to.</p><p class="dim">What you can bring in today: SauceLab presets (.json files or whole folders), your own <b>samples</b> to play as an instrument, and <b>reverb spaces</b> (impulse response .wav files) to use in the Reverb effect. Hosting licensed VST3/AU plugins needs a SauceLab desktop app.</p><button class="cta" id="libImp2">${I('import')}Import presets or sounds</button></div>`;
  else{const items=libItems().filter(i=>(libCat==='fav'?FAV.has(i.id):i.cat===libCat)&&(!q||(i.name+' '+i.d).toLowerCase().includes(q)));
@@ -2130,7 +2169,7 @@ function closeDock(){document.body.classList.remove('dsheet');$('dockBg').hidden
 function updPt(){const t=curTrack(),f=$('ptFx');if(f&&t)f.textContent=t.kind==='bus'?'':presetName(t);document.querySelectorAll('#ptools [data-pt=pitch]').forEach(b=>b.hidden=!(t&&t.kind==='audio'&&t.role!=='beat'))}
 const FLNAME={lib:'Browser - All',rack:'Channel rack',editor:'Piano roll',mixer:'Mixer - Master',sound:'Mixer - Effects',master:'Mixer - Master FX'};
 const TABNAME={sound:'Effects',lib:'Presets',master:'Mastering',mixer:'Mixer',lyrics:'Lyrics',editor:'Piano roll',rack:'Channel rack',auto:'Automation'};
-function showTab(n){$('tabs').dataset.title=(isPro()&&!isPhone()?(FLNAME[n]||TABNAME[n]):TABNAME[n])||'';document.body.classList.toggle('side',n==='lib');setTimeout(placeSide,0);document.body.classList.toggle('mixfull',n==='mixer');if(window._slBooted&&deskSimple()&&!document.body.classList.contains('dsheet')){document.body.classList.add('dsheet');setTimeout(drawTL,30)}setTimeout(()=>document.querySelectorAll('#ptools [data-pt]').forEach(b=>b.classList.toggle('on',b.dataset.pt===curTab||(b.dataset.pt==='sound'&&curTab==='sound'))));setTimeout(()=>{const mb=$('bMixP');if(mb)mb.classList.toggle('on',curTab==='mixer')});if((n==='rack'||n==='auto')&&!isPro())n='sound';if((n==='rack'||n==='editor')&&project.type==='artist')n='sound';if(n==='loops')n='lib';if(n==='lib')setTimeout(renderLib);if(n==='auto')setTimeout(renderAuto);if(n==='mixer')renderMixer();curTab=n;document.querySelectorAll('#tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));['editor','sound','loops','mixer','master','rack','lib','auto','lyrics'].forEach(k=>$('p-'+k).hidden=k!==n);if(n==='editor')drawPR();if(n==='rack')renderRack();dispatchEvent(new CustomEvent('sl-tab',{detail:n}))}
+function showTab(n){$('tabs').dataset.title=(isPro()&&!isPhone()?(FLNAME[n]||TABNAME[n]):TABNAME[n])||'';document.body.classList.toggle('side',n==='lib');setTimeout(placeSide,0);document.body.classList.toggle('mixfull',n==='mixer');if(window._slBooted&&deskSimple()&&!document.body.classList.contains('dsheet')){document.body.classList.add('dsheet');setTimeout(drawTL,30)}setTimeout(()=>document.querySelectorAll('#ptools [data-pt]').forEach(b=>b.classList.toggle('on',b.dataset.pt==='lib'?curTab==='lib'&&libGrp(libCat)==='presets':b.dataset.pt==='sounds'?curTab==='lib'&&libGrp(libCat)==='sounds':b.dataset.pt===curTab)));setTimeout(()=>{const mb=$('bMixP');if(mb)mb.classList.toggle('on',curTab==='mixer')});if((n==='rack'||n==='auto')&&!isPro())n='sound';if((n==='rack'||n==='editor')&&project.type==='artist')n='sound';if(n==='loops')n='lib';if(n==='lib')setTimeout(renderLib);if(n==='auto')setTimeout(renderAuto);if(n==='mixer')renderMixer();curTab=n;document.querySelectorAll('#tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));['editor','sound','loops','mixer','master','rack','lib','auto','lyrics'].forEach(k=>$('p-'+k).hidden=k!==n);if(n==='editor')drawPR();if(n==='rack')renderRack();dispatchEvent(new CustomEvent('sl-tab',{detail:n}))}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)});
 const isPro=()=>!!project.pro;
 function setMode(){const pro=isPro(),art=project.type==='artist';document.body.dataset.session=art?'artist':'producer';const sb=$('bSess');if(sb){sb.textContent=art?'Artist session':'Producer session';sb.classList.toggle('isart',art)}updSave();document.body.classList.toggle('pro',pro);PAL=pro?PALS.p:PALS.s;RH=pro?54:76;document.body.style.setProperty('--rh',RH+'px');
@@ -2198,7 +2237,9 @@ async function doExport(share){if(exporting)return;exporting=true;const nm=($('e
  catch(e){toast('Export failed: '+(e&&e.message||'unknown error'),5000)}exporting=false}
 $('bExport').onclick=openExport;
 document.querySelectorAll('#ptools .pti').forEach(s=>s.innerHTML=I(s.dataset.i)||I('fx'));$('bMixP').innerHTML=I('mixer')||I('list');
-$('ptools').onclick=e=>{const b=e.target.closest('[data-pt]');if(!b)return;const k=b.dataset.pt;if(k==='settings'){$('bSet').click();return}
+$('ptools').onclick=e=>{const b=e.target.closest('[data-pt]');if(!b)return;let k=b.dataset.pt;if(k==='settings'){$('bSet').click();return}
+ if(k==='sounds'){if(libGrp(libCat)!=='sounds')libCat='loops';k='lib'}else if(k==='lib'){if(libGrp(libCat)!=='presets')libCat='vocal'}
+ if(k==='lib'&&curTab==='lib'&&document.body.classList.contains('dsheet')){renderLib();showTab('lib');return}
  if(k==='pitch'){autoPitch();return}
  openDock(k)};
 let preMix='sound';$('bMixP').onclick=()=>{if(curTab==='mixer'&&(!isPhone()||document.body.classList.contains('dsheet'))){if(isPhone())closeDock();else showTab(preMix);return}preMix=curTab;openDock('mixer')};
@@ -2254,9 +2295,14 @@ let lpT=null;tl.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse')re
 /* ---------- preset files ---------- */
 /* ---------- settings: audio devices & MIDI ---------- */
 let midiAcc=null;
+const THEMES=[['#ff5a36','Sauce'],['#ff3b5c','Cherry'],['#ff4fa3','Pink'],['#a855f7','Purple'],['#5b7cff','Blue'],['#16b8d4','Teal'],['#22c55e','Green'],['#f5b416','Gold']];
+function themeSw(){const cur=(localStorage.getItem('saucelab-accent')||THEMES[0][0]);return`<div class="thsw" role="radiogroup" aria-label="Theme color">${THEMES.map(([c,n])=>`<button role="radio" aria-checked="${c===cur}" data-theme="${c}" class="${c===cur?'on':''}" style="--sw:${c}" title="${n}"><i></i><span>${n}</span></button>`).join('')}</div>`}
+function setAccent(c){document.documentElement.style.setProperty('--acc',c);try{localStorage.setItem('saucelab-accent',c)}catch(e){}if(typeof drawTL==='function')drawTL()}
+try{const a=localStorage.getItem('saucelab-accent');if(a)document.documentElement.style.setProperty('--acc',a)}catch(e){}
+$('sheetBox').addEventListener('click',e=>{const b=e.target.closest('[data-theme]');if(!b)return;setAccent(b.dataset.theme);b.parentElement.querySelectorAll('button').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',String(x===b))})});
 async function openSettings(){let ins=[],outs=[];try{const d=await navigator.mediaDevices.enumerateDevices();ins=d.filter(x=>x.kind==='audioinput');outs=d.filter(x=>x.kind==='audiooutput')}catch(e){}
  const c=AC,lat=c?Math.round(((c.baseLatency||0)+(c.outputLatency||0))*1000):null,canOut=!!(window.AudioContext&&AudioContext.prototype.setSinkId),opt=(l,v)=>l.map((d,i)=>`<option value="${esc(d.deviceId)}"${v===d.deviceId?' selected':''}>${esc(d.label||('Device '+(i+1)))}</option>`).join('');
- sheet(`<h2>Audio & MIDI</h2><p class="dim">${ins.some(d=>d.label)?'Pick your mic and speakers.':'Device names show after you allow the microphone once (press Record).'}</p>
+ sheet(`<h2>Settings</h2><h3 class="seth">Theme color</h3>${themeSw()}<h3 class="seth">Audio & MIDI</h3><p class="dim">${ins.some(d=>d.label)?'Pick your mic and speakers.':'Device names show after you allow the microphone once (press Record).'}</p>
  <label class="f" style="grid-template-columns:120px 1fr"><span>Microphone</span><select id="sIn"><option value="">System default</option>${opt(ins,SET.input)}</select></label>
  ${canOut?`<label class="f" style="grid-template-columns:120px 1fr"><span>Speakers</span><select id="sOut"><option value="">System default</option>${opt(outs,SET.output)}</select></label>`:''}
  <label class="f" style="grid-template-columns:120px 1fr"><span>Buffer</span><select id="sLat"><option value="interactive"${SET.latency==='interactive'?' selected':''}>Small (lowest delay)</option><option value="balanced"${SET.latency==='balanced'?' selected':''}>Medium</option><option value="playback"${SET.latency==='playback'?' selected':''}>Large (smoothest on slow computers)</option></select></label>
@@ -2365,7 +2411,9 @@ addEventListener('keydown',e=>{const tg=e.target.tagName;if(tg==='INPUT'||tg==='
  else if(mod&&k==='c'){if(curClip()){e.preventDefault();copyClip(false)}}
  else if(mod&&k==='x'){if(curClip()){e.preventDefault();copyClip(true)}}
  else if(mod&&k==='v'){e.preventDefault();pasteClip()}
- else if(k==='delete'||k==='backspace'){if(curClip())delClip()}});
+ else if(k==='delete'||k==='backspace'){if(MSEL.size)delMulti();else if(curClip())delClip()}
+ else if(mod&&k==='a'){e.preventDefault();MSEL.clear();project.tracks.forEach(t=>t.clips.forEach(c=>MSEL.add(c.id)));selClip=null;selChanged();mselBar();drawTL()}
+ else if(k==='escape'&&MSEL.size){msClear();drawTL()}});
 let tt;function toast(s,ms=3000){const m=$('msg');m.textContent=s;m.classList.add('show');clearTimeout(tt);if(ms)tt=setTimeout(()=>m.classList.remove('show'),ms)}
 
 /* ---------- frame loop ---------- */
