@@ -370,3 +370,13 @@ img,svg,canvas{-webkit-user-drag:none}
 .secn.one .lyr{width:100%;min-height:360px;resize:none;border-radius:14px;padding:16px 18px;font-size:16px;line-height:1.7;background:var(--panel)!important;border:1px solid var(--line)!important;white-space:pre-wrap}
 .secn.one .lyr:focus{border-color:color-mix(in srgb,var(--acc) 55%,var(--line))!important;outline:none}
 .nstat{margin-top:6px;font-size:12px;color:var(--dim);text-align:right}
+
+/* accounts */
+.acard{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 14px;padding:14px 16px;border-radius:14px;background:#18181d;border:1px solid #2a2a31}
+.acard>div{display:grid;gap:3px;flex:1;min-width:200px}.acard small{color:var(--dim);font-size:12.5px}
+.acard button{min-height:38px;padding:0 16px;border-radius:999px;font-weight:800}
+.authm{display:grid;gap:12px;min-width:min(380px,86vw)}.authm h2{margin:0 0 4px}
+.authm .f{display:grid;gap:6px}.authm input{min-height:42px;border-radius:10px;padding:0 12px}
+.auerr{margin:0;color:#ff6b5b;font-size:13px;min-height:1em}
+.authgo{min-height:44px;border-radius:999px;font-weight:800}
+.authalt{display:flex;justify-content:space-between;gap:8px}.authalt button{background:none;border:0;color:var(--dim);font-weight:700;padding:0;min-height:0}.authalt button:hover{color:var(--ink)}

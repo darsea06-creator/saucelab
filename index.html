@@ -1057,6 +1057,32 @@ body:not(.pro) .slot .slh b{flex:1}@media(max-width:700px){#p-mixer .bmrow.mv{gr
  body:not(.pro) .slot .fxq{order:9;flex-basis:100%;padding:8px 0 0!important;justify-content:flex-start}
  body:not(.pro) .slot .slh b{font-size:15px}
 }
+
+/* ===== One clean look across Simple (matches effect cards) ===== */
+:root{--card:#18181d;--cardb:#2a2a31;--chip:#24242a}
+body:not(.pro) #p-mixer .strip.brow{background:var(--card)!important;border:1px solid var(--cardb)!important;border-left:3px solid var(--c)!important;border-radius:12px!important;box-shadow:none!important;color:var(--ink)}
+body:not(.pro) #p-mixer .strip.brow *{color:inherit}
+body:not(.pro) #p-mixer .strip.brow .br1 b,body:not(.pro) #p-mixer .strip.brow .nm{color:#fff}body:not(.pro) #p-mixer .strip.brow input:not([type=range]){background:transparent!important;border:0!important}
+body:not(.pro) #p-mixer .strip.brow button{background:var(--chip)!important;border:0!important;color:#d9d8de!important}
+body:not(.pro) #p-mixer .strip.brow button.on{background:#fff!important;color:#0e0e11!important}
+body:not(.pro) #p-mixer .strip.brow input[type=range]{accent-color:var(--c)}
+body:not(.pro) #p-mixer .bmrow{background:var(--card)!important;border:1px solid var(--cardb)!important;border-radius:12px!important}
+body:not(.pro) .side .bi,body.side:not(.pro) .bi{background:var(--card)!important;border:1px solid var(--cardb)!important;border-left:3px solid var(--c)!important}
+body:not(.pro) .bi .bia .cta,body:not(.pro) .bi .bia button.cta{background:var(--chip)!important;color:#fff!important;border:0!important}
+body:not(.pro) .bi .bia .cta:hover{background:var(--acc)!important}
+body:not(.pro) .bi .bia button{border-radius:8px!important;background:var(--chip)!important;border:0!important}
+body:not(.pro) .head .hfx{background:color-mix(in srgb,var(--c) 18%,transparent)!important;color:color-mix(in srgb,var(--c) 70%,#fff)!important}
+body:not(.pro) .head .hfx i{color:inherit}
+body:not(.pro) #bSess{background:var(--chip)!important;border:1px solid var(--cardb)!important;color:#d9d8de!important}
+body:not(.pro) #bSess::before{content:'';display:inline-block;width:7px;height:7px;border-radius:50%;background:#f5b416;margin-right:7px;vertical-align:1px}
+body:not(.pro) #bSess.isart::before{background:#a855f7}
+body:not(.pro) .transport .rnd.on{background:color-mix(in srgb,var(--acc) 18%,transparent)!important;color:var(--acc)!important}
+body:not(.pro) #ptools button{border-radius:10px!important}
+body:not(.pro) .blp-cur,body:not(.pro) .blm-r,body:not(.pro) #p-sound>.fxhead{background:var(--card)!important;border:1px solid var(--cardb)!important;border-radius:12px!important;box-shadow:none!important}
+body:not(.pro) .blp-save{background:#fff!important}
+body:not(.pro) #sheetBox{background:#141418;border:1px solid var(--cardb);border-radius:16px}
+body:not(.pro) .tmenu button{background:var(--card)!important;border:1px solid var(--cardb)!important}
+body:not(.pro) .blt{background:var(--card)!important;border-color:var(--cardb)!important}
 /* desktop Simple panel header + full mixer */
 body:not(.pro) .pedals>.slot.fixed{display:none!important}@media(min-width:701px){body:not(.pro) #p-mixer .bmrow[data-gomaster]{display:none!important}}
 #p-mixer .bmrow.mv{display:grid!important;grid-template-columns:auto auto 1fr 70px;gap:14px;align-items:center}#p-mixer .bmrow.mv>*{display:block!important}#p-mixer .bmrow.mv .bmi{display:grid!important}.mvl{font-size:14px;white-space:nowrap}#p-mixer .bmrow.mv .bvol{width:100%!important;min-width:0}

@@ -180,13 +180,38 @@ const ROLES=['Artist','Producer','Songwriter','Engineer','DJ'],LTYPES=['Label','
 const avatarHTML=(me,cls='pav')=>me.photo?`<img class="${cls}" src="${me.photo}" alt="">`:`<div class="${cls} gen" style="background-image:${cover((me.name||'You')+'·me')}" aria-hidden="true"></div>`;
 function pickImage(size,aspect,cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;const img=new Image();img.src=URL.createObjectURL(f);try{await img.decode()}catch(e){return S.toast('That image couldn’t be opened')}
  const W=size,H=Math.round(size/aspect),c=document.createElement('canvas');c.width=W;c.height=H;const r=Math.max(W/img.width,H/img.height),w=img.width*r,h=img.height*r;c.getContext('2d').drawImage(img,(W-w)/2,(H-h)/2,w,h);cb(c.toDataURL('image/jpeg',.84))};i.click()}
+/* ===== Accounts (Supabase email + password) ===== */
+const SB_URL='',SB_KEY='';/* fill in: Supabase Project URL and anon/publishable key */
+const AUTH={client:null,user:null,ready:false,async init(){if(!SB_URL||!SB_KEY){this.ready=true;return}
+ try{const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');this.client=m.createClient(SB_URL,SB_KEY);const {data}=await this.client.auth.getSession();this.user=data.session?data.session.user:null;
+  this.client.auth.onAuthStateChange((_e,s)=>{this.user=s?s.user:null;if(document.body.dataset.view==='profile')renderProfile()})}catch(e){console.warn('auth',e)}this.ready=true;if(document.body.dataset.view==='profile')renderProfile()}};
+AUTH.init();
+function authCard(){if(!SB_URL)return`<div class="acard"><div><b>Accounts are almost ready</b><small>Sign-in with email and password turns on once the SauceLab account server is connected. Your songs are saved on this device until then.</small></div></div>`;
+ if(!AUTH.ready)return`<div class="acard"><small class="dim">Checking your account…</small></div>`;
+ if(AUTH.user)return`<div class="acard"><div><b>Signed in</b><small>${esc(AUTH.user.email||'')}</small></div><button data-auth="out">Sign out</button></div>`;
+ return`<div class="acard"><div><b>Save your account</b><small>Sign in to keep your profile and songs safe and use them on any device.</small></div><button class="cta" data-auth="in">Sign in</button><button data-auth="up">Create account</button></div>`}
+function authSheet(mode){const up=mode==='up',fg=mode==='forgot';
+ openModal(`<div class="authm"><h2>${fg?'Reset your password':up?'Create your SauceLab account':'Sign in to SauceLab'}</h2>
+ <label class="f"><span>Email</span><input type="email" id="auE" autocomplete="email" required></label>
+ ${fg?'':`<label class="f"><span>Password</span><input type="password" id="auP" autocomplete="${up?'new-password':'current-password'}" minlength="8" required></label>`}
+ ${up?'<small class="dim">At least 8 characters.</small>':''}<p class="auerr" id="auErr" role="alert"></p>
+ <button class="cta authgo" id="auGo">${fg?'Send reset link':up?'Create account':'Sign in'}</button>
+ <div class="authalt">${fg?'<button data-am="in">Back to sign in</button>':up?'<button data-am="in">I already have an account</button>':'<button data-am="forgot">Forgot password?</button><button data-am="up">Create account</button>'}</div></div>`,b=>{
+  b.querySelectorAll('[data-am]').forEach(x=>x.onclick=()=>{closeModal();authSheet(x.dataset.am)});
+  const go=async()=>{const e=$('auE').value.trim(),pw=$('auP')?$('auP').value:'',err=$('auErr');err.textContent='';if(!e){err.textContent='Enter your email.';return}if(!fg&&pw.length<8){err.textContent='Password needs at least 8 characters.';return}
+   const c=AUTH.client;if(!c){err.textContent='Accounts are not connected yet.';return}$('auGo').disabled=true;
+   try{let r;if(fg)r=await c.auth.resetPasswordForEmail(e,{redirectTo:location.origin+location.pathname});else if(up)r=await c.auth.signUp({email:e,password:pw,options:{emailRedirectTo:location.origin+location.pathname}});else r=await c.auth.signInWithPassword({email:e,password:pw});
+    if(r.error)throw r.error;closeModal();S.toast(fg?'Check your email for a reset link.':up?(r.data.session?'Account created. You’re signed in.':'Check your email to confirm your account.'):'Signed in',5000);renderProfile()}
+   catch(x){err.textContent=x.message||'Something went wrong. Try again.';$('auGo').disabled=false}};
+  $('auGo').onclick=go;b.querySelectorAll('input').forEach(i=>i.onkeydown=ev=>{if(ev.key==='Enter')go()});setTimeout(()=>$('auE').focus(),30)})}
+document.addEventListener('click',async e=>{const b=e.target.closest('[data-auth]');if(!b)return;const k=b.dataset.auth;if(k==='out'){if(AUTH.client)await AUTH.client.auth.signOut();AUTH.user=null;renderProfile();S.toast('Signed out')}else authSheet(k)});
 function renderProfile(){const el=$('v-profile'),me=ME.get(),ps=P.all().filter(p=>!p.deleted),albums=A.all(),labels=LB.all(),name=me.name||'Your name';
  const tabs=[['songs','Songs'],['albums','Albums'],['labels','Labels']];let body='';
  if(ptab==='songs')body=ps.length?`<div class="prows">${ps.slice().sort((a,b)=>(b.updated||0)-(a.updated||0)).map(p=>`<button class="prow" data-pp="${p.id}">${artHTML(p,'pra')}<span><b>${esc(p.title||'Untitled song')}</b><small>${p.type==='producer'?'Producer':'Artist'} session · ${p.tracks||0} tracks</small></span>${ic('right')}</button>`).join('')}</div>`:`<div class="pempty">No songs yet. Tap <b>+</b> to start one.</div>`;
  else if(ptab==='albums')body=albums.length?`<div class="cards2">${albums.map(a=>`<button class="pc" data-palb="${a.id}">${artHTML(a)}<b>${esc(a.name||a.title||'Untitled')}</b><small>${(a.items||[]).length} songs</small></button>`).join('')}</div>`:`<div class="pempty">No albums yet. Make one in Library › Albums.</div>`;
  else body=`${labels.map(l=>`<button class="lbcard" data-lb="${l.id}"><span class="lblogo" style="background-image:${l.logo?`url('${l.logo}')`:cover(l.name+'label')}"></span><span class="lbtxt"><small>${esc(l.type)}</small><b>${esc(l.name)}</b><em>${l.members.length} member${l.members.length>1?'s':''} · ${l.catalog.length} release${l.catalog.length===1?'':'s'}</em></span>${ic('right')}</button>`).join('')}
   <button class="lbnew" data-lbnew><span>${ic('plus')}</span><span><b>Start a label, band or group</b><small>You’re the leader. Put your songs and albums under one name.</small></span></button>`;
- el.innerHTML=`<div class="pbanner" style="background-image:${me.banner?`url('${me.banner}')`:cover(name+'banner')}"><button class="pban-edit" data-pban>${ic('cam')}<span>Edit banner</span></button></div>
+ el.innerHTML=authCard()+`<div class="pbanner" style="background-image:${me.banner?`url('${me.banner}')`:cover(name+'banner')}"><button class="pban-edit" data-pban>${ic('cam')}<span>Edit banner</span></button></div>
  <div class="phead"><div class="pav-wrap">${avatarHTML(me)}<button class="pav-cam" data-pphoto aria-label="Change profile picture">${ic('cam')}</button></div>
   <div class="pid"><h1>${esc(name)}</h1><div class="phandle">${me.nick?`“${esc(me.nick)}” · `:''}${me.handle?'@'+esc(me.handle):'Add a username'}</div></div></div>
  <div class="pbtns"><button data-pedit>Edit profile</button><button data-pshare>${ic('share')}Share</button></div>
