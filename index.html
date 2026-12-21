@@ -1101,6 +1101,13 @@ body:not(.pro) .psv-n{margin:0!important}
 body:not(.pro) .psv-n input{height:42px;border-radius:10px!important;background:#111115!important;border:1px solid var(--cardb,#2a2a31)!important;font-size:15px}
 body:not(.pro) .psv-n input:focus{border-color:var(--acc)!important}
 @media(max-width:700px){body:not(.pro) #sheetBox:has(.psv) .row2{flex-wrap:wrap}body:not(.pro) #sheetBox:has(.psv) .row2 .cta{flex:1 1 100%;order:-1;min-height:46px}}
+
+.cpst{display:grid;gap:8px;margin-bottom:16px}
+.cpst button{display:flex!important;flex-direction:column;align-items:flex-start!important;justify-content:center!important;width:100%;color:var(--ink)!important;gap:2px;text-align:left;min-height:54px;padding:9px 14px!important;border-radius:12px!important;background:var(--card,#18181d)!important;border:1px solid var(--cardb,#2a2a31)!important}
+.cpst button b{font-size:14px;color:var(--ink);text-align:left}.cpst button small{text-align:left}.cpst button small{font-size:12px;color:var(--dim);font-weight:500}
+.cpst button.on{border-color:var(--acc)!important;background:color-mix(in srgb,var(--acc) 10%,#18181d)!important}
+body.pro .cpst button{border-radius:3px!important;background:#3a3f45!important;border-color:#2b2f34!important}
+body.pro .cpst button.on{border-color:#ff9a2e!important}
 /* ===== One clean look across Simple (matches effect cards) ===== */
 :root{--card:#18181d;--cardb:#2a2a31;--chip:#24242a}
 body:not(.pro) #p-mixer .strip.brow{background:var(--card)!important;border:1px solid var(--cardb)!important;border-left:3px solid var(--c)!important;border-radius:12px!important;box-shadow:none!important;color:var(--ink)}
@@ -1477,6 +1484,14 @@ const FXT={
  crush:{name:'Bitcrusher',d:'Lo-fi, crunchy digital grit',col:'#f6ad55',p:{bits:{l:'Bits',min:2,max:16,def:8,step:1,f:v=>Math.round(v)+' bit'},mix:{l:'Mix',min:0,max:1,def:.6,f:pcF}}},
  exciter:{name:'Exciter',d:'Adds sparkle and clarity on top',col:'#ffd166',p:{amt:{l:'Amount',min:0,max:1,def:.35,f:pcF},freq:{l:'Frequency',min:1500,max:10000,def:4000,f:hzF,log:1}}},
  width:{name:'Stereo width',d:'Narrow or widen the stereo image',col:'#56e39f',p:{w:{l:'Width',min:0,max:2,def:1.3,f:pcF}}},
+ bright:{name:'Brighter',one:1,d:'One knob: more clarity and shine',col:'#ffe066',p:{amt:{l:'Amount',min:0,max:1,def:.5,f:pcF}}},
+ punchy:{name:'Punchy',one:1,d:'One knob: hits harder and sits forward',col:'#ff8a5b',p:{amt:{l:'Amount',min:0,max:1,def:.5,f:pcF}}},
+ bassy:{name:'Bassy',one:1,d:'One knob: deeper, fuller low end',col:'#5b8cff',p:{amt:{l:'Amount',min:0,max:1,def:.5,f:pcF}}},
+ room:{name:'Room',one:1,d:'One knob: puts the sound in a small room',col:'#ff9ed2',p:{amt:{l:'Amount',min:0,max:1,def:.4,f:pcF}}},
+ slap:{name:'Echo',one:1,d:'One knob: quick slap-back echo',col:'#c3a6ff',p:{amt:{l:'Amount',min:0,max:1,def:.4,f:pcF}}},
+ level:{name:'Leveller',one:1,d:'One knob: keeps the volume steady',col:'#ffd43b',p:{amt:{l:'Amount',min:0,max:1,def:.5,f:pcF}}},
+ dirty:{name:'Dirty',one:1,d:'One knob: gritty, distorted edge',col:'#ff6b6b',p:{amt:{l:'Amount',min:0,max:1,def:.4,f:pcF}}},
+ toasty:{name:'Toasty',one:1,d:'One knob: warm, tape-like color',col:'#e8a15c',p:{amt:{l:'Amount',min:0,max:1,def:.5,f:pcF}}},
  trem:{name:'Tremolo',d:'Pulsing volume locked to the beat',col:'#f687b3',p:{div:{l:'Speed',min:0,max:4,def:2,step:1,f:v=>ECHO_DIV[Math.max(0,Math.min(4,Math.round(v)))][0]},depth:{l:'Depth',min:0,max:1,def:.5,f:pcF}}}};
 const MAXFX=10;
 const mkMod=(type,p={})=>{const T=FXT[type],q={};for(const k in T.p)q[k]=T.p[k].def;if(T.space)q.space='room';return{id:nid(),type,on:true,p:{...q,...p}}};
@@ -1631,6 +1646,14 @@ function mkNode(c,m){const o={type:m.type,stop:[]},G1=()=>c.createGain();
  case'width':{const i=G1(),out=G1(),sp=c.createChannelSplitter(2),mg=c.createChannelMerger(2),ll=G1(),rr=G1(),lr=G1(),rl=G1();i.channelCount=2;i.channelCountMode='explicit';i.connect(sp);sp.connect(ll,0);sp.connect(lr,0);sp.connect(rr,1);sp.connect(rl,1);ll.connect(mg,0,0);rl.connect(mg,0,0);rr.connect(mg,0,1);lr.connect(mg,0,1);mg.connect(out);o.in=i;o.out=out;
   o.set=p=>{const a=(1+p.w)/2,b=(1-p.w)/2;ll.gain.value=rr.gain.value=a;lr.gain.value=rl.gain.value=b};break}
  case'trem':{const i=G1(),vca=G1(),l=c.createOscillator(),lg=G1();i.connect(vca);l.connect(lg).connect(vca.gain);l.start(0);o.stop.push(l);o.in=i;o.out=vca;o.set=p=>{const per=stepDur()*ECHO_DIV[Math.max(0,Math.min(4,Math.round(p.div)))][1]*2;l.frequency.value=1/Math.max(.02,per);lg.gain.value=p.depth/2;vca.gain.value=1-p.depth/2};break}
+ case'bright':{const a=c.createBiquadFilter(),b=c.createBiquadFilter();a.type='highshelf';a.frequency.value=3500;b.type='peaking';b.frequency.value=180;b.Q.value=.7;a.connect(b);o.in=a;o.out=b;o.set=p=>{a.gain.value=p.amt*9;b.gain.value=-p.amt*2};break}
+ case'bassy':{const a=c.createBiquadFilter(),b=c.createBiquadFilter();a.type='lowshelf';a.frequency.value=140;b.type='peaking';b.frequency.value=350;b.Q.value=1;a.connect(b);o.in=a;o.out=b;o.set=p=>{a.gain.value=p.amt*10;b.gain.value=-p.amt*3};break}
+ case'punchy':{const k=c.createDynamicsCompressor(),f=c.createBiquadFilter(),m=G1();f.type='peaking';f.frequency.value=110;f.Q.value=.9;k.connect(f).connect(m);o.in=k;o.out=m;o.set=p=>{k.threshold.value=-p.amt*26;k.ratio.value=2+p.amt*4;k.attack.value=.025;k.release.value=.12;f.gain.value=p.amt*4;m.gain.value=1+p.amt*.8};break}
+ case'level':{const k=c.createDynamicsCompressor(),m=G1();k.connect(m);k.knee.value=12;k.attack.value=.03;k.release.value=.35;o.in=k;o.out=m;o.set=p=>{k.threshold.value=-p.amt*32;k.ratio.value=1.5+p.amt*3;m.gain.value=1+p.amt*1.1};break}
+ case'dirty':{const i=G1(),sh=c.createWaveShaper(),hp=c.createBiquadFilter(),out=G1();hp.type='highpass';hp.frequency.value=120;i.connect(hp).connect(sh).connect(out);o.in=i;o.out=out;o.set=p=>{sh.curve=shapeCurve(.2+p.amt*.8);out.gain.value=1/(1+p.amt*1.2)};break}
+ case'toasty':{const i=G1(),sh=c.createWaveShaper(),lp=c.createBiquadFilter(),lo=c.createBiquadFilter(),out=G1();lp.type='lowpass';lo.type='lowshelf';lo.frequency.value=200;i.connect(sh).connect(lo).connect(lp).connect(out);o.in=i;o.out=out;o.set=p=>{sh.curve=shapeCurve(.05+p.amt*.4);lp.frequency.value=16000-p.amt*9000;lo.gain.value=p.amt*3;out.gain.value=1/(1+p.amt*.3)};break}
+ case'room':{const i=G1(),out=G1(),cv=c.createConvolver(),wet=G1();i.connect(out);i.connect(cv).connect(wet).connect(out);try{cv.buffer=spaceIR(c,'room')}catch(e){}o.in=i;o.out=out;o.wet=wet.gain;o.set=p=>{wet.gain.value=p.amt*.55};break}
+ case'slap':{const i=G1(),out=G1(),dl=c.createDelay(1),fb=G1(),tn=c.createBiquadFilter(),wet=G1();tn.type='lowpass';tn.frequency.value=4500;dl.delayTime.value=.11;i.connect(out);i.connect(dl).connect(tn).connect(wet).connect(out);tn.connect(fb).connect(dl);o.in=i;o.out=out;o.wet=wet.gain;o.set=p=>{wet.gain.value=p.amt*.45;fb.gain.value=p.amt*.25};break}
  default:{const gg=G1();o.in=o.out=gg;o.set=()=>{}}}
  return o}
 function addTrackNodes(g,t){const c=g.ctx,n={mods:[],sig:null};
@@ -2162,6 +2185,18 @@ function loadPreset(t,k){t.pk=k;if(k==='__new'){t.chain=[];t.pref=null;FXSEL[t.i
  if(k==='__dry'){t.chain=[];t.pref=null;fxRefresh(t);toast('Effects off',1500);return}
  const q=MY.find(x=>x.id===k);if(q){t.chain=cloneChain(myChain(q));t.pref=q.id}else{const p=allPresets().find(x=>x.k===k);if(!p)return;t.chain=p.chain();t.pref=null}
  FXSEL[t.id]=null;fxRefresh(t);toast('Loaded “'+(q?q.name:presetName(t))+'” · Undo to go back',1800)}
+function createPreset(t){if(!t)return;const has=(t.chain||[]).length>0,ST=[['empty','Empty','Start from nothing and add effects'],...(has?[['cur','Current effects','Start from what this track has now']]:[]),['vocal','Clean vocal','Low cut, DeEsser, EQ, compressor, reverb'],['rap','Rap vocal','Punchy, bright and up front'],['wide','Wide & airy','Chorus, Exciter, Stereo width, reverb']];let st=has?'cur':'empty',pic=null;
+ sheet(`<h2>Create a preset</h2><p class="dim">Name it, pick a picture, choose where to start. Then shape the sound with effects and tap Update preset.</p>
+ <div class="psv"><button class="psv-pic" id="pPic" title="Choose a picture">${presetArt('New preset')}<span>${I('plus')}Picture</span></button><label class="f psv-n"><span>Name</span><input type="text" id="pName" maxlength="28" value="My preset ${MY.length+1}"></label></div>
+ <div class="cpst" role="radiogroup" aria-label="Start from">${ST.map(([k,n,d])=>`<button role="radio" data-st="${k}" class="${k===st?'on':''}" aria-checked="${k===st}"><b>${n}</b><small>${d}</small></button>`).join('')}</div>
+ <div class="row2"><span class="sp"></span><button data-close>Cancel</button><button class="cta" id="pMake">Create preset</button></div>`);
+ setTimeout(()=>{const i=$('pName');i.focus();i.select()},30);
+ $('pPic').onclick=()=>pickPic(u=>{pic=u;$('pPic').firstElementChild.outerHTML=`<img class="part" src="${u}" alt="">`});
+ $('sheetBox').querySelector('.cpst').onclick=e=>{const b=e.target.closest('[data-st]');if(!b)return;st=b.dataset.st;$('sheetBox').querySelectorAll('[data-st]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-checked',String(x===b))})};
+ $('pName').onkeydown=e=>{if(e.key==='Enter')$('pMake').click()};
+ $('pMake').onclick=()=>{const S={empty:[],cur:null,vocal:[['lowcut',{freq:90}],['deess',{}],['eq',{high:2,air:2}],['comp',{amt:.45}],['reverb',{mix:.15}]],rap:[['lowcut',{freq:110}],['deess',{amt:.6}],['punchy',{amt:.6}],['bright',{amt:.5}],['limit',{gain:3}]],wide:[['lowcut',{freq:80}],['chorus',{mix:.25}],['exciter',{}],['width',{w:1.5}],['reverb',{mix:.25,space:'hall'}]]};
+  t.chain=st==='cur'?cloneChain(t.chain):S[st].map(([k,v])=>mkMod(k,v));const q={id:'p'+Math.random().toString(36).slice(2,9),name:($('pName').value||'').trim().slice(0,28)||'My preset',chain:cloneChain(t.chain)};if(pic)q.img=pic;MY.push(q);saveMy();t.pref=q.id;FXSEL[t.id]=null;closeSheet();commit(true);
+  if(!isPhone())openDock('sound');else showTab('sound');fxRefresh(t);renderSound();toast('Created “'+q.name+'”'+(t.chain.length?'':' · add your first effect'),2200);if(!t.chain.length)setTimeout(fxBrowser,250)}}
 function savePreset(t){const ch=t.chain||[];if(!ch.length)return toast('Add at least one effect first');const mine=t.pref&&MY.find(q=>q.id===t.pref);
  sheet(`<h2>${mine?'Save preset':'Save as a new preset'}</h2><p class="dim">Saves this effects chain (${ch.length} effect${ch.length>1?'s':''}) so you can load it on any track, in any song.</p>
  <div class="psv"><button class="psv-pic" id="pPic" title="Choose a picture">${mine&&mine.img?`<img class="part" src="${mine.img}" alt="">`:presetArt(mine?mine.name:(t.name+' chain'))}<span>${I('plus')}Picture</span></button>
@@ -2229,7 +2264,7 @@ function renderSound(){const t=curTrack(),el=$('p-sound');if(!t){el.innerHTML='<
  const w=$('wave');if(w)w.onchange=()=>{t.inst.wave=w.value;commit(true)};
  const sr=$('smpRoot');if(sr)sr.onchange=e=>{t.inst.root=+e.target.value;commit(true)};
  el.querySelectorAll('[data-space]').forEach(s=>s.onchange=()=>{const m=ch.find(x=>x.id===s.dataset.space);m.p.space=s.value;if(!SPACES[s.value])loadIR(s.value);live(t)();commit(true)});
- $('bPick').onclick=()=>{libCat=t.kind==='audio'?'vocal':'mine';showTab('lib');if(isPhone())openDock('lib')};$('bNewP').onclick=()=>loadPreset(t,'__new');const tOp=$('tOpen');if(tOp)tOp.onclick=()=>autoPitch();
+ $('bPick').onclick=()=>{libCat=t.kind==='audio'?'vocal':'mine';showTab('lib');if(isPhone())openDock('lib')};$('bNewP').onclick=()=>createPreset(t);const tOp=$('tOpen');if(tOp)tOp.onclick=()=>autoPitch();
  const fb=$('fxBlend');if(fb){fb.oninput=()=>{t.blend=+fb.value;$('fxBlendO').textContent=Math.round(t.blend*100)+'%';if(G)applyTrack(G,t)};fb.onchange=()=>commit(true)}
  el.querySelectorAll('[data-ps]').forEach(b=>b.onclick=()=>loadPreset(t,b.dataset.ps));
  el.querySelectorAll('.fslot[data-sel]').forEach(r=>r.addEventListener('click',e=>{if(e.target.closest('[data-fx]'))return;FXSEL[t.id]=r.dataset.sel;renderSound()}));
@@ -2693,7 +2728,7 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&!flm.hidden)closeFlm()});
 
 
 /* Effect browser: BandLab categories in Simple, FL plugin picker in Pro (same code) */
-const FXCATS=[['rec','Recommended',['eq','comp','deess','reverb','echo']],['all','All effects',null],['pol','Polish',['deess','gate','lowcut']],['eqf','EQ & filters',['lowcut','eq','exciter']],['dyn','Compressor',['comp','limit']],['col','Saturation & grit',['sat','exciter','crush']],['mod','Modulation',['chorus','phaser','trem','dbl']],['wid','Stereo & width',['width','dbl']],['dly','Delay',['echo','ping']],['rev','Reverb',['reverb']],['pre','Effect chains',null]];
+const FXCATS=[['rec','Recommended',['eq','comp','deess','reverb','echo']],['all','All effects',null],['one','One knobs',['bright','punchy','bassy','room','slap','level','dirty','toasty']],['pol','Polish',['deess','gate','lowcut']],['eqf','EQ & filters',['lowcut','eq','exciter']],['dyn','Compressor',['comp','limit']],['col','Saturation & grit',['sat','exciter','crush']],['mod','Modulation',['chorus','phaser','trem','dbl']],['wid','Stereo & width',['width','dbl']],['dly','Delay',['echo','ping']],['rev','Reverb',['reverb']],['pre','Effect chains',null]];
 let fxCat='rec',fxQ='';
 function fxBrowser(){const pro=isPro();sheet(`<div class="fxbr${pro?' fl':''}"><div class="fxbr-h"><h2>${pro?'Plugin picker':'Add an effect'}</h2><button class="fxbr-x" data-close aria-label="Close">✕</button></div><label class="fxbr-s">${I('search')}<input type="search" id="fxbQ" placeholder="Search ${Object.keys(FXT).length} effects" value="${esc(fxQ)}" aria-label="Search effects"></label><div class="fxbr-b"><nav class="fxbr-c"></nav><div class="fxbr-l"></div></div></div>`);
  const q=$('fxbQ');q.oninput=()=>{fxQ=q.value;fxbRender()};fxbRender();
@@ -2759,7 +2794,7 @@ function renderPresetsBL(el,cats,t,q){const items=libItems().filter(i=>(libCat==
  const qi=g('#libQ');if(qi){qi.oninput=e=>{libQ=e.target.value;const p=e.target.selectionStart;renderLib();const n=$('libQ');if(n){n.focus();n.setSelectionRange(p,p)}}}
  if(!t||isMaster)return;
  g('#blpEdit').onclick=()=>openDock('sound');g('#blpSave').onclick=()=>savePreset(t);
- g('#blpNew').onclick=()=>{loadPreset(t,'__new');openDock('sound');fxBrowser()};
+ g('#blpNew').onclick=()=>createPreset(t);
  g('#blpQ').onclick=()=>{window._blpQ=!window._blpQ;if(!window._blpQ)libQ='';renderLib();const n=$('libQ');if(n)n.focus()};
  const bl=g('#blpBlend');bl.oninput=()=>{t.blend=+bl.value;bl.nextElementSibling.textContent=Math.round(t.blend*100)+'%';if(G)applyTrack(G,t)};bl.onchange=()=>commit(true);
  let lp;el.querySelectorAll('.blp-t').forEach(b=>{b.addEventListener('contextmenu',e=>{e.preventDefault();presetTileMenu(b)});b.addEventListener('touchstart',()=>{lp=setTimeout(()=>{lp='done';presetTileMenu(b)},600)},{passive:true});b.addEventListener('touchend',e=>{if(lp==='done'){e.preventDefault();lp=null}else clearTimeout(lp)})})}
@@ -2807,7 +2842,9 @@ const FXG=(()=>{const s=d=>`<svg viewBox="0 0 24 24" aria-hidden="true" fill="no
  deess:s('<path d="M15 6c-2-2-7-1-7 2s7 2 7 6-6 4-8 2"/>'),gate:s('<path d="M3 16h4V8h10v8h4"/>'),limit:s('<path d="M3 6h18M5 18c3-10 5-10 7-2s4 6 7-10"/>'),
  chorus:s('<path d="M3 10c3-4 6 4 9 0s6-4 9 0M3 15c3-4 6 4 9 0s6-4 9 0" opacity=".9"/>'),phaser:s('<circle cx="12" cy="12" r="8"/><path d="M12 4a8 8 0 0 1 0 16"/>'),
  ping:s('<circle cx="5" cy="12" r="2"/><circle cx="19" cy="12" r="2"/><path d="M7 12h10"/>'),crush:s('<path d="M3 17h4v-4h4V9h4V5h4"/>'),
- exciter:s('<path d="M12 3v6M12 15v6M3 12h6M15 12h6M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>'),width:s('<path d="M8 12H3M21 12h-5M6 9l-3 3 3 3M18 9l3 3-3 3"/>'),trem:s('<path d="M3 12h3l2-6 3 12 3-12 3 12 2-6h2"/>')}})();
+ exciter:s('<path d="M12 3v6M12 15v6M3 12h6M15 12h6M6 6l3 3M15 15l3 3M18 6l-3 3M9 15l-3 3"/>'),width:s('<path d="M8 12H3M21 12h-5M6 9l-3 3 3 3M18 9l3 3-3 3"/>'),trem:s('<path d="M3 12h3l2-6 3 12 3-12 3 12 2-6h2"/>'),bright:s('<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4 12H2M22 12h-2M5 5l1.5 1.5M17.5 17.5 19 19M5 19l1.5-1.5M17.5 6.5 19 5"/>'),
+ punchy:s('<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>'),bassy:s('<path d="M3 16c3 0 3-8 6-8s3 12 6 12 3-6 6-6"/>'),room:s('<path d="M3 10l9-6 9 6v10H3z"/>'),slap:s('<path d="M4 12h6M14 12h6"/><circle cx="12" cy="12" r="1.5"/>'),
+ level:s('<path d="M3 12h18M7 8v8M12 6v12M17 8v8"/>'),dirty:s('<path d="M3 12l3-6 3 12 3-12 3 12 3-12 3 6"/>'),toasty:s('<path d="M12 3c3 4 5 6 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-3-1-6 1-9z"/>')}})();
 let FXPH=null;const fxCur=ch=>ch.some(m=>m.id===FXPH)?FXPH:(ch[0]&&ch[0].id);
 function fxStrip(ch){const c=fxCur(ch);return`<div class="fxstrip" role="tablist" aria-label="Effects in this chain">${ch.map(m=>{const T=FXT[m.type];return`<button role="tab" data-fxsel="${m.id}" class="${m.id===c?'on':''}${m.on?'':' off'}" style="--sc:${T.col}" aria-selected="${m.id===c}"><i>${FXG[m.type]||FXG.eq}</i><span>${T.name}</span></button>`}).join('')}<button class="fxs-add" data-fxadd aria-label="Add effect">+</button></div>`}
 $('p-sound').addEventListener('click',e=>{const b=e.target.closest('[data-fxsel]');if(b){FXPH=b.dataset.fxsel;$('p-sound').querySelectorAll('[data-fxsel]').forEach(x=>{x.classList.toggle('on',x===b);x.setAttribute('aria-selected',String(x===b))});$('p-sound').querySelectorAll('.slot[data-mid]').forEach(s=>s.classList.toggle('cur',s.dataset.mid===FXPH));return}
@@ -2874,7 +2911,7 @@ function start(d){let p=d&&d.project,pid=d&&d.pid;
  if(fresh&&!localStorage.getItem('saucelab-welcomed')){try{localStorage.setItem('saucelab-welcomed','1')}catch(e){}const w=()=>{if(document.body.dataset.view==='studio'){toast('Welcome to SauceLab. Tap the red button to record, or Play to hear the sample beat.',6000);return true}};if(!w()){const o=new MutationObserver(()=>{if(w())o.disconnect()});o.observe(document.body,{attributes:true,attributeFilter:['data-view']})}}}
 const _sm=setMode;
 window.claude?.hot?.snapshot?.(()=>({project,pid:curPid}));
-window.SL={mkMod,mkNode,fxBrowser,showLoader,hideLoader,get dirty(){return isDirty()},revert,workCopy,recoverWork,discardWork,makeArtistDemo,importProjectJSON,get savedJSON(){try{return localStorage.getItem(PJ(curPid))}catch(e){return null}},get tab(){return curTab},showTab:n=>showTab(n),get project(){return project},get pid(){return curPid},open:openProject,create:newProject,save:saveNow,refresh:()=>changed(true),toast,esc,I,nid,IDB,BUF,
+window.SL={mkMod,mkNode,fxBrowser,createPreset,showLoader,hideLoader,get dirty(){return isDirty()},revert,workCopy,recoverWork,discardWork,makeArtistDemo,importProjectJSON,get savedJSON(){try{return localStorage.getItem(PJ(curPid))}catch(e){return null}},get tab(){return curTab},showTab:n=>showTab(n),get project(){return project},get pid(){return curPid},open:openProject,create:newProject,save:saveNow,refresh:()=>changed(true),toast,esc,I,nid,IDB,BUF,
  saveFile,loadLame,toMp3,toWav,bounce,ensureAC,getMic,addBufferTrack,pause:()=>{if(playing)pause()},get playing(){return playing},seek,seekBeat:b=>seek(b*4),selectClip:(tid,cid)=>{selTrack=tid;selClip=cid;selChanged();return true},hasBuf:k=>!!BUF[k],mkMod,importPresets:(f)=>importPresets(f),importAudioKind:(f,k)=>importAudioKind(f,k),plugInfo:()=>({mine:MY.map(q=>({name:q.name,n:(q.chain||[]).length})),fx:Object.entries(FXPU).flatMap(([t,a])=>a.map(q=>({name:q.name,type:FXT[t]?.name||t}))),irs:IRMETA(),smps:SMETA()}),isClaude:()=>!!(window.claude&&window.claude.use)};
 dispatchEvent(new Event('sl-ready'));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
