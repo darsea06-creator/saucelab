@@ -73,9 +73,18 @@ nav.addEventListener('click',e=>{if(e.target.closest('#navPlus'))createMenu();co
 window.SLgo=v=>go(v);
 {const lg=document.querySelector('header.top .logo');if(lg){const bb=document.createElement('button');bb.id='sBack';bb.setAttribute('aria-label','Back to home');bb.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';bb.onclick=()=>go('home');lg.before(bb)}}
 const revs=id=>{try{return JSON.parse(localStorage.getItem('saucelab-revs:'+id)||'[]')}catch(err){return[]}};
+const VP=window._VP={a:new Audio(),id:null,i:-1,url:null};VP.a.onended=VP.a.onpause=VP.a.onplay=()=>rerender();
+async function verBlob(r){S.toast('Preparing this version…',0);const b=await S.bounceJSON(r.json);return b}
 async function versionAct(id,i,kind){const rv=revs(id),r=rv[i];if(!r)return;
- if(kind==='copy'){const j=JSON.parse(r.json);j.title=(j.title||'Untitled song')+' ('+new Date(r.at).toLocaleDateString([],{month:'short',day:'numeric'})+')';const nid=S.importProjectJSON(j);if(nid){S.toast('Copied as a new song');rerender()}return}
- if(!await confirmBox('Restore this version?','Your current version moves into Version history, so you can switch back.','Restore',false))return;
+ if(kind==='play'){if(VP.id===id&&VP.i===i&&!VP.a.paused){VP.a.pause();return}PL.a&&PL.a.pause();S.pause();
+  try{const b=await verBlob(r);if(VP.url)URL.revokeObjectURL(VP.url);VP.url=URL.createObjectURL(new Blob([S.toWav(b)],{type:'audio/wav'}));VP.a.src=VP.url;VP.id=id;VP.i=i;await VP.a.play();S.toast('Playing version '+(rv.length-i),1200);rerender()}catch(e){S.toast('Could not play this version')}return}
+ if(kind==='menu'){openModal(`<div class="smh"><div><h2>Version ${rv.length-i}</h2><p>Saved ${fmtWhen(r.at)}</p></div></div>
+  <div class="smgrp"><button data-v="play">${ic('play')}Play</button><button data-v="open">${ic('studio')}Open in Studio<small>Opens it as a new song, your current one stays as is</small></button><button data-v="restore">${ic('back')}Restore this version<small>Replaces the current one (you can switch back)</small></button></div>
+  <div class="smgrp"><button data-v="mp3">${ic('dl')}Download MP3</button><button data-v="wav">${ic('dl')}Download WAV</button></div>`,b=>b.onclick=async ev=>{const x=ev.target.closest('[data-v]');if(!x)return;const k=x.dataset.v;closeModal();
+   if(k==='play')return versionAct(id,i,'play');if(k==='restore')return versionAct(id,i,'restore');if(k==='open')return versionAct(id,i,'open');
+   try{const b=await verBlob(r),nm=safeName((P.get(id)||{}).title||'Song')+' v'+(rv.length-i);if(k==='wav'){S.saveFile(nm+'.wav',S.toWav(b),'audio/wav');S.toast('Downloaded',1200)}else{const lame=await S.loadLame();S.toast('Encoding MP3…',0);await new Promise(z=>setTimeout(z,20));const mp=await S.toMp3(lame,b,256);S.saveFile(nm+'.mp3',mp.blob||mp,'audio/mpeg');S.toast('Downloaded',1200)}}catch(e){S.toast('Could not export this version')}});return}
+ if(kind==='open'||kind==='copy'){VP.a.pause();const j=JSON.parse(r.json);j.title=(j.title||'Untitled song')+' (v'+(rv.length-i)+')';const nid=S.importProjectJSON(j);if(nid){S.toast(kind==='open'?'Opening version '+(rv.length-i):'Copied as a new song');if(kind==='open')openInStudio(nid);else rerender()}return}
+  if(!await confirmBox('Restore this version?','Your current version moves into Version history, so you can switch back.','Restore',false))return;
  const doIt=()=>{const cur=localStorage.getItem(PJ(id));rv.splice(i,1);if(cur)rv.unshift({at:now(),json:cur});LS.set('saucelab-revs:'+id,rv.slice(0,10));localStorage.setItem(PJ(id),r.json);try{const j=JSON.parse(r.json);P.upd(id,y=>{y.title=j.title||y.title;y.updated=now();y.tracks=(j.tracks||[]).length})}catch(err){}
   if(id===S.pid)S.open(id);S.toast('Version restored');rerender()};if(id===S.pid)guard(doIt);else doIt()}
 function versions(id){lib.proj=id;lib.album=null;go('library')}
@@ -85,7 +94,7 @@ function projectPage(e){const rv=revs(e.id),tn=j=>{try{return JSON.parse(j).trac
  <h3 class="vsec">Current version</h3><div class="vcur"><div class="vrow">${artHTML(e)}<div><b>${fmtWhen(e.updated||e.created)}</b><small>${e.tracks||0} tracks${e.bpm?' · '+e.bpm+' BPM':''}${S.pid===e.id&&S.dirty?' · unsaved changes in Studio':''}</small></div></div>
  <div class="btnrow"><button class="cta" data-pst>${ic('studio')}Open in Studio</button><button data-pplay>${ic('play')}Play</button><button data-pdl>${ic('dl')}MP3</button><button data-pmore aria-label="More options">${ic('more')}</button></div></div>
  <h3 class="vsec">Version history <small>${rv.length?rv.length+' saved':''}</small></h3>
- ${rv.length?`<div class="rows">${rv.map((r,i)=>`<div class="row1 vrow2"><span class="num">v${rv.length-i}</span><div><b>${fmtWhen(r.at)}</b><small>${tn(r.json)} tracks</small></div><div class="acts" style="gap:6px"><button data-pv="restore" data-i="${i}" class="pill">Restore</button><button data-pv="copy" data-i="${i}" class="pill">Copy</button></div></div>`).join('')}</div>`:`<div class="empty2"><b>No older versions yet</b>Each time you tap Save in the Studio, the version before it is kept here (the last 10).</div>`}`}
+ ${rv.length?`<div class="rows">${rv.map((r,i)=>`<div class="row1 vrow2"><span class="num">v${rv.length-i}</span><div><b>${fmtWhen(r.at)}</b><small>${tn(r.json)} tracks</small></div><div class="acts" style="gap:6px"><button data-pv="play" data-i="${i}" class="vplay${VP.i===i&&VP.id===e.id&&!VP.a.paused?' on':''}" aria-label="Play version ${rv.length-i}">${ic(VP.i===i&&VP.id===e.id&&!VP.a.paused?'pause':'play')}</button><button data-pv="menu" data-i="${i}" class="vmore" aria-label="More for version ${rv.length-i}">${ic('more')}</button></div></div>`).join('')}</div>`:`<div class="empty2"><b>No older versions yet</b>Each time you tap Save in the Studio, the version before it is kept here (the last 10).</div>`}`}
 
 /* ---------- data: projects ---------- */
 const P={all:()=>LS.get(K.proj,[]),save:v=>LS.set(K.proj,v),get:id=>P.all().find(p=>p.id===id),live:()=>P.all().filter(p=>!p.deleted),upd(id,f){const a=P.all(),e=a.find(p=>p.id===id);if(e){f(e);P.save(a)}return e}};
@@ -116,7 +125,7 @@ async function getMix(id,force){const e=P.get(id);if(!e)return null;let r=await 
 const PL={q:[],i:-1,a:new Audio(),url:null,on:false};PL.a.preload='auto';
 async function srcFor(it){if(it.t==='p'){const r=await getMix(it.id);return r&&r.blob}const r=await S.IDB.get('file:'+it.id);return r&&r.blob}
 async function playQueue(q,i=0){PL.q=q.filter(itemMeta);if(!PL.q.length)return S.toast('Nothing to play yet');PL.i=Math.max(0,Math.min(i,PL.q.length-1));await playCur()}
-async function playCur(){const it=PL.q[PL.i],m=itemMeta(it);if(!m)return;S.pause();PL.on=true;renderMini();let blob=null;try{blob=await srcFor(it)}catch(e){}
+async function playCur(){const it=PL.q[PL.i],m=itemMeta(it);if(!m)return;try{VP.a.pause()}catch(e){}S.pause();PL.on=true;renderMini();let blob=null;try{blob=await srcFor(it)}catch(e){}
  if(!blob){S.toast('Could not play '+m.title);return}if(PL.url)URL.revokeObjectURL(PL.url);PL.url=URL.createObjectURL(blob);PL.a.src=PL.url;try{await PL.a.play()}catch(e){}
  const h=LS.get(K.hist,[]).filter(x=>!(x.t===it.t&&x.id===it.id));h.unshift({t:it.t,id:it.id,at:now()});LS.set(K.hist,h.slice(0,40));
  if('mediaSession'in navigator){try{navigator.mediaSession.metadata=new MediaMetadata({title:m.title,artist:'SauceLab',album:m.sub,artwork:artOK(m.art)?[{src:m.art,sizes:'320x320',type:'image/jpeg'}]:[]});

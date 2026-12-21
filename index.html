@@ -1966,6 +1966,7 @@ function importProjectJSON(j){if(!j||!Array.isArray(j.tracks))return null;const 
 async function bounce(id){if(id===curPid&&!isDirty()){await ensureAllTuned();return renderMix()}
  let p=null;try{p=JSON.parse(localStorage.getItem(PJ(id)))}catch(e){}if(!p)throw new Error('Song not found');
  const keep=project;project=migrate(p);try{await loadBuffers();await ensureAllTuned();return await renderMix()}finally{project=keep;drawAll()}}
+async function bounceJSON(json){const p=typeof json==='string'?JSON.parse(json):json;const keep=project;project=migrate(p);try{await loadBuffers();await ensureAllTuned();return await renderMix()}finally{project=keep;drawAll()}}
 async function renderTrackOnly(t){const keep=project,tr=JSON.parse(JSON.stringify({...t,clips:[]}));tr.clips=t.clips;tr.mute=false;tr.solo=false;tr.out=null;const mb=mBypass;
  project={...keep,tracks:[tr]};mBypass=true;try{await loadBuffers();return await renderMix()}finally{project=keep;mBypass=mb;drawAll()}}
 async function trackRender(t,k){toast(k==='exp'?'Exporting '+t.name+'…':'Freezing '+t.name+'…',0);try{const b=await renderTrackOnly(t);
@@ -3018,7 +3019,7 @@ function start(d){let p=d&&d.project,pid=d&&d.pid;
 const _sm=setMode;
 window.claude?.hot?.snapshot?.(()=>({project,pid:curPid}));
 window.SL={mkMod,mkNode,fxBrowser,createPreset,showLoader,hideLoader,get dirty(){return isDirty()},revert,workCopy,recoverWork,discardWork,makeArtistDemo,importProjectJSON,get savedJSON(){try{return localStorage.getItem(PJ(curPid))}catch(e){return null}},get tab(){return curTab},showTab:n=>showTab(n),get project(){return project},get pid(){return curPid},open:openProject,create:newProject,save:saveNow,refresh:()=>changed(true),toast,esc,I,nid,IDB,BUF,
- saveFile,loadLame,toMp3,toWav,bounce,ensureAC,getMic,addBufferTrack,pause:()=>{if(playing)pause()},get playing(){return playing},seek,seekBeat:b=>seek(b*4),selectClip:(tid,cid)=>{selTrack=tid;selClip=cid;selChanged();return true},hasBuf:k=>!!BUF[k],mkMod,importPresets:(f)=>importPresets(f),importAudioKind:(f,k)=>importAudioKind(f,k),plugInfo:()=>({mine:MY.map(q=>({name:q.name,n:(q.chain||[]).length})),fx:Object.entries(FXPU).flatMap(([t,a])=>a.map(q=>({name:q.name,type:FXT[t]?.name||t}))),irs:IRMETA(),smps:SMETA()}),isClaude:()=>!!(window.claude&&window.claude.use)};
+ saveFile,loadLame,toMp3,toWav,bounce,bounceJSON,ensureAC,getMic,addBufferTrack,pause:()=>{if(playing)pause()},get playing(){return playing},seek,seekBeat:b=>seek(b*4),selectClip:(tid,cid)=>{selTrack=tid;selClip=cid;selChanged();return true},hasBuf:k=>!!BUF[k],mkMod,importPresets:(f)=>importPresets(f),importAudioKind:(f,k)=>importAudioKind(f,k),plugInfo:()=>({mine:MY.map(q=>({name:q.name,n:(q.chain||[]).length})),fx:Object.entries(FXPU).flatMap(([t,a])=>a.map(q=>({name:q.name,type:FXT[t]?.name||t}))),irs:IRMETA(),smps:SMETA()}),isClaude:()=>!!(window.claude&&window.claude.use)};
 dispatchEvent(new Event('sl-ready'));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 $('mSimple').addEventListener('click',sizeMeter);$('mPro').addEventListener('click',sizeMeter);

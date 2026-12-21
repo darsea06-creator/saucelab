@@ -380,3 +380,6 @@ img,svg,canvas{-webkit-user-drag:none}
 .auerr{margin:0;color:#ff6b5b;font-size:13px;min-height:1em}
 .authgo{min-height:44px;border-radius:999px;font-weight:800}
 .authalt{display:flex;justify-content:space-between;gap:8px}.authalt button{background:none;border:0;color:var(--dim);font-weight:700;padding:0;min-height:0}.authalt button:hover{color:var(--ink)}
+.vrow2 .acts .vplay,.vrow2 .acts .vmore{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--chip,#24242a);border:0;color:var(--ink,#fff)}
+.vrow2 .acts .vplay{background:#fff;color:#111}.vrow2 .acts .vplay.on{background:var(--acc,#ff5a1f);color:#fff}
+.vrow2 .acts svg{width:16px;height:16px}
