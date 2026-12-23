@@ -554,11 +554,11 @@ const cvList=()=>CVF.filter(f=>cvMt(f));
 const cvCur=()=>CVF.find(f=>f.v===(CV.fmt||'mp3'))||CVF[0];
 const canShareF=()=>{try{return!!(navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],'a.mp3',{type:'audio/mpeg'})]}))}catch(e){return false}};
 
-const CVSITE='https://saucelab-i95s.netlify.app',CVBLOCK=/(^|\.)(youtube\.com|youtu\.be|tiktok\.com|instagram\.com|spotify\.com|soundcloud\.com|music\.apple\.com|twitter\.com|x\.com|facebook\.com|fb\.watch|snapchat\.com|twitch\.tv|vimeo\.com|audiomack\.com|deezer\.com|tidal\.com|pandora\.com|music\.amazon\.)/i;
+const CVSITE='https://saucelab-i95s.netlify.app',CVBLOCK=/(^|\.)(youtube\.com|youtu\.be|googlevideo\.com|ytimg\.com|tiktokcdn\.com|tiktokcdn-us\.com|cdninstagram\.com|fbcdn\.net|scdn\.co|sndcdn\.com|tiktok\.com|instagram\.com|spotify\.com|soundcloud\.com|music\.apple\.com|twitter\.com|x\.com|facebook\.com|fb\.watch|snapchat\.com|twitch\.tv|vimeo\.com|audiomack\.com|deezer\.com|tidal\.com|pandora\.com|music\.amazon\.)/i;
 function renderConv(){const el=$('v-convert');if(!el)return;el.innerHTML=convHTML();bindConv()}
 function cvFixUrl(u){try{const x=new URL(u.trim());let m;if(/drive\.google\.com$/.test(x.hostname)&&(m=x.pathname.match(/\/file\/d\/([^/]+)/)||[0,x.searchParams.get('id')])[1])return'https://drive.google.com/uc?export=download&id='+m[1];if(/dropbox\.com$/.test(x.hostname)){x.searchParams.set('dl','1');return x.href}return x.href}catch(e){return null}}
 async function loadUrl(raw){const err=$('cvUErr'),btn=$('cvUGo');const say=m=>{if(err)err.textContent=m};say('');const u=cvFixUrl(raw||'');if(!u||!/^https?:/i.test(u))return say('Paste a full link that starts with https://');
- const host=new URL(u).hostname;if(CVBLOCK.test(host))return say('SauceLab can’t download from streaming sites like YouTube, TikTok or Spotify. Use your own copy of the file, or paste a direct file link (Google Drive, Dropbox, or a link ending in .mp3, .wav, .mp4).');
+ const host=new URL(u).hostname;if(CVBLOCK.test(host)||/[?&]source=youtube\b/.test(u))return say('SauceLab can’t download from streaming sites like YouTube, TikTok or Spotify. Use your own copy of the file, or paste a direct file link (Google Drive, Dropbox, or a link ending in .mp3, .wav, .mp4).');
  if(btn){btn.disabled=true;btn.textContent='Getting it…'}
  try{let r=null;try{r=await fetch(u,{mode:'cors'});if(!r.ok)r=null}catch(e){r=null}
   if(!r)r=await fetch(CVSITE+'/api/media?url='+encodeURIComponent(u));
