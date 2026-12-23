@@ -1350,6 +1350,31 @@ body:not(.pro) .head{border-bottom-color:var(--line)!important}
 body:not(.pro) #ptools{border-top:1px solid var(--line);background:#0e0e11}
 
 @media(min-width:701px){body:not(.pro) #heads .head .av{width:26px!important;height:26px!important;border-radius:8px!important}body:not(.pro) #heads .head .av svg{width:14px;height:14px}body:not(.pro) #heads .head{gap:8px!important}body:not(.pro) #heads .hv{flex:1;min-width:60px}}
+
+/* AutoPitch docked like BandLab (laptop, Simple) */
+@media(min-width:901px){
+ body:not(.pro) #sheet:has(.ap){align-items:flex-end!important;justify-content:flex-end!important;background:rgba(0,0,0,.18)!important;padding:0!important}
+ body:not(.pro) #sheetBox:has(.ap){width:calc(100% - 92px)!important;max-width:none!important;margin:0 0 0 auto!important;border-radius:18px 18px 0 0!important;max-height:52vh!important;padding:16px 22px 12px!important;animation:apup .2s ease}
+ body:not(.pro) .ap{display:grid!important;grid-template-columns:minmax(260px,1.2fr) minmax(200px,.8fr) minmax(280px,1.1fr);grid-template-areas:"hd hd hd" "grp dial lbl" "sty dial keys" "note dial scale" "more more more" "ft ft ft";column-gap:28px;row-gap:10px;align-items:start}
+ body:not(.pro) .ap>.aphd{grid-area:hd}body:not(.pro) .ap>.aplbl{grid-area:lbl}body:not(.pro) .ap>.apkeys{grid-area:keys}body:not(.pro) .ap>.apseg:not(.sty){grid-area:scale}
+ body:not(.pro) .ap>.apdial{grid-area:dial;align-self:center;justify-self:center}body:not(.pro) .ap>.apgrp{grid-area:grp;margin:0!important}body:not(.pro) .ap>.apseg.sty{grid-area:sty}
+ body:not(.pro) .ap>.apnote{grid-area:note;margin:0}body:not(.pro) .ap>.apmore{grid-area:more}body:not(.pro) .ap>.row2{grid-area:ft;margin-top:4px}
+ body:not(.pro) .ap>.apseg.sty{flex-wrap:wrap}
+}
+@keyframes apup{from{transform:translateY(30px);opacity:.4}to{transform:none;opacity:1}}
+
+/* BandLab mobile mixer: rows in full track color */
+@media(max-width:700px){
+ html body:not(.pro) #p-mixer .bmix .brow{background:color-mix(in srgb,var(--c) 82%,#000)!important;border-color:transparent!important;color:#fff}
+ html body:not(.pro) #p-mixer .bmix .brow.sel{background:color-mix(in srgb,var(--c) 82%,#000)!important;box-shadow:0 0 0 2px #fff inset!important}
+ html body:not(.pro) #p-mixer .bmix .brow.muted{background:#3a3a40!important;opacity:1}
+ html body:not(.pro) #p-mixer .bmix .bic{background:rgba(0,0,0,.22)!important;color:#fff!important}
+ html body:not(.pro) #p-mixer .bmix .nmb{color:#fff!important}
+ html body:not(.pro) #p-mixer .bmix .bfx{background:rgba(0,0,0,.25)!important;color:#fff!important}
+ html body:not(.pro) #p-mixer .bmix .bms button{background:rgba(0,0,0,.25)!important;color:#fff}
+ html body:not(.pro) #p-mixer .bmix .bvol{accent-color:#fff}
+ html body:not(.pro) #p-mixer .bmix .vdb{color:rgba(255,255,255,.85)!important}
+}
 /* BandLab laptop layout pass */
 @media(min-width:701px){
  body:not(.pro) .arr{grid-template-columns:var(--hw,224px) minmax(0,1fr)}
@@ -2141,7 +2166,7 @@ function fit(cv,w,h){const r=window.devicePixelRatio||1,W=Math.round(w*r),H=Math
 function rr(x,a,b,w,h,r){x.beginPath();if(x.roundRect)x.roundRect(a,b,Math.max(0,w),h,r);else x.rect(a,b,Math.max(0,w),h)}
 function peaks(id){if(PEAKS[id])return PEAKS[id];const b=BUF[id];if(!b)return null;const d=b.getChannelData(0),n=Math.max(1,Math.ceil(b.duration*200)),blk=Math.max(1,Math.floor(d.length/n)),p=new Float32Array(n);
  for(let i=0;i<n;i++){let m=0;for(let j=i*blk,e=Math.min(d.length,(i+1)*blk);j<e;j++){const v=Math.abs(d[j]);if(v>m)m=v}p[i]=m}return PEAKS[id]=p}
-function drawTL(){requestAnimationFrame(positionClipbar);const cv=$('tl'),bars=Math.max(Math.ceil(songEnd()/SPB)+8,32),w=bars*SPB*PX,dz=!isPro()&&innerWidth>700?90:0,h=RUL+project.tracks.length*RH+40+dz,x=fit(cv,w,h);
+function drawTL(){requestAnimationFrame(positionClipbar);const cv=$('tl'),bars=Math.max(Math.ceil(songEnd()/SPB)+8,32),w=bars*SPB*PX,dz=!isPro()&&innerWidth>700?90:0,h=Math.max(RUL+project.tracks.length*RH+40+dz,($('tlWrap').clientHeight||0)-2),x=fit(cv,w,h);
  x.fillStyle=PAL.bg;x.fillRect(0,0,w,h);if(dz){const y0=RUL+project.tracks.length*RH+16,vw=$('tlWrap').clientWidth,sl=$('tlWrap').scrollLeft;x.save();x.setLineDash([6,6]);x.strokeStyle='rgba(255,255,255,.14)';x.lineWidth=1;x.strokeRect(sl+12.5,y0+.5,vw-25,dz-20);x.setLineDash([]);x.fillStyle='rgba(255,255,255,.45)';x.font='500 13px Geist,Manrope,sans-serif';x.textAlign='center';x.fillText('Drop a loop or an audio/MIDI file',sl+vw/2,y0+(dz-20)/2+5);x.restore()}x.fillStyle=PAL.rul;x.fillRect(0,0,w,RUL);
  if(project.loop){x.fillStyle=PAL.loop;const cy=project.cyc;x.fillRect(cy?cy[0]*PX:0,RUL-5,(cy?cy[1]-cy[0]:songEnd())*PX,5)}
  project.tracks.forEach((t,i)=>{x.fillStyle=t.id===selTrack?PAL.rowSel:i%2?PAL.rowB:PAL.rowA;x.fillRect(0,RUL+i*RH,w,RH)});
@@ -2283,7 +2308,7 @@ function zoomTL(f,cx){const w=$('tlWrap'),old=PX,nx=Math.max(2.5,Math.min(28,PX*
  w.addEventListener('wheel',e=>{if(e.ctrlKey||e.metaKey){e.preventDefault();zoomTL(e.deltaY<0?1.12:1/1.12,e.clientX-w.getBoundingClientRect().left)}},{passive:false})}
 // touch: swipe scrolls the song; only a clip that is already selected can be dragged
 tl.addEventListener('touchstart',e=>{if(rec||e.touches.length>1||cutTool)return;const r=tl.getBoundingClientRect(),q=e.touches[0],hc=hitClip(q.clientX-r.left,q.clientY-r.top);if(hc&&hc.cl.id===selClip)e.preventDefault()},{passive:false});
-tl.addEventListener('pointerdown',e=>{if(rec)return;const r=tl.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
+tl.addEventListener('pointerdown',e=>{if(rec||e.button===2)return;const r=tl.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;
  if(e.pointerType!=='mouse'){const hc=hitClip(x,y);if(hc&&hc.cl.id===selClip&&!cutTool){const cl=hc.cl,W=cl.len*PX,dx0=x-cl.start*PX,edge=Math.min(26,W/3),fm=fadeHit(hc.t,cl,x,y);drag={mode:fm||(dx0<edge?'left':W-dx0<edge?'right':'move'),f0:fm?(cl[fm]||0):0,t:hc.t,cl,x0:x,y0:y,s0:cl.start,l0:cl.len,o0:cl.off||0,p0:cl.ph||0,moved:false,pid:e.pointerId,wasSel:true};tl.setPointerCapture(e.pointerId);return}
   tapT={x,y,id:e.pointerId,at:Date.now()};return}
  tlPress(e,x,y,false)});
@@ -2943,7 +2968,7 @@ let ctxAt=null;
 function clipMenu(x,y,at){const c=curClip(),t=curTrack();ctxAt=at;let items;
  if(!c)items=[['paste','Paste here','Ctrl+V',!!CLIPB]];
  else{const aud=t&&t.kind==='audio'&&c.buf;items=[['ren','Rename clip','',!!aud],['slice','Slice here','S',at!=null&&at>c.start+.05&&at<cEnd(c)-.05],['cyc','Loop this clip','',true],0,
-  ['rev','Reverse','',!!aud&&!!BUF[c.buf]],['norm','Normalize volume','',!!aud&&!!BUF[c.buf]],0,['wav','Export clip as WAV','',!!aud&&!!BUF[c.buf]],['smp','Save to My Sounds','',!!aud&&!!BUF[c.buf]]].filter(i=>i===0||i[3]||aud)}
+  ['rev','Reverse','',!!aud&&!!BUF[c.buf]],['norm','Normalize volume','',!!aud&&!!BUF[c.buf]],['dn','Denoise','',!!aud&&!!BUF[c.buf]],['vc','Voice changer…','',!!aud&&!!BUF[c.buf]],0,['wav','Export clip as WAV','',!!aud&&!!BUF[c.buf]],['smp','Save to My Sounds','',!!aud&&!!BUF[c.buf]]].filter(i=>i===0||i[3]||aud)}
  const head=c?`<div class="ctxh"><i style="background:${t.color}"></i>${esc(t.kind==='audio'?(c.name||'Audio clip'):t.name)}</div>`:'';
  ctx.innerHTML=head+items.map(i=>i?`<button data-c="${i[0]}" ${i[3]?'':'disabled'} role="menuitem">${i[1]}<kbd>${i[2]}</kbd></button>`:'<hr>').join('');ctx.hidden=false;
  const w=ctx.offsetWidth,hh=ctx.offsetHeight;ctx.style.left=Math.max(6,Math.min(x,innerWidth-w-8))+'px';ctx.style.top=Math.max(6,Math.min(y,innerHeight-hh-8))+'px';ctx.querySelector('button:not([disabled])')?.focus()}
@@ -2955,6 +2980,9 @@ function clipAct(k){const c=curClip(),t=curTrack();if(!c&&k!=='paste')return;
  if(k==='ren'){const n=prompt('Clip name',c.name||'Audio clip');if(n&&n.trim()){c.name=n.trim().slice(0,40);commit()}return}
  if(k==='slice'){if(ctxAt!=null)splitAt(t,c,ctxAt);return}
  if(k==='cyc'){project.loop=true;project.cyc=[Math.floor(c.start),Math.ceil(cEnd(c))];seek(project.cyc[0]);commit(true);snack('Looping this clip · press Loop to stop','undo');return}
+ if(k==='dn'){const b=BUF[c.buf];toast('Cleaning up noise…',0);(async()=>{const oc=new OfflineAudioContext(b.numberOfChannels,b.length,b.sampleRate),s=oc.createBufferSource();s.buffer=b;const n1=mkNode(oc,{type:'nr',p:{amt:.6}});n1.set({amt:.6});const n2=mkNode(oc,{type:'lowcut',p:{freq:80}});n2.set({freq:80});s.connect(n2.in);n2.out.connect(n1.in);n1.out.connect(oc.destination);s.start();const r=await oc.startRendering();const id=nid();BUF[id]=r;IDB.put(id,r);c.buf=id;commit();snack('Clip denoised','undo')})().catch(()=>toast('Could not denoise this clip'));return}
+ if(k==='vc'){sheet(`<h2>Voice changer</h2><p class="dim">Changes the pitch of this clip only.</p><div class="kgrid" style="grid-template-columns:repeat(3,1fr)">${[['Deep',-5],['Lower',-2],['Original',0],['Higher',3],['Chipmunk',7],['Octave up',12]].map(([n,v])=>`<button data-vcs="${v}" class="${(c.semi||0)===v?'on':''}">${n}</button>`).join('')}</div><div class="row2"><span class="sp"></span><button data-close class="cta">Done</button></div>`);
+  $('sheetBox').onclick=e=>{const b=e.target.closest('[data-vcs]');if(!b)return;c.semi=+b.dataset.vcs;commit(true);$('sheetBox').querySelectorAll('[data-vcs]').forEach(x=>x.classList.toggle('on',x===b));toast('Voice changed · press play to hear it',1400)};return}
  if(k==='rev'){const b=BUF[c.buf],r=ensureAC().createBuffer(b.numberOfChannels,b.length,b.sampleRate);for(let ch=0;ch<b.numberOfChannels;ch++){const s=b.getChannelData(ch),d=r.getChannelData(ch),L=s.length;for(let i=0;i<L;i++)d[i]=s[L-1-i]}
   const id=nid(),sd=stepDur();BUF[id]=r;IDB.put(id,r);c.off=Math.max(0,b.duration-(c.off||0)-c.len*sd);c.buf=id;commit();snack('Clip reversed','undo');return}
  if(k==='norm'){const{b,a,n}=clipSeg(c);let m=0;for(let ch=0;ch<b.numberOfChannels;ch++){const d=b.getChannelData(ch);for(let i=a;i<a+n;i++){const v=Math.abs(d[i]);if(v>m)m=v}}
