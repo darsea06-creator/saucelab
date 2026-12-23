@@ -308,7 +308,7 @@ const FEED={
  on(){return!!AUTH.client},
  local(){try{return JSON.parse(localStorage.getItem(FL_KEY))||[]}catch(e){return[]}},
  saveLocal(a){try{localStorage.setItem(FL_KEY,JSON.stringify(a));return true}catch(e){S.toast('Storage is full');return false}},
- async list(){if(this.on()){try{const{data,error}=await AUTH.client.from('posts').select('*,profiles(name,handle,photo),likes(user_id),comments(count)').order('created_at',{ascending:false}).limit(80);if(error)throw error;
+ async list(){if(this.on()){try{const{data,error}=await AUTH.client.from('posts').select('*,profiles!posts_user_id_fkey(name,handle,photo),likes(user_id),comments(count)').order('created_at',{ascending:false}).limit(80);if(error)throw error;
    return data.map(r=>({id:r.id,uid:r.user_id,remote:true,author:r.profiles||{},text:r.text||'',title:r.title||'',genre:r.genre||'',dur:r.dur||0,art:r.cover||'',audio:r.audio_path?AUTH.client.storage.from('tracks').getPublicUrl(r.audio_path).data.publicUrl:null,path:r.audio_path,project:r.project,created:Date.parse(r.created_at),likes:(r.likes||[]).length,liked:!!(AUTH.user&&(r.likes||[]).some(l=>l.user_id===AUTH.user.id)),ncom:(r.comments&&r.comments[0]&&r.comments[0].count)||0}))}catch(e){console.warn('feed',e);FD.err=e.message||'error'}}
   const lk=LS.get(LIKE_KEY,{});return this.local().map(p=>({...p,liked:!!lk[p.id],ncom:(p.comments||[]).length}))},
  async create(o){if(this.on()){if(!AUTH.user)throw new Error('Sign in to post');await syncProfile();let path=null;if(o.blob){path=AUTH.user.id+'/'+S.nid()+'.'+o.ext;const up=await AUTH.client.storage.from('tracks').upload(path,o.blob,{contentType:o.blob.type});if(up.error)throw up.error}
@@ -318,7 +318,7 @@ const FEED={
  async like(p){if(p.remote){if(!AUTH.user)throw new Error('Sign in to like posts');if(p.liked)await AUTH.client.from('likes').delete().match({post_id:p.id,user_id:AUTH.user.id});else await AUTH.client.from('likes').insert({post_id:p.id});}
   else{const lk=LS.get(LIKE_KEY,{}),a=this.local(),q=a.find(x=>x.id===p.id);if(!q)return;if(lk[p.id]){delete lk[p.id];q.likes=Math.max(0,q.likes-1)}else{lk[p.id]=1;q.likes++}LS.set(LIKE_KEY,lk);this.saveLocal(a)}
   p.liked=!p.liked;p.likes+=p.liked?1:-1},
- async comments(p){if(p.remote){const{data}=await AUTH.client.from('comments').select('*,profiles(name,handle,photo)').eq('post_id',p.id).order('created_at');return(data||[]).map(c=>({text:c.text,at:Date.parse(c.created_at),author:c.profiles||{}}))}return(this.local().find(x=>x.id===p.id)||{}).comments||[]},
+ async comments(p){if(p.remote){const{data}=await AUTH.client.from('comments').select('*,profiles!comments_user_id_fkey(name,handle,photo)').eq('post_id',p.id).order('created_at');return(data||[]).map(c=>({text:c.text,at:Date.parse(c.created_at),author:c.profiles||{}}))}return(this.local().find(x=>x.id===p.id)||{}).comments||[]},
  async comment(p,text){if(p.remote){if(!AUTH.user)throw new Error('Sign in to comment');const{error}=await AUTH.client.from('comments').insert({post_id:p.id,text});if(error)throw error}
   else{const a=this.local(),q=a.find(x=>x.id===p.id);if(!q)return;const me=ME.get();q.comments=q.comments||[];q.comments.push({text,at:now(),author:{name:me.name||'You',handle:me.handle||'',photo:me.photo||''}});this.saveLocal(a)}p.ncom=(p.ncom||0)+1},
  async del(p){if(p.remote){await AUTH.client.from('posts').delete().eq('id',p.id);if(p.path)await AUTH.client.storage.from('tracks').remove([p.path])}else{this.saveLocal(this.local().filter(x=>x.id!==p.id));try{S.IDB.del&&S.IDB.del('post:'+p.id)}catch(e){}}}};
