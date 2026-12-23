@@ -621,3 +621,14 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 .rl-load{display:flex;gap:5px;padding:12px 0}.rl-load i{width:8px;height:8px;border-radius:50%;background:var(--acc);animation:rlb 1s infinite ease-in-out}.rl-load i:nth-child(2){animation-delay:.15s}.rl-load i:nth-child(3){animation-delay:.3s}@keyframes rlb{0%,80%,100%{opacity:.25;transform:scale(.8)}40%{opacity:1;transform:scale(1)}}
 .rl-bank:empty{display:none}.rl-bh{display:flex;align-items:center;justify-content:space-between;font-size:12px;margin-top:4px}.rl-bw{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}.rl-bw button{min-height:26px;padding:0 9px;border-radius:99px;font-size:12px;background:color-mix(in srgb,var(--acc) 14%,transparent);border:1px solid color-mix(in srgb,var(--acc) 35%,transparent)}
 #lyRL{padding:10px 12px;border-bottom:1px solid var(--line)}#lyRhy.on{background:var(--acc);color:#fff}
+/* Notes: bigger Rhyme Lab, writing area fills the screen */
+.rl-row>span small{text-transform:none;letter-spacing:0;font-weight:500;opacity:.8}
+.rlw i{background:none!important;padding:0!important;font-size:12px!important}
+@media(min-width:900px){
+ #nWrap.notes.editing{grid-template-columns:230px minmax(0,1fr)}
+ #nEd .ncols{grid-template-columns:minmax(0,1fr) minmax(380px,34%);align-items:stretch}
+ #nEd #nSecs{min-height:calc(100vh - 300px)}
+ #nEd #nSecs .secn.one{flex:1;display:flex;flex-direction:column}
+ #nEd #nSecs .secn.one textarea.lyr{flex:1;min-height:calc(100vh - 310px);resize:none;font-size:16px;line-height:1.7}
+ #nEd .rltool .rl-out{max-height:min(52vh,520px)}
+}

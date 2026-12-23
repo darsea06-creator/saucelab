@@ -758,7 +758,7 @@ function memoMenu(id,mid){openModal(`<h2>Voice memo</h2><div class="mlist2"><but
 
 /* ---------- lyrics panel inside the Studio ---------- */
 /* ---------- Rhyme Lab: perfect / slant / multi-syllable / sounds-like, filtered by Basic · Hard · Rare ---------- */
-const RL={mode:'all',lvl:'all',syl:0,sort:'best',cache:{},bank:LS.get('saucelab-wordbank',[])};
+const RL={mode:'all',lvl:'all',syl:[],sort:'best',cache:{},bank:LS.get('saucelab-wordbank',[])};
 async function rlFetch(w){const k=w.toLowerCase();if(RL.cache[k])return RL.cache[k];const enc=encodeURIComponent(k),api=p=>fetch('https://api.datamuse.com/words?'+p+'&md=fsr&max=300').then(r=>r.json()).catch(()=>[]);
  const last=k.split(/\s+/).pop(),[rhy,nry,sl,tail]=await Promise.all([api('rel_rhy='+enc),api('rel_nry='+enc),api('sl='+enc),k.includes(' ')?api('rel_rhy='+encodeURIComponent(last)):Promise.resolve([])]);
  if(!rhy.length&&!nry.length&&!sl.length&&!tail.length){const t=await fetch('https://api.datamuse.com/words?sp=x&max=1').then(()=>1).catch(()=>0);if(!t)throw new Error('offline')}
@@ -768,22 +768,22 @@ async function rlFetch(w){const k=w.toLowerCase();if(RL.cache[k])return RL.cache
  const out=[...map.values()].map(o=>(o.lvl=o.phrase&&!o.f?'hard':o.f>=25?'basic':o.f>=1.5?'hard':'rare',o));RL.cache[k]=out;return out}
 function rlPass(o){if(RL.mode==='perfect'&&o.kind!=='perfect')return 0;if(RL.mode==='slant'&&o.kind!=='slant'&&o.kind!=='sounds')return 0;if(RL.mode==='multi'&&!(o.sy>=3||o.phrase))return 0;
  if(RL.lvl==='basic'&&o.lvl!=='basic')return 0;if(RL.lvl==='hard'&&!(o.lvl==='hard'||(o.lvl!=='basic'&&o.sy>=2)||(o.sy>=3&&o.f<40)))return 0;if(RL.lvl==='rare'&&o.lvl!=='rare')return 0;
- if(RL.syl&&(RL.syl===4?o.sy<4:o.sy!==RL.syl))return 0;return 1}
+ if(RL.syl.length&&!RL.syl.includes(Math.min(4,o.sy)))return 0;return 1}
 function rlSort(a){const S2={best:(x,y)=>y.score-x.score,rare:(x,y)=>x.f-y.f,common:(x,y)=>y.f-x.f,syl:(x,y)=>y.sy-x.sy||y.score-x.score,az:(x,y)=>x.w.localeCompare(y.w)}[RL.sort];return a.slice().sort(S2)}
 function rlHTML(id){const chip=(k,v,l,cur)=>`<button data-rl${k}="${v}" class="${cur===v?'on':''}">${l}</button>`;
  return`<div class="rlab" id="${id}"><div class="rl-top"><div class="rl-in">${ic('search')}<input type="search" data-rlw placeholder="Word or phrase to rhyme (e.g. lit, on fire)" aria-label="Word to rhyme" autocomplete="off"><button data-rlgo class="cta">Find</button></div><button data-rlline title="Rhyme with the end of your last line">${ic('notes')}Last line</button></div>
- <div class="rl-row"><span>Type</span>${chip('m','all','All','all')}${chip('m','perfect','Perfect','')}${chip('m','slant','Slant','')}${chip('m','multi','Multi-syllable','')}</div>
- <div class="rl-row"><span>Level</span>${chip('l','all','Any','all')}${chip('l','basic','Basic','')}${chip('l','hard','Hard','')}${chip('l','rare','Rare','')}</div>
- <div class="rl-row"><span>Syllables</span>${chip('s','0','Any','0')}${chip('s','1','1','')}${chip('s','2','2','')}${chip('s','3','3','')}${chip('s','4','4+','')}<select data-rlsort aria-label="Sort"><option value="best">Best fit</option><option value="rare">Rarest first</option><option value="common">Most common</option><option value="syl">Most syllables</option><option value="az">A–Z</option></select></div>
+ <div class="rl-row"><span>Type</span>${chip('m','all','Any','all')}${chip('m','perfect','Perfect','')}${chip('m','slant','Slant','')}${chip('m','multi','Multi-syllable','')}</div>
+ <div class="rl-row"><span>Level</span>${chip('l','all','Any','all')}${chip('l','basic','Basic','')}${chip('l','hard','🔥 Fire','')}${chip('l','rare','💎 Rare','')}</div>
+ <div class="rl-row"><span>Syllables <small>(pick one or more)</small></span>${chip('s','0','Any','0')}${chip('s','1','1','')}${chip('s','2','2','')}${chip('s','3','3','')}${chip('s','4','4+','')}</div>
  <div class="rl-out" data-rlout><small class="dim">Tip: put your cursor on a word in your lyrics and press Find. Tap a word to add it, hold it to save it to your word bank.</small></div>
  <div class="rl-bank" data-rlbank></div></div>`}
 function rlBind(root,taGetter){const q=s=>root.querySelector(s),out=q('[data-rlout]'),inp=q('[data-rlw]');let last=null;
- const sync=()=>{['m','l','s'].forEach(k=>root.querySelectorAll('[data-rl'+k+']').forEach(b=>b.classList.toggle('on',b.dataset['rl'+k]===String(k==='m'?RL.mode:k==='l'?RL.lvl:RL.syl))));q('[data-rlsort]').value=RL.sort};
+ const sync=()=>{['m','l'].forEach(k=>root.querySelectorAll('[data-rl'+k+']').forEach(b=>b.classList.toggle('on',b.dataset['rl'+k]===(k==='m'?RL.mode:RL.lvl))));root.querySelectorAll('[data-rls]').forEach(b=>{const v=+b.dataset.rls;b.classList.toggle('on',v?RL.syl.includes(v):!RL.syl.length)})};
  const bank=()=>{const b=q('[data-rlbank]');b.innerHTML=RL.bank.length?`<div class="rl-bh"><b>Word bank</b><button data-rlbclr class="linkb">Clear</button></div><div class="rl-bw">${RL.bank.map(w=>`<button data-rlword="${esc(w)}">${esc(w)}</button>`).join('')}</div>`:''};
  const draw=()=>{if(!last)return;const res=rlSort(last.list.filter(rlPass));const grp={};res.forEach(o=>(grp[o.sy>=4?'4+':o.sy]=grp[o.sy>=4?'4+':o.sy]||[]).push(o));
   const keys=RL.sort==='best'||RL.sort==='syl'?Object.keys(grp).sort((a,b)=>parseInt(b)-parseInt(a)):null;
-  const item=o=>`<button class="rlw ${o.lvl} ${o.kind}" data-rlword="${esc(o.w)}" title="${o.kind==='perfect'?'Perfect rhyme':o.kind==='slant'?'Slant rhyme':'Sounds like'} · ${o.lvl}">${esc(o.w)}${o.lvl!=='basic'?`<i>${o.lvl}</i>`:''}</button>`;
-  out.innerHTML=res.length?`<div class="rl-meta"><b>${res.length}</b> for “${esc(last.w)}”${RL.lvl!=='all'||RL.mode!=='all'||RL.syl?` · <button class="linkb" data-rlreset>show all ${last.list.length}</button>`:''}</div>`+(keys?keys.map(k=>`<div class="rl-g"><span>${k} syllable${k==='1'?'':'s'}</span><div>${grp[k].map(item).join('')}</div></div>`).join(''):`<div class="rl-g"><div>${res.map(item).join('')}</div></div>`)
+  const item=o=>`<button class="rlw ${o.lvl} ${o.kind}" data-rlword="${esc(o.w)}" title="${o.kind==='perfect'?'Perfect rhyme':o.kind==='slant'?'Slant rhyme':'Sounds like'} · ${o.lvl==='hard'?'Fire (harder word)':o.lvl==='rare'?'Rare word':'Basic'}">${esc(o.w)}${o.lvl==='hard'?'<i>🔥</i>':o.lvl==='rare'?'<i>💎</i>':''}</button>`;
+  out.innerHTML=res.length?`<div class="rl-meta"><b>${res.length}</b> for “${esc(last.w)}”${RL.lvl!=='all'||RL.mode!=='all'||RL.syl.length?` · <button class="linkb" data-rlreset>show all ${last.list.length}</button>`:''}</div>`+(keys?keys.map(k=>`<div class="rl-g"><span>${k} syllable${k==='1'?'':'s'}</span><div>${grp[k].map(item).join('')}</div></div>`).join(''):`<div class="rl-g"><div>${res.map(item).join('')}</div></div>`)
    :`<small class="dim">Nothing matches these filters for “${esc(last.w)}”. ${last.list.length?'<button class="linkb" data-rlreset>Show all '+last.list.length+'</button>':'Try another word.'}</small>`};
  const find=async w=>{w=(w??inp.value).trim();const ta=taGetter&&taGetter();if(!w&&ta&&document.body.contains(ta)){const v=ta.value,p=ta.selectionStart,a=v.slice(0,p).match(/[\w']+$/),b=v.slice(p).match(/^[\w']+/);w=((a?a[0]:'')+(b?b[0]:'')).trim()}
   if(!w){out.innerHTML='<small class="dim">Type a word, or put your cursor on one in your lyrics.</small>';return}inp.value=w;out.innerHTML='<div class="rl-load"><i></i><i></i><i></i></div>';
@@ -791,12 +791,12 @@ function rlBind(root,taGetter){const q=s=>root.querySelector(s),out=q('[data-rlo
  q('[data-rlgo]').onclick=()=>find();inp.onkeydown=e=>{if(e.key==='Enter')find()};
  q('[data-rlline]').onclick=()=>{const ta=taGetter&&taGetter();if(!ta||!document.body.contains(ta))return S.toast('Click into your lyrics first');const lines=ta.value.slice(0,ta.selectionStart).split('\n').map(x=>x.trim()).filter(Boolean),cur=ta.value.slice(0,ta.selectionStart).split('\n').pop().trim(),src=cur&&lines.length>1&&!/[\w']$/.test(ta.value.slice(0,ta.selectionStart))?lines[lines.length-1]:(lines.length>1?lines[lines.length-2]:lines[0]);const m=(src||'').match(/([\w']+)\W*$/);if(!m)return S.toast('No line to rhyme with yet');find(m[1])};
  root.addEventListener('click',e=>{const t=e.target;let b;
-  if(b=t.closest('[data-rlm]')){RL.mode=b.dataset.rlm;sync();draw()}else if(b=t.closest('[data-rll]')){RL.lvl=b.dataset.rll;sync();draw()}else if(b=t.closest('[data-rls]')){RL.syl=+b.dataset.rls;sync();draw()}
-  else if(t.closest('[data-rlreset]')){RL.mode='all';RL.lvl='all';RL.syl=0;sync();draw()}else if(t.closest('[data-rlbclr]')){RL.bank=[];LS.set('saucelab-wordbank',[]);bank()}
+  if(b=t.closest('[data-rlm]')){RL.mode=b.dataset.rlm;sync();draw()}else if(b=t.closest('[data-rll]')){RL.lvl=b.dataset.rll;sync();draw()}else if(b=t.closest('[data-rls]')){const v=+b.dataset.rls;if(!v)RL.syl=[];else{RL.syl=RL.syl.includes(v)?RL.syl.filter(x=>x!==v):[...RL.syl,v].sort();if(RL.syl.length===4)RL.syl=[]}sync();draw()}
+  else if(t.closest('[data-rlreset]')){RL.mode='all';RL.lvl='all';RL.syl=[];sync();draw()}else if(t.closest('[data-rlbclr]')){RL.bank=[];LS.set('saucelab-wordbank',[]);bank()}
   else if(b=t.closest('[data-rlword]')){if(Date.now()-(root._held||0)<500)return;insertWord(b.dataset.rlword)}});
  let ht;root.addEventListener('pointerdown',e=>{const b=e.target.closest('.rl-out [data-rlword]');if(!b)return;ht=setTimeout(()=>{root._held=Date.now();const w=b.dataset.rlword;if(!RL.bank.includes(w)){RL.bank.unshift(w);RL.bank=RL.bank.slice(0,60);LS.set('saucelab-wordbank',RL.bank);bank();S.toast('Saved “'+w+'” to your word bank')}},500)});['pointerup','pointerleave','pointercancel'].forEach(n=>root.addEventListener(n,()=>clearTimeout(ht)));
  root.addEventListener('contextmenu',e=>{if(e.target.closest('.rl-out [data-rlword]'))e.preventDefault()});
- q('[data-rlsort]').onchange=e=>{RL.sort=e.target.value;draw()};sync();bank();return{find}}
+ sync();bank();return{find}}
 async function rhymeWords(w,mode){const q=mode==='ml'?'ml':'rel_'+mode,r=await fetch(`https://api.datamuse.com/words?${q}=${encodeURIComponent(w.toLowerCase())}&max=60`),j=await r.json();return j.map(x=>String(x.word)).filter(x=>/^[\w' -]{1,30}$/.test(x))}
 function insertWord(word){const ta=lastTa;if(ta&&document.body.contains(ta)){const p=ta.selectionStart,v=ta.value,ins=(p&&!/\s$/.test(v.slice(0,p))?' ':'')+word;ta.value=v.slice(0,p)+ins+v.slice(ta.selectionEnd);ta.selectionStart=ta.selectionEnd=p+ins.length;ta.focus();ta.dispatchEvent(new Event('input',{bubbles:true}))}
  else navigator.clipboard?.writeText(word).then(()=>S.toast('Copied “'+word+'”')).catch(()=>{})}
