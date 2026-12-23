@@ -632,3 +632,5 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
  #nEd #nSecs .secn.one textarea.lyr{flex:1;min-height:calc(100vh - 310px);resize:none;font-size:16px;line-height:1.7}
  #nEd .rltool .rl-out{max-height:min(52vh,520px)}
 }
+.rl-fire{background:linear-gradient(135deg,rgba(255,106,0,.12),rgba(255,40,80,.06));border:1px solid rgba(255,120,40,.25);border-radius:12px;padding:8px 10px}.rl-fire>span{color:#ffb070!important}
+.rlw.slant i,.rlw.sounds i{opacity:.8}
