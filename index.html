@@ -15,7 +15,7 @@
 <meta name="claude:search" content="SauceLab is a free, easy music studio in the browser for recording vocals and making songs, with a Pro switch for a full beat-making workspace. Record takes with a count-in, split, trim, fade and move clips, add one-tap vocal presets, build beats with drum kits, 808s, synths, loops, a step sequencer and piano roll, mix and master, then export an MP3 to your phone or computer. Dark studio look with sauce red and mustard accents.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;450;500;550;600;650;700&family=Manrope:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;--bg:#131217;--panel:#1a191f;--panel2:#232229;--raise:#2b2a32;--line:#2f2e37;--ink:#f3f2f6;--dim:#9b99a6;--acc:#ff4f2e;--acc2:#ffc93c;--ok:#38d39f;--r:14px}
 body.pro{--r:9px;font-size:13px}
@@ -1337,6 +1337,14 @@ body:not(.pro) #p-mixer .strip .row button{flex:1;min-height:28px!important;bord
 body:not(.pro) #p-mixer .strip .row .m.on{background:#3d8bff!important;color:#fff}body:not(.pro) #p-mixer .strip .row .s.on{background:#ffc531!important;color:#111}
 body:not(.pro) #p-mixer .strip.master{border-top-color:var(--acc)!important;background:linear-gradient(180deg,color-mix(in srgb,var(--acc) 12%,#18181d),#18181d 120px)!important}
 body:not(.pro) #p-mixer .strip.master [data-gomaster]{order:8;min-height:30px!important;border-radius:8px!important;font-size:12px;font-weight:700}
+#sheetBox{overflow-y:auto!important;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y}
+
+/* ===== design v3 (studio) ===== */
+:root{--bg:#0b0b0e;--panel:#131317;--raise:#1b1b20;--line:rgba(255,255,255,.075);--dim:#8c8c97;--card:#131317;--cardb:rgba(255,255,255,.08);--chip:#1d1d22}
+body:not(.pro){font-family:'Geist',Manrope,system-ui,sans-serif}
+body:not(.pro) #sheetBox{border-radius:22px!important;border:1px solid var(--line)!important;background:#141418!important}
+body:not(.pro) .head{border-bottom-color:var(--line)!important}
+body:not(.pro) #ptools{border-top:1px solid var(--line);background:#0e0e11}
 </style>
 <div id="clipbar" hidden></div>
 
@@ -1570,7 +1578,7 @@ IC.tune='<path d="M3 17l4-8 4 5 4-9 6 12"/>';
 IC.master='<circle cx="12" cy="12" r="8"/><path d="M12 12l4-3"/><path d="M12 4v2M20 12h-2M6 12H4"/>';
 IC.keys='<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M8 5v9M12 5v9M16 5v9M8 14v5M12 14v5M16 14v5"/>';
 IC.mixer='<path d="M6 4v16M12 4v16M18 4v16"/><rect x="4" y="13" width="4" height="3" rx="1"/><rect x="10" y="7" width="4" height="3" rx="1"/><rect x="16" y="11" width="4" height="3" rx="1"/>';
-const SPB=16,RUL=34,CW=24,KW=74,KEY='aurora-studio-v1';let RH=76,PX=7;
+const SPB=16,RUL=34,CW=24,KW=74,KEY='aurora-studio-v1';let RH=innerWidth>700?96:76,PX=7;
 const DRUMS=['Kick','Snare','Clap','Hat','Open hat','Tom','Perc','Crash'];
 const NOTE=['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
 const nn=m=>NOTE[m%12]+(Math.floor(m/12)-1);
@@ -2272,6 +2280,7 @@ function tlPress2(e,x,y,touch){const step=x/PX;
  if(cl&&cutTool){const p=t.kind==='audio'?snapA(step,e):Math.round(step);selTrack=t.id;if(!splitAt(t,cl,p,true))toast('Tap a bit further inside the clip',1400);else setCut(false,true);selChanged();return}
  if(cl){const wasSel=selClip===cl.id;selClip=cl.id;const W=cl.len*PX,dx0=x-cl.start*PX,edge=W>36?14:6;
   const fm=fadeHit(t,cl,x,y);drag={mode:fm||(dx0<edge?'left':W-dx0<edge?'right':'move'),f0:fm?(cl[fm]||0):0,t,cl,x0:x,y0:y,s0:cl.start,l0:cl.len,o0:cl.off||0,p0:cl.ph||0,moved:false,pid:e.pointerId,wasSel};
+  if(touch)seek(Math.max(0,Math.round(step)));
   if(touch&&wasSel){drag=null;selClip=null;selChanged();return}
   if(touch){drag=null;try{if(!localStorage.getItem('saucelab-tip-clip')){localStorage.setItem('saucelab-tip-clip','1');toast('Clip selected · drag it to move, drag its edges to trim',2600)}}catch(err){}}else tl.setPointerCapture(e.pointerId)}
  else if(t.kind==='bus'){selClip=null}
@@ -2292,7 +2301,7 @@ tl.addEventListener('pointermove',e=>{if(box){const r=tl.getBoundingClientRect()
  drag.moved=true;drawTL()});
 const endDrag=()=>{if(box){const b=box;if(b.moved)boxSel();box=null;if(b.moved){mselBar();if(MSEL.size===1){const r=findClip([...MSEL][0]);MSEL.clear();selTrack=r.t.id;selClip=r.c.id;selChanged()}else{selClip=null;renderClipbar()}drawTL()}else b.act();return}
  if(drag&&drag.mode==='multi'){const m=drag.moved;drag=null;if(m){commit();snack('Clips moved','undo')}else{msClear();drawTL()}return}
- if(drag){const m=drag.moved,ws=drag.wasSel,md=drag.mode;drag=null;if(m){commit();snack(md==='move'?'Clip moved':'Clip trimmed','undo')}else if(ws){selClip=null;selChanged()}else renderClipbar()}};
+ if(drag){const m=drag.moved,ws=drag.wasSel,md=drag.mode,x0=drag.x0;drag=null;if(m){commit();snack(md==='move'?'Clip moved':md==='fi'||md==='fo'?'Fade changed':'Clip trimmed','undo')}else{if(md==='move')seek(Math.max(0,Math.round(x0/PX)));if(ws){selClip=null;selChanged()}else renderClipbar()}}};
 tl.addEventListener('pointerup',endDrag);tl.addEventListener('pointercancel',()=>{drag=null;tapT=null});
 tl.addEventListener('dblclick',()=>{const t=curTrack();if(curClip()&&t&&t.kind!=='audio')showTab('editor')});
 
@@ -2809,7 +2818,7 @@ const TABNAME={sound:'Effects',lib:'Presets',master:'Mastering',mixer:'Mixer',ly
 function showTab(n){if(typeof fixSel==='function'&&project&&project.tracks){fixSel();if(n==='sound')try{renderSound()}catch(e){}else if(n==='lib')try{renderLib()}catch(e){}}$('tabs').dataset.title=(isPro()&&!isPhone()?(FLNAME[n]||TABNAME[n]):(n==='editor'?'Editor':TABNAME[n]))||'';document.body.classList.toggle('side',n==='lib'||(!isPro()&&(n==='master'||n==='lyrics')));setTimeout(placeSide,0);document.body.classList.toggle('mixfull',n==='mixer');if(window._slBooted&&deskSimple()&&!document.body.classList.contains('dsheet')){document.body.classList.add('dsheet');setTimeout(drawTL,30)}setTimeout(()=>document.querySelectorAll('#ptools [data-pt]').forEach(b=>b.classList.toggle('on',b.dataset.pt==='lib'?curTab==='lib'&&libGrp(libCat)==='presets':b.dataset.pt==='sounds'?curTab==='lib'&&libGrp(libCat)==='sounds':b.dataset.pt===curTab)));setTimeout(()=>{const mb=$('bMixP');if(mb)mb.classList.toggle('on',curTab==='mixer')});if((n==='rack'||n==='auto')&&!isPro())n='sound';if((n==='rack'||n==='editor')&&project.type==='artist')n='sound';if(n==='loops')n='lib';if(n==='lib')setTimeout(renderLib);if(n==='auto')setTimeout(renderAuto);if(n==='mixer')renderMixer();curTab=n;document.querySelectorAll('#tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));['editor','sound','loops','mixer','master','rack','lib','auto','lyrics'].forEach(k=>$('p-'+k).hidden=k!==n);if(n==='editor')drawPR();if(n==='rack')renderRack();dispatchEvent(new CustomEvent('sl-tab',{detail:n}))}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)});
 const isPro=()=>!!project.pro;
-function setMode(){const pro=isPro(),art=project.type==='artist';document.body.dataset.session=art?'artist':'producer';const sb=$('bSess');if(sb){sb.textContent=art?'Artist session':'Producer session';sb.classList.toggle('isart',art)}updSave();document.body.classList.toggle('pro',pro);PAL=pro?PALS.p:PALS.s;RH=pro?54:76;document.body.style.setProperty('--rh',RH+'px');
+function setMode(){const pro=isPro(),art=project.type==='artist';document.body.dataset.session=art?'artist':'producer';const sb=$('bSess');if(sb){sb.textContent=art?'Artist session':'Producer session';sb.classList.toggle('isart',art)}updSave();document.body.classList.toggle('pro',pro);PAL=pro?PALS.p:PALS.s;RH=pro?54:(innerWidth>700?96:76);document.body.style.setProperty('--rh',RH+'px');
  document.querySelectorAll('#tabs [data-s]').forEach(b=>b.textContent=pro?b.dataset.p:b.dataset.s);if(!pro&&(curTab==='rack'||curTab==='auto'))showTab('sound');
  {const el=document.querySelector('#ptools .edl');if(el)el.textContent=pro?'Piano roll':'Editor';const ll=document.querySelector('#ptools .lyl');if(ll)ll.textContent=pro?'Lyrics':'Lyrics/Notes'}
  if(document.activeElement!==$('songTitle'))$('songTitle').value=project.title||'My song';$('mSimple').classList.toggle('on',!pro);$('mPro').classList.toggle('on',pro)}

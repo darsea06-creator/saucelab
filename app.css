@@ -383,3 +383,57 @@ img,svg,canvas{-webkit-user-drag:none}
 .vrow2 .acts .vplay,.vrow2 .acts .vmore{width:36px;height:36px;min-height:0;padding:0;border-radius:50%;display:grid;place-items:center;background:var(--chip,#24242a);border:0;color:var(--ink,#fff)}
 .vrow2 .acts .vplay{background:#fff;color:#111}.vrow2 .acts .vplay.on{background:var(--acc,#ff5a1f);color:#fff}
 .vrow2 .acts svg{width:16px;height:16px}
+
+/* ===================== SauceLab design v3 — modern pass ===================== */
+:root{--bg:#0b0b0e;--panel:#131317;--raise:#1b1b20;--line:rgba(255,255,255,.075);--ink:#f4f4f6;--dim:#8c8c97;--card:#131317;--cardb:rgba(255,255,255,.075);--chip:#1d1d22}
+body{font-family:'Geist',Manrope,system-ui,sans-serif!important;letter-spacing:-.005em;-webkit-font-smoothing:antialiased;background:var(--bg)!important}
+h1,h2,h3{letter-spacing:-.025em}
+.view{max-width:1180px;padding-top:34px}
+.vh h1,.hero h1{font-size:clamp(28px,3.2vw,40px)!important;font-weight:650!important;letter-spacing:-.035em!important;line-height:1.05}
+.hero p,.vh .sub{color:var(--dim);font-size:15px;font-weight:450;margin-top:6px}
+.sec{margin-top:34px}
+.sec h2{font-size:17px!important;font-weight:620!important;letter-spacing:-.02em}
+.sec a,.linkb{color:var(--dim)!important;font-weight:550}
+/* continue card */
+.cont{border-radius:18px!important;background:linear-gradient(180deg,rgba(255,255,255,.035),rgba(255,255,255,.015))!important;border:1px solid var(--line)!important;padding:14px!important;box-shadow:none!important}
+.cont .art{border-radius:12px!important;width:72px!important;height:72px!important}
+.cont b{font-size:16px;font-weight:620;letter-spacing:-.015em}
+.cont small{color:var(--dim)}
+/* song cards */
+.pc{border-radius:16px!important;background:none!important;border:0!important;padding:0!important;transition:transform .18s ease}
+.pc .art{border-radius:14px!important;box-shadow:0 1px 0 rgba(255,255,255,.06) inset,0 10px 30px -12px rgba(0,0,0,.6);transition:transform .25s ease,box-shadow .25s ease}
+.pc:hover .art{transform:translateY(-2px);box-shadow:0 1px 0 rgba(255,255,255,.08) inset,0 18px 40px -14px rgba(0,0,0,.75)}
+.pc b{font-size:14px;font-weight:600;margin-top:10px;display:block;letter-spacing:-.01em}
+.pc small{color:var(--dim);font-size:12.5px}
+.pc .badge{background:rgba(10,10,12,.55)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.12);color:#fff!important;font-size:9.5px!important;letter-spacing:.08em;border-radius:6px!important}
+.pc .more,.pc .fav{background:rgba(10,10,12,.5)!important;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.cards2{gap:22px 18px!important}
+/* rows */
+.row1{border-radius:12px!important}
+.row1:hover{background:rgba(255,255,255,.04)!important}
+.row1 .art{border-radius:9px!important}
+/* empty states */
+.empty2{text-align:left!important;align-items:flex-start!important;border:1px dashed rgba(255,255,255,.12)!important;background:transparent!important;border-radius:16px!important;padding:22px!important}
+.empty2 b{font-size:15px;font-weight:620}
+.empty2 button{border-radius:10px!important}
+/* chips & pills */
+.chipsx button,.ptabs button{border-radius:999px!important;font-weight:560!important;font-size:13px!important;border:1px solid transparent!important}
+.chipsx button:not(.on):not([aria-selected=true]){background:var(--chip)!important;color:#c9c9d1!important}
+.pill{border-radius:999px!important;font-weight:560!important}
+/* buttons: calmer primary */
+button.cta,.cta{box-shadow:none!important;font-weight:600!important;letter-spacing:-.005em}
+/* side nav */
+#nav{background:#0d0d10!important;border-right:1px solid var(--line)!important}
+#nav a,#nav button{font-weight:550}
+/* profile */
+.pbanner{border-radius:20px!important;overflow:hidden}
+.phead{max-width:760px;margin:0 auto}
+.pbio,.pbio-add{max-width:760px;margin-left:auto!important;margin-right:auto!important;display:block;text-align:left}
+.pstats{border-radius:16px!important;background:var(--panel)!important;border:1px solid var(--line)!important}
+.pstats b{font-size:22px;font-weight:650;letter-spacing:-.03em}
+.ptabs{border-bottom:1px solid var(--line)}
+/* modals & sheets */
+.amodal{border-radius:22px!important;border:1px solid var(--line)!important;background:#141418!important;box-shadow:0 40px 80px -20px rgba(0,0,0,.8)!important}
+input[type=text],input[type=search],input[type=email],input[type=password],textarea{border-radius:12px!important;background:#111114!important;border:1px solid var(--line)!important}
+input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[type=password]:focus,textarea:focus{border-color:rgba(255,255,255,.28)!important;outline:0}
+::selection{background:color-mix(in srgb,var(--acc) 35%,transparent)}
