@@ -19,7 +19,7 @@ const artHTML=(o,cls='art')=>{const t=(o&&(o.title||o.name))||'?';return o&&artO
 const NI={profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',share:'<path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',right:'<path d="M9 6l6 6-6 6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',people:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-3.5 3.5-5 7-5s6 1.5 7 5"/><circle cx="17" cy="7" r="2.8"/><path d="M17 13c2.5 0 4.2 1.4 5 4"/>',home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',studio:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',lib:'<rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1" transform="rotate(-8 17.5 12)"/>',notes:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/>',up:'<path d="M12 19V5M5 12l7-7 7 7"/>',down:'<path d="M12 5v14M19 12l-7 7-7-7"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
  play:'<path d="M7 4.5v15l13-7.5z"/>',pause:'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>',next:'<path d="M5 4l10 8-10 8zM19 5v14"/>',prev:'<path d="M19 4L9 12l10 8zM5 5v14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',back:'<path d="M15 18l-6-6 6-6"/>',
- conv:'<path d="M4 7h13l-3-3M20 17H7l3 3"/>',upload:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',album:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',star:'<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',shuffle:'<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',dl:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>'};
+ conv:'<path d="M4 7h13l-3-3M20 17H7l3 3"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',upload:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',album:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',star:'<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',shuffle:'<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',dl:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>'};
 const ic=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${NI[k]}</svg>`;
 
 /* ---------- shell ---------- */
@@ -386,22 +386,39 @@ $('v-library').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.match
 
 /* ---------- converter ---------- */
 const CV={file:null,buf:null,url:null};
-function convHTML(){const f=CV.file,b=CV.buf;return`<div class="drop2" id="cvDrop">${ic('upload')}<b>Drop a video or audio file</b><span class="dim">MP4, MOV, MP3, WAV, M4A, AAC, FLAC and more · from your phone or computer</span><br><button class="cta" id="cvPick" style="margin-top:12px">Choose a file</button><input type="file" id="cvIn" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.mp4,.mov,.webm" hidden></div>
- <p class="dim" style="font-size:13px">Turns a video or audio file you already have into an MP3 or WAV. It doesn’t download from YouTube or TikTok links. For beats, use the file from the producer’s own download link or beat store.</p>
- ${f&&b?`<div class="cgrid"><div class="card"><h3>File</h3><dl class="info"><dt>Name</dt><dd>${esc(f.name)}</dd><dt>Type</dt><dd>${esc(f.type||'unknown')}</dd><dt>Size</dt><dd>${fmtSize(f.size)}</dd><dt>Length</dt><dd>${fmtDur(b.duration)}</dd><dt>Channels</dt><dd>${b.numberOfChannels===1?'Mono':'Stereo'}</dd><dt>Sample rate</dt><dd>${b.sampleRate.toLocaleString()} Hz (as decoded)</dd></dl><audio controls src="${CV.url}" style="width:100%;margin-top:12px"></audio></div>
- <div class="card"><h3>Convert to</h3><div class="opt"><span>Name</span><input type="text" id="cvName" value="${esc(f.name.replace(/\.[^.]+$/,''))}" maxlength="60" style="background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:6px 9px"></div>
- <div class="opt"><span>Format</span><select id="cvFmt"><option value="mp3">MP3</option><option value="wav">WAV</option></select></div>
- <div class="opt" id="cvBrRow"><span>Bitrate</span><select id="cvBr"><option>128</option><option>192</option><option>256</option><option selected>320</option></select></div>
- <div class="opt"><span>Sample rate</span><select id="cvSr"><option value="44100">44,100 Hz</option><option value="48000">48,000 Hz</option></select></div>
- <div class="opt"><span>Channels</span><select id="cvCh"><option value="2">Stereo</option><option value="1">Mono</option></select></div>
- <div class="opt"><span>Save as</span><select id="cvKind"><option value="beat">Beat</option><option value="song">Song</option><option value="sample">Sample</option></select></div>
- <label class="sw" style="margin:6px 0"><input type="checkbox" id="cvNorm"> Normalize volume</label>
- <div class="btnrow" style="margin-top:12px"><button class="cta" data-cv="song">${ic('studio')}Add to open song</button><button data-cv="lib">${ic('lib')}Save to Library</button><button data-cv="dl">${ic('dl')}Download</button></div><div class="prog" hidden id="cvProg"><i></i></div></div></div>`:''}`}
-function bindConv(){const drop=$('cvDrop'),inp=$('cvIn');$('cvPick').onclick=()=>inp.click();inp.onchange=()=>{if(inp.files[0])loadConv(inp.files[0])};
- drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f)loadConv(f)};
- const fmt=$('cvFmt');if(fmt)fmt.onchange=()=>{$('cvBrRow').hidden=fmt.value!=='mp3'};
- document.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>runConv(b.dataset.cv))}
-async function loadConv(f){S.toast('Reading '+f.name+'…',0);try{const ab=await f.arrayBuffer(),buf=await S.ensureAC().decodeAudioData(ab);if(CV.url)URL.revokeObjectURL(CV.url);CV.file=f;CV.buf=buf;CV.url=URL.createObjectURL(f);S.toast('Loaded '+f.name);renderLib()}
+function convHTML(){const f=CV.file,b=CV.buf,done=CV.out;
+ if(!f||!b)return`<div class="cvx"><div class="cvhd"><h1>Video to MP3</h1><p>Turn any video or audio file into an MP3 in seconds. Nothing to install, no watermark, free.</p></div>
+ <div class="drop2 cvdrop" id="cvDrop"><span class="cvup">${ic('upload')}</span><b>Click or drag & drop to upload your file</b><span class="dim">MP4, MOV, MP3, WAV, M4A, AAC, FLAC and more</span><button class="cta cvbig" id="cvPick">Select a file</button><input type="file" id="cvIn" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.mp4,.mov,.webm" hidden></div>
+ <p class="dim cvnote">Works with files you already have. It doesn’t download from YouTube or TikTok links. For beats, use the producer’s own download.</p></div>`;
+ const st=CV.step||0,pct=CV.pct||0,steps=['Decoding your file','Converting to '+(($('cvFmt')&&$('cvFmt').value)||CV.fmt||'mp3').toUpperCase(),'Encoding the audio','Preparing your download'];
+ return`<div class="cvx"><div class="cvhd"><h1>Video to MP3</h1></div>
+ <div class="cvcard"><div class="cvfile"><span class="cvfi">${ic('file')}</span><div><b>${esc(f.name)}</b><small>${fmtSize(f.size)} · ${fmtDur(b.duration)} · ${b.numberOfChannels===1?'Mono':'Stereo'}</small></div>${CV.busy?`<span class="cvpct">${pct}%</span>`:''}<button class="cvx-x" data-cv="clear" aria-label="Remove file">${ic('trash')}</button></div>
+ ${CV.busy||done?`<ul class="cvsteps">${steps.map((s2,i)=>`<li class="${i<st||done?'ok':i===st?'now':''}"><i></i>${s2}</li>`).join('')}</ul><div class="cvbar"><i style="width:${done?100:pct}%"></i></div>`:
+ `<ul class="cvsteps"><li class="ok"><i></i>Uploaded securely</li><li class="ok"><i></i>Reading your file</li><li class="ok"><i></i>Checking your file</li></ul>
+ <audio controls src="${CV.url}" class="cvaudio"></audio>
+ <label class="cvlbl" for="cvFmt">Select format to convert to</label><select id="cvFmt" class="cvsel"><option value="mp3"${CV.fmt!=='wav'?' selected':''}>MP3 (.mp3)</option><option value="wav"${CV.fmt==='wav'?' selected':''}>WAV (.wav)</option></select>
+ <button class="cta cvbig" data-cv="go">Convert</button>
+ <details class="cvmore"><summary>More options</summary>
+  <div class="opt"><span>Name</span><input type="text" id="cvName" value="${esc(CV.name||f.name.replace(/\.[^.]+$/,''))}" maxlength="60"></div>
+  <div class="opt" id="cvBrRow"${CV.fmt==='wav'?' hidden':''}><span>Bitrate</span><select id="cvBr"><option>128</option><option>192</option><option>256</option><option selected>320</option></select></div>
+  <div class="opt"><span>Sample rate</span><select id="cvSr"><option value="44100">44,100 Hz</option><option value="48000">48,000 Hz</option></select></div>
+  <div class="opt"><span>Channels</span><select id="cvCh"><option value="2">Stereo</option><option value="1">Mono</option></select></div>
+  <div class="opt"><span>Save to Library as</span><select id="cvKind"><option value="beat">Beat</option><option value="song">Song</option><option value="sample">Sample</option></select></div>
+  <label class="sw" style="margin:6px 0"><input type="checkbox" id="cvNorm"> Normalize volume</label>
+  <div class="btnrow"><button data-cv="song">${ic('studio')}Add to open song</button><button data-cv="lib">${ic('lib')}Save to Library</button></div></details>`}
+ </div>
+ ${done?`<div class="cvdone"><span class="cvok">${ic('check')}</span><h2>Your download is ready</h2><p class="dim">${esc(done.name)}.${done.ext} · ${fmtSize(done.blob.size)}</p><button class="cta cvbig" data-cv="get">${ic('dl')}Download</button>
+  <div class="btnrow cvalt"><button data-cv="savelib">${ic('lib')}Save to Library</button><button data-cv="again">Convert another file</button></div></div>`:''}
+ <div class="prog" hidden id="cvProg"><i></i></div></div>`}
+function bindConv(){const drop=$('cvDrop'),inp=$('cvIn');if(drop&&inp){$('cvPick').onclick=()=>inp.click();inp.onchange=()=>{if(inp.files[0])loadConv(inp.files[0])};
+ drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f)loadConv(f)};}
+ const fmt=$('cvFmt');if(fmt)fmt.onchange=()=>{CV.fmt=fmt.value;$('cvBrRow').hidden=fmt.value!=='mp3'};
+ document.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{const k=b.dataset.cv;
+  if(k==='clear'||k==='again'){if(CV.url)URL.revokeObjectURL(CV.url);Object.assign(CV,{file:null,buf:null,url:null,out:null,busy:false,step:0,pct:0});renderLib();return}
+  if(k==='get'&&CV.out){S.saveFile(safeName(CV.out.name)+'.'+CV.out.ext,CV.out.blob,CV.out.blob.type);return}
+  if(k==='savelib'&&CV.out){(async()=>{const o=CV.out,id=S.nid();if(!await S.IDB.set('file:'+id,{blob:o.blob,ext:o.ext})){S.toast('Storage is full');return}const all=F.all();all.unshift({id,name:o.name,kind:o.kind||'beat',size:o.blob.size,dur:o.dur,added:now(),fmt:o.ext});F.save(all);S.toast('Saved to Library › Imported audio')})();return}
+  runConv(k)})}
+async function loadConv(f){S.toast('Reading '+f.name+'…',0);try{const ab=await f.arrayBuffer(),buf=await S.ensureAC().decodeAudioData(ab);if(CV.url)URL.revokeObjectURL(CV.url);Object.assign(CV,{out:null,busy:false,step:0,pct:0,name:null});CV.file=f;CV.buf=buf;CV.url=URL.createObjectURL(f);S.toast('Loaded '+f.name);renderLib()}
  catch(e){S.toast('Couldn’t read the audio in that file. This browser may not support that format. MP4, MP3, WAV and M4A work best.',6000)}}
 async function convert(){const sr=+$('cvSr').value,ch=+$('cvCh').value,b=CV.buf,len=Math.ceil(b.duration*sr),oc=new OfflineAudioContext(ch,len,sr),s=oc.createBufferSource();s.buffer=b;
  let node=s;if($('cvNorm').checked){let pk=0;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i+=2){const v=Math.abs(d[i]);if(v>pk)pk=v}}const g=oc.createGain();g.gain.value=pk>0?Math.min(8,.98/pk):1;s.connect(g);node=g}
@@ -420,7 +437,17 @@ function importSongs(){const inp=document.createElement('input');inp.type='file'
   S.toast(ok?`Imported ${ok} song${ok>1?'s':''} to Library › Imported`:'Nothing imported',3000);if(bad.length)openModal(`<h2>Some files didn’t import</h2><p>These aren’t audio files this browser can play:</p><ul>${bad.map(b=>`<li>${esc(b)}</li>`).join('')}</ul><div class="row2"><button data-x>OK</button></div>`);
   lib.tab='imported';lib.album=null;lib.proj=null;if(document.body.dataset.view==='library')renderLib();else go('library')};inp.click()}
 window.importSongs=importSongs;
-async function runConv(mode){if(convBusy||!CV.buf)return;convBusy=true;const prog=$('cvProg'),bar=prog&&prog.firstChild;if(prog){prog.hidden=false;bar.style.width='15%'}
+async function runConv(mode){if(mode==='go'){if(convBusy||!CV.buf)return;convBusy=true;const v=id=>{const el=$(id);return el?(el.type==='checkbox'?el.checked:el.value):null};
+  const opt={name:(v('cvName')||'audio').trim().slice(0,60),fmt:v('cvFmt')||'mp3',br:+(v('cvBr')||320),sr:+(v('cvSr')||44100),ch:+(v('cvCh')||2),kind:v('cvKind')||'beat',norm:!!v('cvNorm')};CV.fmt=opt.fmt;
+  const set=(st,p)=>{CV.step=st;CV.pct=p;renderLib()},tick=ms=>new Promise(z=>setTimeout(z,ms));
+  try{CV.busy=true;set(0,8);await tick(250);set(1,30);
+   const b=CV.buf,len=Math.ceil(b.duration*opt.sr),oc=new OfflineAudioContext(opt.ch,len,opt.sr),s=oc.createBufferSource();s.buffer=b;let node=s;
+   if(opt.norm){let pk=0;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i+=2){const x=Math.abs(d[i]);if(x>pk)pk=x}}const g=oc.createGain();g.gain.value=pk>0?Math.min(8,.98/pk):1;s.connect(g);node=g}
+   node.connect(oc.destination);s.start(0);const out=await oc.startRendering();set(2,60);await tick(30);
+   let blob,ext;if(opt.fmt==='mp3'){const lame=await S.loadLame();blob=encMp3(lame,out,opt.br);ext='mp3'}else{blob=encWav(out);ext='wav'}set(3,92);await tick(250);
+   CV.busy=false;CV.out={blob,ext,name:opt.name,kind:opt.kind,dur:out.duration};renderLib()}
+  catch(e){CV.busy=false;CV.step=0;renderLib();S.toast('Conversion failed: '+(e&&e.message||'error'),5000)}finally{convBusy=false}return}
+ if(convBusy||!CV.buf)return;convBusy=true;const prog=$('cvProg'),bar=prog&&prog.firstChild;if(prog){prog.hidden=false;bar.style.width='15%'}
  try{const name=($('cvName').value||'audio').trim().slice(0,60),fmt=$('cvFmt').value,kind=$('cvKind').value;S.toast('Converting…',0);const out=await convert();if(bar)bar.style.width='55%';await new Promise(z=>setTimeout(z,20));
   if(mode==='song'){S.addBufferTrack(out,name);if(bar)bar.style.width='100%';S.toast(name+' added to “'+(S.project.title||'your song')+'”');go('studio');return}
   let blob,ext;if(fmt==='mp3'){const lame=await S.loadLame();blob=encMp3(lame,out,+$('cvBr').value);ext='mp3'}else{blob=encWav(out);ext='wav'}if(bar)bar.style.width='100%';

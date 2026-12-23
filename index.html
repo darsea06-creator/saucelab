@@ -1406,6 +1406,13 @@ body.pro .pad{border-radius:4px!important}
 .pkrow{display:grid;grid-template-columns:auto 40px 1fr auto;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--card,#141417);border:1px solid var(--line);cursor:pointer}
 .pkrow svg,.pkrow img{width:40px;height:40px;border-radius:9px;display:block}
 .pkrow small{color:var(--dim)}
+
+#p-auto{display:flex;flex-direction:column;gap:8px;min-height:0}
+.autobar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.autobar .sp{flex:1}
+.autok{flex-wrap:wrap}.autok button{padding:0 12px!important;min-height:30px!important;font-size:12.5px}
+.autow{flex:1;min-height:130px;overflow-x:auto;overflow-y:hidden;border:1px solid var(--line);border-radius:10px}
+.autow canvas{display:block;cursor:crosshair;touch-action:none}
+.autohint{margin:0;font-size:12px}
 /* BandLab laptop layout pass */
 @media(min-width:701px){
  body:not(.pro) .arr{grid-template-columns:var(--hw,224px) minmax(0,1fr)}
@@ -2193,6 +2200,37 @@ async function renderTrackOnly(t){const keep=project,tr=JSON.parse(JSON.stringif
 async function trackRender(t,k){toast(k==='exp'?'Exporting '+t.name+'…':'Freezing '+t.name+'…',0);try{const b=await renderTrackOnly(t);
  if(k==='exp'){saveFile((t.name.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'track')+'.wav',toWav(b),'audio/wav');toast('Exported '+t.name+'.wav',1800);return}
  const keepPos=pos;pos=0;const nt=addBufferTrack(b,t.name+' (frozen)');pos=keepPos;nt.color=t.color;const i=project.tracks.indexOf(t);project.tracks.splice(project.tracks.indexOf(nt),1);project.tracks.splice(i+1,0,nt);t.mute=true;commit();renderHeads();drawTL();snack('Frozen: '+t.name+' is muted and a new audio track holds its sound','undo')}catch(e){toast('Could not render: '+e.message,2500)}}
+let autoK='vol',autoDrag=null;
+function renderAuto(){const el=$('p-auto'),t=curTrack();if(!el)return;if(!t){el.innerHTML='<div class="empty">Select a track to draw automation.</div>';return}
+ const has=k=>(t.auto&&t.auto[k]&&t.auto[k].length);el.innerHTML=`<div class="autobar"><b style="color:${t.color}">${esc(t.name)}</b><div class="apseg autok">${Object.entries(AUTOP).map(([k,P])=>`<button data-ak="${k}" class="${k===autoK?'on':''}">${P.name}${has(k)?' •':''}</button>`).join('')}</div><span class="sp"></span><button id="autoClr">Clear</button></div>
+ <div class="autow" id="autoW"><canvas id="autoC"></canvas></div><p class="dim autohint">Click to add a point · drag to move · double-click a point to delete it. With no points the track stays at its normal level.</p>`;
+ el.querySelectorAll('[data-ak]').forEach(b=>b.onclick=()=>{autoK=b.dataset.ak;renderAuto()});
+ $('autoClr').onclick=()=>{if(t.auto)delete t.auto[autoK];commit(true);renderAuto()};
+ const W=$('autoW'),cv=$('autoC');W.scrollLeft=$('tlWrap').scrollLeft;W.onscroll=()=>{$('tlWrap').scrollLeft=W.scrollLeft;drawAuto()};
+ const P=()=>AUTOP[autoK],lg=()=>autoK==='hp',toV=y=>{const r=cv.getBoundingClientRect(),u=1-Math.max(0,Math.min(1,(y-r.top-8)/(r.height-16))),Pm=P();return lg()?Pm.min*Math.pow(Pm.max/Pm.min,u):Pm.min+u*(Pm.max-Pm.min)},
+  toY=v=>{const Pm=P(),u=lg()?Math.log(v/Pm.min)/Math.log(Pm.max/Pm.min):(v-Pm.min)/(Pm.max-Pm.min);return 8+(1-u)*(cv.clientHeight-16)},
+  hit=e=>{const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,pts=(t.auto&&t.auto[autoK])||[];return pts.findIndex(p=>Math.abs(p.s*PX-x)<9&&Math.abs(toY(p.v)-y)<9)};
+ cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);t.auto=t.auto||{};const pts=t.auto[autoK]=t.auto[autoK]||[];let i=hit(e);if(i<0){const r=cv.getBoundingClientRect(),s=Math.max(0,Math.round((e.clientX-r.left)/PX));pts.push({s,v:toV(e.clientY)});pts.sort((a,b)=>a.s-b.s);i=pts.findIndex(p=>p.s===s)}autoDrag={i,pts};drawAuto()};
+ cv.onpointermove=e=>{if(!autoDrag)return;const r=cv.getBoundingClientRect(),p=autoDrag.pts[autoDrag.i];if(!p)return;p.s=Math.max(0,Math.round((e.clientX-r.left)/PX));p.v=toV(e.clientY);autoDrag.pts.sort((a,b)=>a.s-b.s);autoDrag.i=autoDrag.pts.indexOf(p);drawAuto()};
+ cv.onpointerup=()=>{if(autoDrag){autoDrag=null;commit(true);renderAuto()}};
+ cv.ondblclick=e=>{const i=hit(e);if(i>=0&&t.auto&&t.auto[autoK]){t.auto[autoK].splice(i,1);if(!t.auto[autoK].length)delete t.auto[autoK];commit(true);renderAuto()}};
+ cv._toY=toY;drawAuto()}
+function drawAuto(){const cv=$('autoC'),W=$('autoW'),t=curTrack();if(!cv||!W||!t)return;const bars=Math.max(Math.ceil(songEnd()/SPB)+8,32),w=bars*SPB*PX,H=Math.max(120,W.clientHeight-4),x=fit(cv,w,H),P=AUTOP[autoK],toY=cv._toY;if(!toY)return;
+ x.fillStyle=PAL.bg;x.fillRect(0,0,w,H);for(let s=0;s<=bars*SPB;s+=4){x.fillStyle=s%SPB?'rgba(255,255,255,.04)':'rgba(255,255,255,.1)';x.fillRect(s*PX,0,1,H)}
+ const pts=(t.auto&&t.auto[autoK])||[],c=t.color;
+ if(!pts.length){const y=toY(P.def(t));x.setLineDash([5,5]);x.strokeStyle='rgba(255,255,255,.3)';x.beginPath();x.moveTo(0,y);x.lineTo(w,y);x.stroke();x.setLineDash([])}
+ else{x.beginPath();x.moveTo(0,toY(pts[0].v));pts.forEach(p=>x.lineTo(p.s*PX,toY(p.v)));x.lineTo(w,toY(pts[pts.length-1].v));x.lineTo(w,H);x.lineTo(0,H);x.closePath();x.fillStyle=c+'33';x.fill();
+  x.beginPath();x.moveTo(0,toY(pts[0].v));pts.forEach(p=>x.lineTo(p.s*PX,toY(p.v)));x.lineTo(w,toY(pts[pts.length-1].v));x.strokeStyle=c;x.lineWidth=2;x.stroke();
+  pts.forEach(p=>{x.beginPath();x.arc(p.s*PX,toY(p.v),5,0,7);x.fillStyle='#fff';x.fill();x.strokeStyle=c;x.lineWidth=2;x.stroke()})}
+ x.fillStyle=PAL.ph;x.fillRect(pos*PX,0,2,H)}
+function duckSheet(t){const srcs=project.tracks.filter(x=>x.id!==t.id&&x.kind!=='audio'&&x.kind!=='bus');const d=t.duck||{src:(srcs.find(x=>x.kind==='drums')||srcs[0]||{}).id,amt:.6};
+ sheet(`<h2>Sidechain</h2><p class="dim">Makes ${esc(t.name)} dip every time the chosen track hits, the "pumping" sound in modern beats. Kick hits on a drum track trigger it.</p>
+ ${srcs.length?`<label class="f"><span>Dip when this plays</span><select id="dkS">${srcs.map(x=>`<option value="${x.id}"${x.id===d.src?' selected':''}>${esc(x.name)}</option>`).join('')}</select></label>
+ <label class="aprg"><span>Amount<output id="dkO">${Math.round(d.amt*100)}%</output></span><input type="range" id="dkA" min="0.1" max="0.95" step="0.05" value="${d.amt}"></label>`:'<p class="dim">Add a drum or instrument track first. Its hits are what make this track dip.</p>'}
+ <div class="row2">${t.duck?'<button id="dkOff">Turn off</button>':''}<span class="sp"></span><button data-close>Cancel</button>${srcs.length?'<button class="cta" id="dkOn">'+(t.duck?'Save':'Turn on')+'</button>':''}</div>`);
+ const a=$('dkA');if(a)a.oninput=()=>$('dkO').textContent=Math.round(a.value*100)+'%';
+ if($('dkOn'))$('dkOn').onclick=()=>{t.duck={src:$('dkS').value,amt:+$('dkA').value};commit(true);closeSheet();renderHeads();toast('Sidechain on · press play to hear it',1800)};
+ if($('dkOff'))$('dkOff').onclick=()=>{delete t.duck;commit(true);closeSheet();renderHeads();toast('Sidechain off')}}
 function addBufferTrack(b,name){const id=nid();BUF[id]=b;IDB.put(id,b);const t=newTrack('audio',null,project.tracks.length);t.name=(name||'Audio').slice(0,30);t.chain=[];if(/beat|instrumental|inst/i.test(name||''))t.role='beat';project.tracks.push(t);
  const c={id:nid(),start:Math.floor(pos/SPB)*SPB,len:b.duration/stepDur(),buf:id,off:0,fi:0,fo:0,g:1,name:(name||'Audio').slice(0,40)};t.clips.push(c);selTrack=t.id;selClip=c.id;commit();return t}
 function commit(soft){const now=snap();if(now===lastSaved)return;undoS.push(lastSaved);if(undoS.length>100)undoS.shift();redoS=[];lastSaved=now;changed(!soft)}
@@ -2314,7 +2352,7 @@ function trackMenu(t){const i=project.tracks.indexOf(t),n=project.tracks.length;
  sheet(`<div class="tmh"><span class="av" style="--c:${t.color}">${I(t.kind)}</span><h2>${esc(t.name)}</h2></div>
  <div class="tmenu"><button data-tm="ren">${I('notes')}Rename</button>
  <div class="tmcol"><span>Change color</span><div>${COLORS.map(c=>`<button data-tc="${c}" style="--sw:${c}" class="${c===t.color?'on':''}" aria-label="Color ${c}"></button>`).join('')}</div></div>
- <button data-tm="fx">${I('fx')}Effects</button>
+ <button data-tm="fx">${I('fx')}Effects</button><button data-tm="auto">${I('fade')}Automation<small>Draw volume, pan or effect moves over time</small></button>${t.kind!=='bus'?`<button data-tm="duck">${I('drums')}Sidechain${t.duck?' · on':''}<small>Dip this track when the kick hits</small></button>`:''}
  <button data-tm="up" ${i===0?'disabled':''}>${I('up')}Move up</button><button data-tm="down" ${i===n-1?'disabled':''}>${I('down')}Move down</button>
  ${t.kind==='audio'?`<button data-tm="imp">${I('import')}Import from disk</button>`:''}
  ${t.kind!=='bus'&&t.clips.length?`<button data-tm="frz">${I('save')}Freeze (bounce to audio)</button><button data-tm="exp">${I('share')}Export as audio</button>`:''}
@@ -2322,6 +2360,8 @@ function trackMenu(t){const i=project.tracks.indexOf(t),n=project.tracks.length;
  const box=$('sheetBox');box.querySelectorAll('[data-tc]').forEach(b=>b.onclick=()=>{t.color=b.dataset.tc;commit();closeSheet();renderHeads();drawTL()});
  box.querySelectorAll('[data-tm]').forEach(b=>b.onclick=()=>{const k=b.dataset.tm;closeSheet();
   if(k==='frz'||k==='exp'){trackRender(t,k);return}
+  if(k==='auto'){selTrack=t.id;selChanged();openDock('auto');return}
+  if(k==='duck'){duckSheet(t);return}
   if(k==='fx'){selTrack=t.id;selChanged();openDock('sound')}
   else if(k==='ren'){const nm=prompt('Track name',t.name);if(nm&&nm.trim()){t.name=nm.trim().slice(0,40);commit();renderHeads()}}
   else if(k==='up'||k==='down'){const j=k==='up'?i-1:i+1;if(j<0||j>=n)return;project.tracks.splice(i,1);project.tracks.splice(j,0,t);commit();snack('Track moved','undo')}
@@ -2947,11 +2987,11 @@ function closeDock(){document.body.classList.remove('dsheet');$('dockBg').hidden
 function updPt(){const t=curTrack(),f=$('ptFx');if(f&&t)f.textContent=t.kind==='bus'?'':presetName(t);document.querySelectorAll('#ptools [data-pt=pitch]').forEach(b=>b.hidden=!(t&&t.kind==='audio'&&t.role!=='beat'))}
 const FLNAME={lib:'Browser - All',rack:'Channel rack',editor:'Piano roll',mixer:'Mixer - Master',sound:'Mixer - Effects',master:'Mixer - Master FX'};
 const TABNAME={sound:'Effects',lib:'Presets',master:'Mastering',mixer:'Mixer',lyrics:'Lyrics',editor:'Piano roll',rack:'Channel rack',auto:'Automation'};
-function showTab(n){if(typeof fixSel==='function'&&project&&project.tracks){fixSel();if(n==='sound')try{renderSound()}catch(e){}else if(n==='lib')try{renderLib()}catch(e){}}$('tabs').dataset.title=(isPro()&&!isPhone()?(FLNAME[n]||TABNAME[n]):(n==='editor'?'Editor':TABNAME[n]))||'';document.body.classList.toggle('side',n==='lib'||(!isPro()&&(n==='master'||n==='lyrics')));setTimeout(placeSide,0);document.body.classList.toggle('mixfull',n==='mixer');if(window._slBooted&&deskSimple()&&!document.body.classList.contains('dsheet')){document.body.classList.add('dsheet');setTimeout(drawTL,30)}setTimeout(()=>document.querySelectorAll('#ptools [data-pt]').forEach(b=>b.classList.toggle('on',b.dataset.pt==='lib'?curTab==='lib'&&libGrp(libCat)==='presets':b.dataset.pt==='sounds'?curTab==='lib'&&libGrp(libCat)==='sounds':b.dataset.pt===curTab)));setTimeout(()=>{const mb=$('bMixP');if(mb)mb.classList.toggle('on',curTab==='mixer')});if((n==='rack'||n==='auto')&&!isPro())n='sound';if((n==='rack'||n==='editor')&&project.type==='artist')n='sound';if(n==='loops')n='lib';if(n==='lib')setTimeout(renderLib);if(n==='auto')setTimeout(renderAuto);if(n==='mixer')renderMixer();curTab=n;document.querySelectorAll('#tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));['editor','sound','loops','mixer','master','rack','lib','auto','lyrics'].forEach(k=>$('p-'+k).hidden=k!==n);if(n==='editor')drawPR();if(n==='rack')renderRack();dispatchEvent(new CustomEvent('sl-tab',{detail:n}))}
+function showTab(n){if(typeof fixSel==='function'&&project&&project.tracks){fixSel();if(n==='sound')try{renderSound()}catch(e){}else if(n==='lib')try{renderLib()}catch(e){}}$('tabs').dataset.title=(isPro()&&!isPhone()?(FLNAME[n]||TABNAME[n]):(n==='editor'?'Editor':TABNAME[n]))||'';document.body.classList.toggle('side',n==='lib'||(!isPro()&&(n==='master'||n==='lyrics')));setTimeout(placeSide,0);document.body.classList.toggle('mixfull',n==='mixer');if(window._slBooted&&deskSimple()&&!document.body.classList.contains('dsheet')){document.body.classList.add('dsheet');setTimeout(drawTL,30)}setTimeout(()=>document.querySelectorAll('#ptools [data-pt]').forEach(b=>b.classList.toggle('on',b.dataset.pt==='lib'?curTab==='lib'&&libGrp(libCat)==='presets':b.dataset.pt==='sounds'?curTab==='lib'&&libGrp(libCat)==='sounds':b.dataset.pt===curTab)));setTimeout(()=>{const mb=$('bMixP');if(mb)mb.classList.toggle('on',curTab==='mixer')});if(n==='rack'&&!isPro())n='sound';if((n==='rack'||n==='editor')&&project.type==='artist')n='sound';if(n==='loops')n='lib';if(n==='lib')setTimeout(renderLib);if(n==='auto')setTimeout(renderAuto);if(n==='mixer')renderMixer();curTab=n;document.querySelectorAll('#tabs [data-tab]').forEach(b=>b.classList.toggle('on',b.dataset.tab===n));['editor','sound','loops','mixer','master','rack','lib','auto','lyrics'].forEach(k=>$('p-'+k).hidden=k!==n);if(n==='editor')drawPR();if(n==='rack')renderRack();dispatchEvent(new CustomEvent('sl-tab',{detail:n}))}
 $('tabs').addEventListener('click',e=>{const b=e.target.closest('[data-tab]');if(b)showTab(b.dataset.tab)});
 const isPro=()=>!!project.pro;
 function setMode(){const pro=isPro(),art=project.type==='artist';document.body.dataset.session=art?'artist':'producer';const sb=$('bSess');if(sb){sb.textContent=art?'Artist session':'Producer session';sb.classList.toggle('isart',art)}updSave();document.body.classList.toggle('pro',pro);PAL=pro?PALS.p:PALS.s;RH=pro?54:(innerWidth>700?84:76);document.body.style.setProperty('--rh',RH+'px');
- document.querySelectorAll('#tabs [data-s]').forEach(b=>b.textContent=pro?b.dataset.p:b.dataset.s);if(!pro&&(curTab==='rack'||curTab==='auto'))showTab('sound');
+ document.querySelectorAll('#tabs [data-s]').forEach(b=>b.textContent=pro?b.dataset.p:b.dataset.s);if(!pro&&curTab==='rack')showTab('sound');
  {const el=document.querySelector('#ptools .edl');if(el)el.textContent=pro?'Piano roll':'Editor';const ll=document.querySelector('#ptools .lyl');if(ll)ll.textContent=pro?'Lyrics':'Lyrics/Notes'}
  if(document.activeElement!==$('songTitle'))$('songTitle').value=project.title||'My song';$('mSimple').classList.toggle('on',!pro);$('mPro').classList.toggle('on',pro)}
 $('mSimple').onclick=()=>{if(!isPro())return;project.pro=false;commit()};
