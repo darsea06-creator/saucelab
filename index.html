@@ -2348,6 +2348,8 @@ function route(g){for(const t of project.tracks){const n=g.tracks[t.id];if(!n)co
  const sg=n.sg||(n.sg={}),S=t.sends||{};for(const id in sg)if(!(id in S)||!g.tracks[id]){try{sg[id].disconnect()}catch(e){}delete sg[id]}
  for(const id in S){const bn=g.tracks[id];if(!bn||id===t.id)continue;if(!sg[id]){sg[id]=g.ctx.createGain();n.vol.connect(sg[id]);sg[id].connect(bn.in)}sg[id].gain.value=S[id]}}}
 function applyAll(g){project.tracks.forEach(t=>{if(!g.tracks[t.id])addTrackNodes(g,t);applyTrack(g,t)});route(g);applyMaster(g)}
+/* sound quality: every distortion/saturation curve is oversampled (less harsh aliasing) — 2x live, 4x for exports */
+(()=>{const B=window.BaseAudioContext||window.AudioContext;if(!B||B.prototype.__slOS)return;const o=B.prototype.createWaveShaper;B.prototype.createWaveShaper=function(){const w=o.call(this);try{const off=window.OfflineAudioContext&&this instanceof OfflineAudioContext;w.oversample=off?'4x':'2x';}catch(e){}return w};B.prototype.__slOS=1})();
 function ensureAC(){if(!AC){const o={latencyHint:SET.latency||'interactive'};if(SET.rate)o.sampleRate=SET.rate;try{AC=new(window.AudioContext||window.webkitAudioContext)(o)}catch(e){AC=new(window.AudioContext||window.webkitAudioContext)()}G=buildGraph(AC);if(SET.output&&AC.setSinkId)AC.setSinkId(SET.output).catch(()=>{})}if(AC.state==='suspended')AC.resume();return AC}
 function drum(c,d,ins,p,t,v,acts){const k=KITS[ins.kit]||KITS.trap,out=c.createGain();out.gain.value=v;out.connect(d);
  const osc=(type,f)=>{const o=c.createOscillator();o.type=type;o.frequency.setValueAtTime(f,t);acts.push(o);return o};
@@ -3472,7 +3474,7 @@ function toWav24(buf){const n=buf.length,ch=2,bp=3,ab=new ArrayBuffer(44+n*ch*bp
  const L=buf.getChannelData(0),R=buf.numberOfChannels>1?buf.getChannelData(1):L;let o=44;for(let i=0;i<n;i++){for(const a of[L,R]){const x=Math.max(-1,Math.min(1,a[i])),q=Math.round(x<0?x*8388608:x*8388607)&0xffffff;v.setUint8(o,q&255);v.setUint8(o+1,(q>>8)&255);v.setUint8(o+2,(q>>16)&255);o+=3}}return new Blob([ab],{type:'audio/wav'})}
 function toWav(buf,bits){if(bits===24)return toWav24(buf);const n=buf.length,ch=2,ab=new ArrayBuffer(44+n*ch*2),v=new DataView(ab),w=(o,s)=>{for(let i=0;i<s.length;i++)v.setUint8(o+i,s.charCodeAt(i))};
  w(0,'RIFF');v.setUint32(4,36+n*ch*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,ch,true);v.setUint32(24,buf.sampleRate,true);v.setUint32(28,buf.sampleRate*ch*2,true);v.setUint16(32,ch*2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*ch*2,true);
- const L=buf.getChannelData(0),R=buf.getChannelData(1);let o=44;for(let i=0;i<n;i++){for(const a of[L,R]){const x=Math.max(-1,Math.min(1,a[i]));v.setInt16(o,x<0?x*32768:x*32767,true);o+=2}}return new Blob([ab],{type:'audio/wav'})}
+ const L=buf.getChannelData(0),R=buf.numberOfChannels>1?buf.getChannelData(1):L;let o=44;for(let i=0;i<n;i++){for(const a of[L,R]){const d=(Math.random()-Math.random())/32768,x=Math.max(-1,Math.min(1,a[i]+d));v.setInt16(o,Math.round(x<0?x*32768:x*32767),true);o+=2}}return new Blob([ab],{type:'audio/wav'})}
 function openExport(){const inClaude=!!(window.claude&&window.claude.use),share=!inClaude&&navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],'x.mp3',{type:'audio/mpeg'})]});
  sheet(`<h2>Export song</h2><p class="dim">Makes one audio file of the whole song with mastering on.</p>
  <label class="f" style="grid-template-columns:90px 1fr"><span>File name</span><input type="text" id="exName" value="${esc(project.title||'My song')}"></label>
