@@ -565,7 +565,7 @@ async function loadUrl(raw){const err=$('cvUErr'),btn=$('cvUGo');const say=m=>{i
   if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}throw new Error(m||'That link didn’t give us a file ('+r.status+').')}
   const ct=(r.headers.get('content-type')||'').split(';')[0];if(/text\/html/.test(ct))throw new Error('That link opens a web page, not a file. Use a direct download link.');
   const blob=await r.blob();if(blob.size>100e6)throw new Error('That file is over 100 MB.');
-  let name=decodeURIComponent((new URL(r.url||u).pathname.split('/').pop()||'').replace(/\+/g,' '))||'linked file';const cd=r.headers.get('content-disposition');const fm=cd&&cd.match(/filename\*?=(?:UTF-8'')?"?([^";]+)/i);if(fm)name=decodeURIComponent(fm[1]);
+  let name=decodeURIComponent((new URL(r.url&&!r.url.includes('/api/media')?r.url:u).pathname.split('/').pop()||'').replace(/\+/g,' '))||'linked file';if(name==='uc')name='Drive file';const cd=r.headers.get('content-disposition');const fm=cd&&cd.match(/filename\*?=(?:UTF-8'')?"?([^";]+)/i);if(fm)name=decodeURIComponent(fm[1]);
   if(!/\.[a-z0-9]{2,4}$/i.test(name))name+='.'+((ct.split('/')[1]||'mp3').replace('mpeg','mp3').replace('x-',''));
   await loadConv(new File([blob],name,{type:blob.type||ct}))}
  catch(e){say(e.message||'Couldn’t get that link.');if(btn){btn.disabled=false;btn.textContent='Get file'}}}
