@@ -1401,6 +1401,11 @@ body.pro .prVelW{border-radius:2px;border-color:#1c1f23}
 .kb.hit{background:var(--acc)!important}
 body.pro .pad{border-radius:4px!important}
 @media(max-width:700px){#padsW{height:auto}.kbs{min-height:300px}.pads{min-height:260px}}
+
+.pklist{display:grid;gap:6px;max-height:44vh;overflow:auto;margin:10px 0 14px}
+.pkrow{display:grid;grid-template-columns:auto 40px 1fr auto;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;background:var(--card,#141417);border:1px solid var(--line);cursor:pointer}
+.pkrow svg,.pkrow img{width:40px;height:40px;border-radius:9px;display:block}
+.pkrow small{color:var(--dim)}
 /* BandLab laptop layout pass */
 @media(min-width:701px){
  body:not(.pro) .arr{grid-template-columns:var(--hw,224px) minmax(0,1fr)}
@@ -2779,9 +2784,9 @@ function renderLib(){const el=$('p-lib'),t=curTrack(),q=libQ.toLowerCase(),prod=
   body=`<div class="bhead">${tgt}${libCat==='samples'?'<span class="dim">Import audio one-shots, then play them as an instrument.</span>':''}${libCat==='spaces'?'<span class="dim">Import impulse responses (.wav) to use as reverb spaces.</span>':''}</div><div class="bgrid">${items.map(i=>{const ok=i.loop||i.inst||i.smp||i.master||(t&&(i.needs==='drums'?t.kind==='drums':t.kind!=='bus'||i.cat!=='vocal'));
    return`<div class="bi" style="--c:${i.col}"><div class="bit"><span class="bdot"></span><b>${esc(i.name)}</b><button class="star${FAV.has(i.id)?' on':''}" data-fav="${esc(i.id)}" aria-label="Favorite">★</button></div><small>${esc(i.d)}</small><div class="bia">${i.loop?`<button data-prev="${esc(i.id)}" aria-label="Preview">${I('play')}</button><button class="cta" data-add="${esc(i.id)}">Add</button>`:i.inst?`<button class="cta" data-add="${esc(i.id)}">${I('plus')}New track</button>`:i.smp?`<button data-smpa="${esc(i.smp.id)}">${I('plus')}Instrument</button><button data-smpc="${esc(i.smp.id)}">Audio clip</button><button data-smpd="${esc(i.smp.id)}" aria-label="Delete sample">${I('trash')}</button>`:`${i.master?'':`<button data-try="${esc(i.id)}"${ok?'':' disabled'}>Try</button>`}<button class="cta" data-apply="${esc(i.id)}"${ok?'':' disabled'}>Apply</button>${i.my!==undefined?`<button data-myren="${i.my}" aria-label="Rename preset">Rename</button><button data-myexp="${i.my}" aria-label="Export preset">${I('share')}</button><button data-mydel="${i.my}" aria-label="Delete preset">${I('trash')}</button>`:''}${i.ir?`<button data-irdel="${esc(i.ir.id)}" aria-label="Delete space">${I('trash')}</button>`:''}`}</div></div>`}).join('')||`<p class="empty">${libCat==='samples'?'No samples yet. Tap Import to add some.':libCat==='spaces'&&!IRMETA().length?'':libCat==='mine'?'No saved presets yet. In Effects, tap Save as preset.':libCat==='fav'?'Tap ★ on anything to keep it here.':'Nothing matches.'}</p>`}</div>`}
  el.innerHTML=`<div class="browser"><nav class="bcats">${cats.map(([k,l])=>`<button data-cat="${k}" class="${libCat===k?'on':''}">${l}</button>`).join('')}</nav><div class="bmain">${trying?`<div class="trybar"><b>Trying “${esc(trying.name)}”</b><span class="dim">on ${esc(trying.tname)}</span><span class="sp"></span><button id="tryKeep" class="cta">Keep it</button><button id="tryBack">Go back</button></div>`:''}
- <div class="libbar"><input type="search" id="libQ" placeholder="Search sounds, presets, effects…" value="${esc(libQ)}" aria-label="Search"><button id="libImp">${I('import')}Import</button></div>${body}</div></div>`;
+ <div class="libbar"><input type="search" id="libQ" placeholder="Search sounds, presets, effects…" value="${esc(libQ)}" aria-label="Search"><button id="libImp">${I('import')}Import</button><button id="libPack" title="Share your presets as a pack">${I('share')}Share pack</button></div>${body}</div></div>`;
  $('libQ').oninput=e=>{libQ=e.target.value;const p=e.target.selectionStart;renderLib();const n=$('libQ');n.focus();n.setSelectionRange(p,p)};
- $('libImp').onclick=openImport;const i2=$('libImp2');if(i2)i2.onclick=openImport;
+ $('libImp').onclick=openImport;const i2=$('libImp2');if(i2)i2.onclick=openImport;if($('libPack'))$('libPack').onclick=packSheet;
  if(trying){$('tryKeep').onclick=()=>{trying=null;commit();renderLib();toast('Kept')};$('tryBack').onclick=()=>{const tr=project.tracks.find(x=>x.id===trying.tid);if(tr){tr.chain=trying.chain;tr.inst=trying.inst;tr.tune=trying.tune}trying=null;if(G)applyAll(G);renderLib();toast('Back to how it was')}}}
 $('p-lib').addEventListener('click',async e=>{const T=e.target,c=T.closest('[data-cat]');if(c){libCat=c.dataset.cat;stopPreview();return renderLib()}
  const f=T.closest('[data-fav]');if(f){const id=f.dataset.fav;FAV.has(id)?FAV.delete(id):FAV.add(id);saveFav();return renderLib()}
@@ -2803,6 +2808,16 @@ $('p-lib').addEventListener('click',async e=>{const T=e.target,c=T.closest('[dat
  trying=null;if(it.apply(t)===false)return;commit();renderLib();toast(it.name+' applied to '+t.name)});
 /* import presets, preset folders, samples and reverb spaces */
 const FOREIGN={fst:'FL Studio',flp:'FL Studio project',fxp:'VST',fxb:'VST bank',vstpreset:'VST3',aupreset:'Audio Unit',xps:'Waves',nmsv:'Native Instruments',h2p:'u-he',tfx:'Antares',preset:'plugin',adv:'Ableton',adg:'Ableton',cst:'Cubase'};
+function packSheet(){if(!MY.length){toast('Save a preset first, then you can share it as a pack.');return}
+ sheet(`<h2>Share a preset pack</h2><p class="dim">Pick presets to bundle into one file. Anyone with SauceLab can import it from Import → Presets, pictures included.</p>
+ <label class="f"><span>Pack name</span><input type="text" id="pkName" maxlength="40" value="My SauceLab pack"></label>
+ <div class="pklist">${MY.map((p,i)=>`<label class="pkrow"><input type="checkbox" data-pk="${i}" checked>${presetArt(p.name)}<b>${esc(p.name)}</b><small>${p.chain.length} effects</small></label>`).join('')}</div>
+ <div class="row2"><span class="sp"></span><button data-close>Cancel</button>${navigator.canShare?'<button id="pkShare">Share…</button>':''}<button class="cta" id="pkDl">Download pack</button></div>`);
+ const build=()=>{const name=($('pkName').value||'').trim()||'SauceLab pack',sel=[...$('sheetBox').querySelectorAll('[data-pk]:checked')].map(c=>MY[+c.dataset.pk]);if(!sel.length){toast('Pick at least one preset');return null}
+  const pack={type:'saucelab-pack',v:1,name,made:new Date().toISOString().slice(0,10),presets:sel.map(p=>({name:p.name,chain:cloneChain(p.chain),...(p.img?{img:p.img}:{})}))};
+  const fn=name.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'pack';return{fn:fn+'.saucepack.json',blob:new Blob([JSON.stringify(pack)],{type:'application/json'}),n:sel.length}};
+ $('pkDl').onclick=()=>{const b=build();if(!b)return;saveFile(b.fn,b.blob,'application/json');closeSheet();toast('Pack saved · '+b.n+' preset'+(b.n>1?'s':''),2000)};
+ const sh=$('pkShare');if(sh)sh.onclick=async()=>{const b=build();if(!b)return;const file=new File([b.blob],b.fn,{type:'application/json'});try{if(navigator.canShare({files:[file]})){await navigator.share({files:[file],title:b.fn});closeSheet()}else{saveFile(b.fn,b.blob,'application/json');toast('Sharing files isn’t supported here, so it was downloaded instead')}}catch(e){}}}
 function openImport(){sheet(`<h2>Import</h2><p class="dim">Bring your own presets and sounds into SauceLab.</p><div class="mlist">
  <button data-imp="pre">${I('import')}Presets (.json files)</button><button data-imp="dir">${I('import')}A folder of presets</button><button data-imp="smp">${I('sampler')}Samples (audio one-shots to play as an instrument)</button><button data-imp="ir">${I('import')}Reverb spaces (impulse response .wav)</button><button data-imp="mid">${I('keys')}MIDI file (.mid) as a new instrument track</button></div>
  <p class="dim" style="font-size:12px;margin-top:10px">Desktop plugin presets (FL Studio, VST, Waves, Auto-Tune…) need their original plugin, which can’t run in a browser. If you import one, SauceLab tells you which plugin it needs instead of guessing the sound.</p><div class="row2"><button data-close>Close</button></div>`)}
@@ -2826,14 +2841,14 @@ async function importMidi(f){try{const m=parseMidi(await f.arrayBuffer());if(!m.
   const mk=(kind,list,map)=>{if(!list.length)return null;const t=newTrack(kind,kind==='synth'?'keys':'',project.tracks.length);t.name=base.slice(0,24)+(kind==='drums'?' drums':'');const notes=list.map(x=>({s:st(x.t0),l:Math.max(1,st(x.t1)-st(x.t0)),p:map(x.n),v:Math.round(x.v*100)/100}));const L=Math.max(16,Math.ceil(Math.max(...notes.map(x=>x.s+x.l))/16)*16);t.clips.push({id:nid(),start:at,len:L,pat:L,ph:0,notes});project.tracks.push(t);return t};
   const a=mk('synth',m.notes.filter(x=>x.ch!==9),n=>n),b=mk('drums',m.notes.filter(x=>x.ch===9),GM);selTrack=(a||b).id;selClip=null;commit();changed(true);selChanged();toast('Imported '+f.name+(m.bpm?' · the file was made at '+m.bpm+' BPM':''),2600)}
  catch(e){toast('Could not read '+f.name+': '+e.message,2600)}}
-async function importPresets(files,isDir){let ok=0;const bad=[],foreign=[];
+async function importPresets(files,isDir){let ok=0;const bad=[],foreign=[],packs=[];
  for(const f of files){const ext=(f.name.split('.').pop()||'').toLowerCase();if(isDir&&ext!=='json'&&!FOREIGN[ext])continue;
   if(FOREIGN[ext]){foreign.push(`${f.name}: a ${FOREIGN[ext]} preset. It needs the original ${FOREIGN[ext]} plugin.`);continue}
-  try{const j=JSON.parse(await f.text()),list=Array.isArray(j)?j:[j];for(const p of list){let ch=null;
+  try{const j=JSON.parse(await f.text()),list=Array.isArray(j)?j:(j&&Array.isArray(j.presets)?j.presets:[j]);if(j&&j.type==='saucelab-pack')packs.push(String(j.name||'pack').slice(0,40));for(const p of list){let ch=null;
    if(p&&Array.isArray(p.chain))ch=cloneChain(p.chain.filter(m=>m&&FXT[m.type]).map(m=>{const q={};const T=FXT[m.type];for(const k in T.p){const v=+(m.p||{})[k];if(Number.isFinite(v))q[k]=Math.max(T.p[k].min,Math.min(T.p[k].max,v))}if(T.space&&m.p&&typeof m.p.space==='string')q.space=SPACES[m.p.space]?m.p.space:'room';return{type:m.type,on:m.on!==false,p:q}}));
    else if(p&&p.fx&&typeof p.fx==='object'){const fx={};for(const k of Object.keys(FX0)){const v=+p.fx[k];if(Number.isFinite(v))fx[k]=v}ch=chainFromFx(fx)}
-   if(!ch){bad.push(f.name);continue}MY.push({name:String(p.name||f.name.replace(/\.[^.]+$/,'')).slice(0,28),chain:ch.slice(0,MAXFX)});ok++}}catch(e){bad.push(f.name)}}
- saveMy();libCat='mine';renderLib();
+   if(!ch){bad.push(f.name);continue}const q={name:String(p.name||f.name.replace(/\.[^.]+$/,'')).slice(0,28),chain:ch.slice(0,MAXFX)};if(typeof p.img==='string'&&/^data:image\/(jpeg|png|webp);base64,/.test(p.img)&&p.img.length<400000)q.img=p.img;MY.push(q);ok++}}catch(e){bad.push(f.name)}}
+ saveMy();libCat='mine';renderLib();if(packs.length&&ok)toast('Imported “'+packs[0]+'” · '+ok+' preset'+(ok>1?'s':''),2600);
  if(foreign.length||bad.length)sheet(`<h2>Import results</h2><p>${ok?`Imported ${ok} preset${ok>1?'s':''} into My presets.`:'Nothing was imported.'}</p>${foreign.length?`<h3 style="font-size:14px">Needs a desktop plugin</h3><ul class="dim">${foreign.slice(0,20).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${bad.length?`<h3 style="font-size:14px">Couldn’t read</h3><ul class="dim">${bad.slice(0,20).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}<div class="row2"><button class="cta" data-close>OK</button></div>`);
  else toast(ok?`Imported ${ok} preset${ok>1?'s':''} into My presets`:'No SauceLab presets found')}
 async function importAudioKind(files,kind){const c=ensureAC();let ok=0;for(const f of files){try{toast('Importing '+f.name+'…',0);let b=await c.decodeAudioData(await f.arrayBuffer());const maxS=kind==='ir'?8:20;
@@ -3180,14 +3195,14 @@ function renderPresetsBL(el,cats,t,q){const items=libItems().filter(i=>(libCat==
  const curN=t?presetName(t):'',mine=t&&t.pref&&MY.find(x=>x.id===t.pref),isMaster=libCat==='master',cur=isMaster?(MASTERS[mset().preset]||{}).name:curN;
  const tabs=cats.map(([k,l])=>`<button data-cat="${k}" class="${libCat===k?'on':''}">${k==='fav'?'★':esc(l)}</button>`).join('');
  el.innerHTML=`<div class="blp"><nav class="blp-tabs">${tabs}</nav>
- ${libCat==='spaces'?'<div class="blp-note"><span class="dim">Import impulse responses (.wav) to use as reverb spaces.</span><button id="libImp">'+I('import')+'Import</button></div>':''}
+ ${libCat==='mine'?'<div class="blp-note"><span class="dim">Share your presets with friends as one file.</span><button id="libPack">'+I('share')+'Share pack</button><button id="libImp">'+I('import')+'Import</button></div>':''}${libCat==='spaces'?'<div class="blp-note"><span class="dim">Import impulse responses (.wav) to use as reverb spaces.</span><button id="libImp">'+I('import')+'Import</button></div>':''}
  ${q||window._blpQ?`<input type="search" id="libQ" class="blp-q" placeholder="Search presets" value="${esc(libQ)}" aria-label="Search presets">`:''}
  <div class="blp-grid">${items.length?items.map(i=>{const on=(isMaster?(MASTERS[mset().preset]||{}).name:curN)===i.name;return`<button class="blp-t${on?' on':''}" data-apply="${esc(i.id)}" title="${esc(i.d||'')}">${presetArt(i.name)}<span>${esc(i.name)}</span>${FAV.has(i.id)?'<i class="blp-fav">★</i>':''}</button>`}).join(''):`<p class="dim blp-empty">${libCat==='mine'?'No presets of your own yet. Tap Create, add effects, then Save.':libCat==='fav'?'No favorites yet. Press and hold a preset (or right-click) to favorite it.':'Nothing here yet.'}</p>`}</div>
  ${t&&!isMaster?`<div class="blp-cur"><div class="blp-c1">${presetArt(cur||'none')}<span><b>${esc(cur||'No effects')}</b><small>${mine?'By you':'SauceLab'}</small></span><button class="blp-ic" id="blpEdit" title="Edit effects" aria-label="Edit effects">${I('fx')}</button><button id="blpSave" class="blp-save">Save</button></div>
   <label class="blp-bl"><span>Blend</span><input type="range" id="blpBlend" min="0" max="1" step="0.01" value="${t.blend??1}" aria-label="Effects blend"><output>${Math.round((t.blend??1)*100)}%</output></label>
   <div class="blp-act"><button id="blpNew">${I('plus')}Create</button><button class="blp-ic" id="blpQ" aria-label="Search presets"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7" fill="none" stroke="currentColor" stroke-width="2"/><path d="m20 20-4-4" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg></button></div></div>`:''}</div>`;
  const g=id=>el.querySelector(id);
- if(g('#libImp'))g('#libImp').onclick=openImport;
+ if(g('#libImp'))g('#libImp').onclick=openImport;if(g('#libPack'))g('#libPack').onclick=packSheet;
  const qi=g('#libQ');if(qi){qi.oninput=e=>{libQ=e.target.value;const p=e.target.selectionStart;renderLib();const n=$('libQ');if(n){n.focus();n.setSelectionRange(p,p)}}}
  if(!t||isMaster)return;
  g('#blpEdit').onclick=()=>openDock('sound');g('#blpSave').onclick=()=>savePreset(t);
@@ -3310,7 +3325,7 @@ function start(d){let p=d&&d.project,pid=d&&d.pid;
  if(fresh&&!localStorage.getItem('saucelab-welcomed')){try{localStorage.setItem('saucelab-welcomed','1')}catch(e){}const w=()=>{if(document.body.dataset.view==='studio'){toast('Welcome to SauceLab. Tap the red button to record, or Play to hear the sample beat.',6000);return true}};if(!w()){const o=new MutationObserver(()=>{if(w())o.disconnect()});o.observe(document.body,{attributes:true,attributeFilter:['data-view']})}}}
 const _sm=setMode;
 window.claude?.hot?.snapshot?.(()=>({project,pid:curPid}));
-window.SL={mkMod,mkNode,fxBrowser,createPreset,importMidi:f=>importMidi(f),showLoader,hideLoader,get dirty(){return isDirty()},revert,workCopy,recoverWork,discardWork,makeArtistDemo,importProjectJSON,get savedJSON(){try{return localStorage.getItem(PJ(curPid))}catch(e){return null}},get tab(){return curTab},showTab:n=>showTab(n),get project(){return project},get pid(){return curPid},open:openProject,create:newProject,save:saveNow,refresh:()=>changed(true),toast,esc,I,nid,IDB,BUF,
+window.SL={mkMod,mkNode,fxBrowser,createPreset,packSheet,importMidi:f=>importMidi(f),showLoader,hideLoader,get dirty(){return isDirty()},revert,workCopy,recoverWork,discardWork,makeArtistDemo,importProjectJSON,get savedJSON(){try{return localStorage.getItem(PJ(curPid))}catch(e){return null}},get tab(){return curTab},showTab:n=>showTab(n),get project(){return project},get pid(){return curPid},open:openProject,create:newProject,save:saveNow,refresh:()=>changed(true),toast,esc,I,nid,IDB,BUF,
  saveFile,loadLame,toMp3,toWav,bounce,bounceJSON,ensureAC,getMic,addBufferTrack,pause:()=>{if(playing)pause()},get playing(){return playing},seek,seekBeat:b=>seek(b*4),selectClip:(tid,cid)=>{selTrack=tid;selClip=cid;selChanged();return true},hasBuf:k=>!!BUF[k],mkMod,importPresets:(f)=>importPresets(f),importAudioKind:(f,k)=>importAudioKind(f,k),plugInfo:()=>({mine:MY.map(q=>({name:q.name,n:(q.chain||[]).length})),fx:Object.entries(FXPU).flatMap(([t,a])=>a.map(q=>({name:q.name,type:FXT[t]?.name||t}))),irs:IRMETA(),smps:SMETA()}),isClaude:()=>!!(window.claude&&window.claude.use)};
 dispatchEvent(new Event('sl-ready'));
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});

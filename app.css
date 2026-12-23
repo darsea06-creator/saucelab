@@ -437,3 +437,8 @@ button.cta,.cta{box-shadow:none!important;font-weight:600!important;letter-spaci
 input[type=text],input[type=search],input[type=email],input[type=password],textarea{border-radius:12px!important;background:#111114!important;border:1px solid var(--line)!important}
 input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[type=password]:focus,textarea:focus{border-color:rgba(255,255,255,.28)!important;outline:0}
 ::selection{background:color-mix(in srgb,var(--acc) 35%,transparent)}
+
+.clipw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:start;margin:12px 0}
+.clipw canvas{width:200px;height:auto;border-radius:14px;box-shadow:0 20px 40px -20px rgba(0,0,0,.7)}
+.clipc{display:grid;gap:12px}.clipc .f{display:grid;gap:6px}.clipc input[type=range]{width:100%}
+@media(max-width:560px){.clipw{grid-template-columns:1fr;justify-items:center}.clipw canvas{width:160px}.clipc{width:100%}}
