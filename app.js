@@ -214,7 +214,7 @@ const avatarHTML=(me,cls='pav')=>me.photo?`<img class="${cls}" src="${me.photo}"
 function pickImage(size,aspect,cb){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=async()=>{const f=i.files[0];if(!f)return;const img=new Image();img.src=URL.createObjectURL(f);try{await img.decode()}catch(e){return S.toast('That image couldn’t be opened')}
  const W=size,H=Math.round(size/aspect),c=document.createElement('canvas');c.width=W;c.height=H;const r=Math.max(W/img.width,H/img.height),w=img.width*r,h=img.height*r;c.getContext('2d').drawImage(img,(W-w)/2,(H-h)/2,w,h);cb(c.toDataURL('image/jpeg',.84))};i.click()}
 /* ===== Accounts (Supabase email + password) ===== */
-const SB_URL='',SB_KEY='';/* fill in: Supabase Project URL and anon/publishable key */
+const SB_URL='https://wexjsysubwbpfpgiceyn.supabase.co',SB_KEY='sb_publishable_6XiaD3QTJ4j8BQlak-QawQ_nsXr4Q_g';/* fill in: Supabase Project URL and anon/publishable key */
 const AUTH={client:null,user:null,ready:false,async init(){if(!SB_URL||!SB_KEY){this.ready=true;return}
  try{const m=await import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm');this.client=m.createClient(SB_URL,SB_KEY);const {data}=await this.client.auth.getSession();this.user=data.session?data.session.user:null;
   this.client.auth.onAuthStateChange((_e,s)=>{this.user=s?s.user:null;if(this.user)syncProfile();if(document.body.dataset.view==='home')renderHome();if(document.body.dataset.view==='profile')renderProfile()})}catch(e){console.warn('auth',e)}this.ready=true;if(document.body.dataset.view==='profile')renderProfile()}};
