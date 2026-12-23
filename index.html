@@ -79,6 +79,8 @@ header.top{order:0}main.arr{order:2}#clipbar{order:3}section.dock{order:4}.trans
   <input type="file" id="fAudio" accept="audio/*,.mp3,.wav,.m4a" hidden>
   <input type="file" id="fProj" accept=".json,application/json" hidden>
 </header>
+<nav id="ppg" aria-label="Pro pages"><button data-pg="song" class="on">SONG</button><button data-pg="beat">BEAT</button><button data-pg="mix">MIX</button><button data-pg="edit">EDIT</button><button data-pg="fx">FX</button><button data-lock aria-pressed="false" title="Lock clips">LOCK</button></nav>
+
 
 <style>
 .transport{display:flex;gap:10px;align-items:center;padding:10px 14px;background:var(--panel);border-top:1px solid var(--line)}
@@ -197,7 +199,7 @@ body.pro .head.sel::before{display:none}
   <button data-pt="keys" class="blkeys"><span class="pti" data-i="list"></span><span>Shortcuts</span></button>
 </div>
 <div id="dockBg" class="phone-only" hidden></div>
-<div id="plTitle" class="pro-only"><b>Playlist</b><span>&nbsp;-&nbsp;Arrangement</span><i>&nbsp;›&nbsp;</i><span id="plPat">Pattern 1</span><span class="pltools" role="toolbar" aria-label="Playlist tools"><button data-plt="draw" title="Draw (P)"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg></button><button data-plt="paint" title="Paint: drag to paint copies of the selected clip"><svg viewBox="0 0 24 24"><path d="M4 4h12v5H4zM10 9v4h-1v7h3v-7h-1"/><path d="M16 6h3v5h-9"/></svg></button><button data-plt="del" title="Delete: click a clip to remove it"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg></button><button data-plt="mute" title="Mute: click a clip to mute or unmute it"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16 9l5 6M21 9l-5 6"/></svg></button><button data-plt="slice" title="Slice: click a clip where you want to cut it"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M8.5 7.5L20 18M8.5 16.5L20 6"/></svg></button><button data-plt="select" title="Select: drag a box around clips"><svg viewBox="0 0 24 24"><path d="M4 4h4M4 4v4M20 4h-4M20 4v4M4 20h4M4 20v-4M20 20h-4M20 20v-4"/></svg></button><button id="plPick" class="plpk" title="Picker: drag clips into the playlist">Picker ▾</button></span></div>
+<div id="plTitle" class="pro-only"><b>Playlist</b><span>&nbsp;-&nbsp;Arrangement</span><i>&nbsp;›&nbsp;</i><span id="plPat">Pattern 1</span><span class="pltools" role="toolbar" aria-label="Playlist tools"><button data-plt="draw" title="Draw (P)"><svg viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16z"/></svg></button><button data-plt="paint" title="Paint: drag to paint copies of the selected clip"><svg viewBox="0 0 24 24"><path d="M4 4h12v5H4zM10 9v4h-1v7h3v-7h-1"/><path d="M16 6h3v5h-9"/></svg></button><button data-plt="del" title="Delete: click a clip to remove it"><svg viewBox="0 0 24 24"><path d="M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13"/></svg></button><button data-plt="mute" title="Mute: click a clip to mute or unmute it"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10zM16 9l5 6M21 9l-5 6"/></svg></button><button data-plt="slice" title="Slice: click a clip where you want to cut it"><svg viewBox="0 0 24 24"><circle cx="6" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M8.5 7.5L20 18M8.5 16.5L20 6"/></svg></button><button data-plt="select" title="Select: drag a box around clips"><svg viewBox="0 0 24 24"><path d="M4 4h4M4 4v4M20 4h-4M20 4v4M4 20h4M4 20v-4M20 20h-4M20 20v-4"/></svg></button><button data-lock aria-pressed="false" title="Lock: stop clips moving by accident"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button><button id="plPick" class="plpk" title="Picker: drag clips into the playlist">Picker ▾</button></span></div>
 <main class="arr" id="arr">
   <div class="heads">
     <div class="rulerpad"><button id="bAddTrack">+ Add Track</button><span id="ptime" class="phone-only">00:00.0</span></div>
@@ -1710,6 +1712,26 @@ body.pro .scopew{border-radius:3px;background:#2b3035}
 #bRecMode b{font-size:9px;font-weight:900;letter-spacing:.02em}#bRecMode.on{color:#ff5a5a}
 .recm{display:grid;gap:8px;margin:12px 0}.recm button{display:grid;gap:3px;text-align:left;padding:12px 14px;border-radius:14px;border:1.5px solid rgba(255,255,255,.1);background:rgba(255,255,255,.03);color:inherit}.recm button.on{border-color:var(--acc,#ff5a36);background:rgba(255,90,54,.08)}.recm small{color:#9a98a6;font-size:12.5px;line-height:1.35}
 </style>
+<style>
+/* ===== Pro phone pages (HumHouse-style) ===== */
+#ppg{display:none}
+@media(max-width:700px){
+ body.pro[data-view=studio] #ppg{display:flex;gap:4px;padding:6px 8px;background:linear-gradient(180deg,#3d444a,#32383d);border-bottom:1px solid #1c2024;overflow-x:auto;scrollbar-width:none;position:relative;z-index:6}
+ #ppg button{flex:1;min-height:0;padding:7px 0;border-radius:3px;border:1px solid #23282c;background:#2a2f34;color:#aeb6bc;font:800 11px Geist,sans-serif;letter-spacing:.08em;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+ #ppg button.on{background:linear-gradient(180deg,#b36cff,#8f4fe0);color:#fff;border-color:#6d34b8;box-shadow:0 0 10px rgba(179,108,255,.35)}
+ #ppg [data-lock].on{background:#ff9a2e;color:#1a1a1a;border-color:#c56a10}
+ body.pro.dsheet.ppfull .dock{flex:1 1 auto!important;max-height:none!important}
+ body.pro.dsheet.ppfull .arr,body.pro.dsheet.ppfull #clipbar{display:none!important}
+ body.pro .fltb.pro-only{display:none!important}
+ body.pro .transport{overflow-x:auto;scrollbar-width:none;justify-content:flex-start!important;gap:4px}
+ body.pro .transport>*,body.pro .transport .tgrp>*{flex-shrink:0!important}
+ body.pro .transport .tgrp.tc button{min-width:38px!important;width:38px!important}
+ body.pro .transport .patsong{display:flex!important;width:auto!important}body.pro .transport .patsong>*{min-width:42px!important;width:auto!important;padding:0 6px!important;font-size:10px!important}
+ body.pro.ppfull #tabs .tab,body.pro.ppfull #tabs [data-tab]{display:none!important}
+ #ppg{scroll-snap-type:x mandatory}
+}
+.pltools [data-lock].on{background:#ff9a2e;border-color:#c56a10;color:#1a1a1a}
+</style>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -2183,6 +2205,18 @@ function takesSheet(t,c){const tk=(t.takes||[]).filter(x=>x.start<cEnd(c)&&x.sta
 function quickRow(t){if(!t||t.kind==='bus')return'';const aud=t.kind==='audio';return`<div class="qrow">${aud?`<button data-qa="clean">${I('tune')}<span>Clean my vocal</span></button>`:''}<button data-qa="find">${I('search')}<span>Find key & BPM</span></button><button data-qa="wide">${I('fx')}<span>Make it wider</span></button><button data-qa="432">${I('tune')}<span>Tune to 432</span></button></div>`}
 function quickAct(t,k){const ch=t.chain||(t.chain=[]);if(k==='clean')return clean1(t);if(k==='find')return tuneFinder(t);
  if(ch.length>=MAXFX)return toast('This track is full. Remove an effect first.');if(k==='wide'){ch.push(mkMod(t.kind==='audio'&&BUF[(t.clips[0]||{}).buf]&&BUF[t.clips[0].buf].numberOfChannels===1?'spread':'sshape'));toast('Wider! Turn the knobs to taste.')}if(k==='432'){ch.push(mkMod('cents',{c:-31.8}));toast('Tuned to 432 Hz')}commit(true);renderSound()}
+
+/* ===== FX sends, Lock, Pro phone pages ===== */
+function sendsSheet(t){const bus=project.tracks.filter(x=>x.kind==='bus'&&x.id!==t.id),S=t.sends||{};
+ sheet(`<h2>Sends</h2><p class="dim">Send some of ${esc(t.name)} to an FX bus, like a shared reverb, so many tracks sit in the same room.</p>
+ ${bus.length?bus.map(b=>`<label class="aprg"><span>${esc(b.name)}<output data-so="${b.id}">${Math.round((S[b.id]||0)*100)}%</output></span><input type="range" min="0" max="1" step="0.01" value="${S[b.id]||0}" data-snd="${b.id}"></label>`).join(''):'<p>No FX buses yet.</p>'}
+ <div class="btnrow" style="flex-wrap:wrap;margin-top:8px"><button data-nb="reverb">+ Reverb bus</button><button data-nb="echo">+ Delay bus</button></div><div class="row2"><span class="sp"></span><button class="cta" data-close>Done</button></div>`);
+ const B=$('sheetBox');B.querySelectorAll('[data-snd]').forEach(i=>{i.oninput=()=>{t.sends=t.sends||{};const v=+i.value;if(v>0)t.sends[i.dataset.snd]=v;else delete t.sends[i.dataset.snd];B.querySelector(`[data-so="${i.dataset.snd}"]`).textContent=Math.round(v*100)+'%';if(G)route(G)};i.onchange=()=>commit(true)});
+ B.querySelectorAll('[data-nb]').forEach(x=>x.onclick=()=>{const k=x.dataset.nb,b=newTrack('bus',null,project.tracks.length);b.name=(k==='reverb'?'Reverb':'Delay')+' bus';b.chain=[mkMod(k,k==='reverb'?{mix:1}:{mix:1})];project.tracks.push(b);t.sends=t.sends||{};t.sends[b.id]=.3;commit(true);sendsSheet(t);toast(b.name+' added and '+esc(t.name)+' sent to it at 30%')})}
+let lockOn=false;function setLock(v){lockOn=v;document.querySelectorAll('[data-lock]').forEach(b=>{b.classList.toggle('on',v);b.setAttribute('aria-pressed',v)});toast(v?'Locked: clips can’t be moved by accident. Tap to select or play.':'Unlocked',1800)}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lock]');if(b)setLock(!lockOn)});
+const PPG={song:null,beat:'rack',mix:'mixer',edit:'editor',fx:'sound'};
+function ppgSet(k){document.querySelectorAll('#ppg [data-pg]').forEach(b=>b.classList.toggle('on',b.dataset.pg===k));if(k==='song'){document.body.classList.remove('ppfull');closeDock()}else{document.body.classList.add('ppfull');openDock(PPG[k]);$('dockBg').hidden=true}}
 function addTrackNodes(g,t){const c=g.ctx,n={mods:[],sig:null};
  n.in=c.createGain();n.post=c.createGain();n.dry=c.createGain();n.wet=c.createGain();n.dry.connect(n.post);n.wet.connect(n.post);[n.in,n.dry,n.wet,n.post].forEach(x=>{x.channelCount=2;x.channelCountMode='explicit';x.channelInterpretation='speakers'});n.pan=c.createStereoPanner();n.dk=c.createGain();n.vol=c.createGain();
  n.lk=c.createGain();n.post.connect(n.pan).connect(n.dk).connect(n.lk).connect(n.vol);n.out=null;n.an=c.createAnalyser();n.an.fftSize=512;n.vol.connect(n.an);
@@ -2200,7 +2234,9 @@ function applyMaster(g){const s=mset(),P=mBypass?MASTERS.off:(MASTERS[s.preset]|
  m.inG.gain.value=mBypass?1:10**((s.inG||0)/20);m.comp.threshold.value=P.t*k;m.comp.ratio.value=1+(P.r-1)*k;m.lim.threshold.value=P.l<0?P.l:0;m.lim.ratio.value=P.l<0?20:1;
  m.low.gain.value=P.lo*k+(mBypass?0:s.lo);m.mid.gain.value=mBypass?0:s.mid;m.high.gain.value=P.hi*k+(mBypass?0:s.hi);m.out.gain.value=1+(P.o-1)*k;m.fader.gain.value=s.vol??1}
 function route(g){for(const t of project.tracks){const n=g.tracks[t.id];if(!n)continue;const b=t.out&&project.tracks.find(x=>x.id===t.out&&x.kind==='bus'&&x.id!==t.id),dest=b&&g.tracks[b.id]?g.tracks[b.id].in:g.master.in;
- if(n.out!==dest){if(n.out)try{n.vol.disconnect(n.out)}catch(e){}n.vol.connect(dest);n.out=dest}}}
+ if(n.out!==dest){if(n.out)try{n.vol.disconnect(n.out)}catch(e){}n.vol.connect(dest);n.out=dest}
+ const sg=n.sg||(n.sg={}),S=t.sends||{};for(const id in sg)if(!(id in S)||!g.tracks[id]){try{sg[id].disconnect()}catch(e){}delete sg[id]}
+ for(const id in S){const bn=g.tracks[id];if(!bn||id===t.id)continue;if(!sg[id]){sg[id]=g.ctx.createGain();n.vol.connect(sg[id]);sg[id].connect(bn.in)}sg[id].gain.value=S[id]}}}
 function applyAll(g){project.tracks.forEach(t=>{if(!g.tracks[t.id])addTrackNodes(g,t);applyTrack(g,t)});route(g);applyMaster(g)}
 function ensureAC(){if(!AC){const o={latencyHint:SET.latency||'interactive'};if(SET.rate)o.sampleRate=SET.rate;try{AC=new(window.AudioContext||window.webkitAudioContext)(o)}catch(e){AC=new(window.AudioContext||window.webkitAudioContext)()}G=buildGraph(AC);if(SET.output&&AC.setSinkId)AC.setSinkId(SET.output).catch(()=>{})}if(AC.state==='suspended')AC.resume();return AC}
 function drum(c,d,ins,p,t,v,acts){const k=KITS[ins.kit]||KITS.trap,out=c.createGain();out.gain.value=v;out.connect(d);
@@ -2568,7 +2604,7 @@ function trackMenu(t){const i=project.tracks.indexOf(t),n=project.tracks.length;
  <div class="tmenu"><button data-tm="ren">${I('notes')}Rename</button>
  <div class="tmcol"><span>Change color</span><div>${COLORS.map(c=>`<button data-tc="${c}" style="--sw:${c}" class="${c===t.color?'on':''}" aria-label="Color ${c}"></button>`).join('')}</div></div>
  <button data-tm="fx">${I('fx')}Effects</button><button data-tm="auto">${I('fade')}Automation<small>Draw volume, pan or effect moves over time</small></button>${t.kind!=='bus'?`<button data-tm="duck">${I('drums')}Sidechain${t.duck?' · on':''}<small>Dip this track when the kick hits</small></button>`:''}
- ${t.kind!=='bus'?`<button data-tm="link">${I('fx')}Peak controller${t.link?' · on':''}<small>Move a knob with another track's volume</small></button><button data-tm="tf">${I('tune')}Tune Finder<small>Find the key, tempo and tuning</small></button>${t.kind==='audio'?`<button data-tm="clean">${I('tune')}Clean my vocal<small>Remove background noise in one tap</small></button>`:''}<button data-tm="scope">${I('mixer')}Scope<small>See the wave and spectrum</small></button>`:''}
+ ${t.kind!=='bus'?`<button data-tm="sends">${I('mixer')}Sends${Object.keys(t.sends||{}).length?' · on':''}<small>Send to a shared reverb or delay bus</small></button><button data-tm="link">${I('fx')}Peak controller${t.link?' · on':''}<small>Move a knob with another track's volume</small></button><button data-tm="tf">${I('tune')}Tune Finder<small>Find the key, tempo and tuning</small></button>${t.kind==='audio'?`<button data-tm="clean">${I('tune')}Clean my vocal<small>Remove background noise in one tap</small></button>`:''}<button data-tm="scope">${I('mixer')}Scope<small>See the wave and spectrum</small></button>`:''}
  ${t.kind!=='bus'?`<button data-tm="cs">${I('gear')}Channel settings<small>Volume, pan, pitch and envelope</small></button>`:''}
  <button data-tm="up" ${i===0?'disabled':''}>${I('up')}Move up</button><button data-tm="down" ${i===n-1?'disabled':''}>${I('down')}Move down</button>
  ${t.kind==='audio'?`<button data-tm="imp">${I('import')}Import from disk</button>`:''}
@@ -2579,6 +2615,7 @@ function trackMenu(t){const i=project.tracks.indexOf(t),n=project.tracks.length;
   if(k==='frz'||k==='exp'){trackRender(t,k);return}
   if(k==='auto'){selTrack=t.id;selChanged();openDock('auto');return}
   if(k==='duck'){duckSheet(t);return}
+  if(k==='sends'){sendsSheet(t);return}
   if(k==='link'){linkSheet(t);return}
   if(k==='tf'){tuneFinder(t);return}
   if(k==='clean'){clean1(t);return}
@@ -2646,6 +2683,7 @@ const MSEL=new Set();let box=null;
 function msClear(){if(MSEL.size){MSEL.clear();mselBar()}}
 function tlPress(e,x,y,touch){const step=x/PX;
  if(y<RUL){seek(Math.max(0,Math.round(step)));return}
+ if(lockOn&&y>=RUL){const t=project.tracks[Math.floor((y-RUL)/RH)],st=x/PX,cl=t&&[...t.clips].reverse().find(c=>st>=c.start&&st<cEnd(c));if(t){selTrack=t.id;selClip=cl?cl.id:null;selChanged();drawAll()}return}
  if(isPro()&&plTool!=='draw'&&plToolPress(e,x,y))return;
  if(!touch&&!cutTool){const ti0=Math.floor((y-RUL)/RH),t0=project.tracks[ti0],hit=t0&&t0.clips.some(c=>step>=c.start&&step<cEnd(c));
   if(MSEL.size&&hit){const c0=[...t0.clips].reverse().find(c=>step>=c.start&&step<cEnd(c));if(MSEL.has(c0.id)&&!e.shiftKey){box=null;drag={mode:'multi',x0:x,moved:false,orig:[...MSEL].map(id=>{const r=findClip(id);return r&&[r.c,r.c.start]}).filter(Boolean),pid:e.pointerId};tl.setPointerCapture(e.pointerId);return}}
@@ -3210,7 +3248,7 @@ function autoPitch(){const t=curTrack();if(!t||t.kind!=='audio'||t.role==='beat'
  $('apFx').onclick=()=>{closeSheet();openDock('sound')}}
 const deskSimple=()=>!isPhone();
 function openDock(n){showTab(n);if(isPhone()||deskSimple()){document.body.classList.add('dsheet');if(isPhone())$('dockBg').hidden=false;setTimeout(()=>{drawTL();positionClipbar()},30)}}
-function closeDock(){document.body.classList.remove('dsheet');$('dockBg').hidden=true;setTimeout(()=>{drawTL();positionClipbar()},30)}
+function closeDock(){document.body.classList.remove('dsheet','ppfull');document.querySelectorAll('#ppg [data-pg]').forEach(b=>b.classList.toggle('on',b.dataset.pg==='song'));$('dockBg').hidden=true;setTimeout(()=>{drawTL();positionClipbar()},30)}
 function updPt(){const t=curTrack(),f=$('ptFx');if(f&&t)f.textContent=t.kind==='bus'?'':presetName(t);document.querySelectorAll('#ptools [data-pt=pitch]').forEach(b=>b.hidden=!(t&&t.kind==='audio'&&t.role!=='beat'))}
 const FLNAME={lib:'Browser - All',rack:'Channel rack',editor:'Piano roll',mixer:'Mixer - Master',sound:'Mixer - Effects',master:'Mixer - Master FX'};
 const TABNAME={sound:'Effects',lib:'Presets',master:'Mastering',mixer:'Mixer',lyrics:'Lyrics',editor:'Piano roll',rack:'Channel rack',auto:'Automation'};
@@ -3365,6 +3403,7 @@ function flInit(){const sn=$('flSnap');if(sn)sn.onchange=()=>{plSnapV=sn.value==
  setPlTool('draw');flTB();
  let last=performance.now(),acc=0,n=0;const loop=now=>{const d=now-last;last=now;if(!document.hidden){acc+=Math.min(d,200);n++}if(acc>600){const el=$('flCpu');if(el&&isPro()){const cpu=Math.max(1,Math.min(100,Math.round((acc/n/16.7-1)*60+(playing?7:2))));el.querySelector('i').style.width=cpu+'%';el.querySelector('b').textContent=cpu+'%';const m=performance.memory;el.querySelector('small').textContent=m?Math.round(m.usedJSHeapSize/1048576)+' MB':''}acc=0;n=0}requestAnimationFrame(loop)};requestAnimationFrame(loop)}
 setTimeout(flInit,0);
+document.querySelectorAll('#ppg [data-pg]').forEach(b=>b.onclick=()=>ppgSet(b.dataset.pg));
 $('bExport').onclick=()=>isPro()?flRender():openExport();
 document.querySelectorAll('#ptools .pti').forEach(s=>s.innerHTML=I(s.dataset.i)||I('fx'));$('bMixP').innerHTML=I('mixer')||I('list');
 $('ptools').onclick=e=>{const b=e.target.closest('[data-pt]');if(!b)return;let k=b.dataset.pt;if(k==='settings'){$('bSet').click();return}
