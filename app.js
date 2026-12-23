@@ -19,7 +19,7 @@ const artHTML=(o,cls='art')=>{const t=(o&&(o.title||o.name))||'?';return o&&artO
 const NI={profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',share:'<path d="M12 3v12"/><path d="M7 8l5-5 5 5"/><path d="M5 13v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6"/>',right:'<path d="M9 6l6 6-6 6"/>',user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',cam:'<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',lock:'<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',people:'<circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-3.5 3.5-5 7-5s6 1.5 7 5"/><circle cx="17" cy="7" r="2.8"/><path d="M17 13c2.5 0 4.2 1.4 5 4"/>',home:'<path d="M3 11l9-8 9 8"/><path d="M5 10v10h5v-6h4v6h5V10"/>',studio:'<path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/>',lib:'<rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="18" rx="1" transform="rotate(-8 17.5 12)"/>',notes:'<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>',
  plus:'<path d="M12 5v14M5 12h14"/>',mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M6 11a6 6 0 0 0 12 0M12 17v4"/>',up:'<path d="M12 19V5M5 12l7-7 7 7"/>',down:'<path d="M12 5v14M19 12l-7 7-7-7"/>',more:'<circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/>',
  play:'<path d="M7 4.5v15l13-7.5z"/>',pause:'<path d="M6 4h4v16H6zM14 4h4v16h-4z"/>',next:'<path d="M5 4l10 8-10 8zM19 5v14"/>',prev:'<path d="M19 4L9 12l10 8zM5 5v14"/>',x:'<path d="M6 6l12 12M18 6L6 18"/>',back:'<path d="M15 18l-6-6 6-6"/>',
- conv:'<path d="M4 7h13l-3-3M20 17H7l3 3"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',upload:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',album:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',star:'<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',shuffle:'<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',dl:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>'};
+ conv:'<path d="M4 7h13l-3-3M20 17H7l3 3"/>',film:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 4v16M17 4v16M3 9h4M3 15h4M17 9h4M17 15h4"/>',check:'<path d="M5 12.5l4.5 4.5L19 7.5"/>',upload:'<path d="M12 16V4M7 9l5-5 5 5"/><path d="M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/>',album:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/>',list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',star:'<path d="M12 3l2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.3 6.4 20.2l1.1-6.2L3 9.6l6.2-.9z"/>',trash:'<path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/>',shuffle:'<path d="M16 3h5v5M4 20L21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/>',dl:'<path d="M12 4v12M7 11l5 5 5-5M5 20h14"/>'};
 const ic=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${NI[k]}</svg>`;
 
 /* ---------- shell ---------- */
@@ -386,40 +386,68 @@ $('v-library').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.match
 
 /* ---------- converter ---------- */
 const CV={file:null,buf:null,url:null};
-function convHTML(){const f=CV.file,b=CV.buf,done=CV.out;
- if(!f||!b)return`<div class="cvx"><div class="cvhd"><h1>Video to MP3</h1><p>Turn any video or audio file into an MP3 in seconds. Nothing to install, no watermark, free.</p></div>
+const CVF=[{v:'mp3',l:'MP3',d:'Audio · plays anywhere',k:'a'},{v:'wav',l:'WAV',d:'Audio · full quality',k:'a'},{v:'m4a',l:'M4A',d:'Audio · AAC, Apple friendly',k:'r',mt:['audio/mp4;codecs=mp4a.40.2']},{v:'opus',l:'OPUS',d:'Audio · small files',k:'r',mt:['audio/ogg;codecs=opus','audio/webm;codecs=opus']},{v:'mp4',l:'MP4',d:'Video · for TikTok, IG, YouTube',k:'v',mt:['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1,mp4a.40.2','video/mp4;codecs=avc1.42E01E,opus','video/mp4']},{v:'webm',l:'WEBM',d:'Video · web format',k:'v',mt:['video/webm;codecs=vp9,opus','video/webm;codecs=vp8,opus','video/webm']}];
+const cvMt=f=>f.mt?f.mt.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSupported(t)):'x';
+const cvList=()=>CVF.filter(f=>cvMt(f));
+const cvCur=()=>CVF.find(f=>f.v===(CV.fmt||'mp3'))||CVF[0];
+const canShareF=()=>{try{return!!(navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],'a.mp3',{type:'audio/mpeg'})]}))}catch(e){return false}};
+function convHTML(){const f=CV.file,b=CV.buf,done=CV.out,cur=cvCur(),src=CV.isVid?'Video':'Audio',hd=`<div class="cvhd"><h1>${f?src:'Video'} to ${cur.l}</h1>`;
+ if(!f||!b)return`<div class="cvx">${hd}<p>Turn any video or audio file into MP3, WAV, M4A or MP4. Nothing to install, no watermark, free.</p></div>
  <div class="drop2 cvdrop" id="cvDrop"><span class="cvup">${ic('upload')}</span><b>Click or drag & drop to upload your file</b><span class="dim">MP4, MOV, MP3, WAV, M4A, AAC, FLAC and more</span><button class="cta cvbig" id="cvPick">Select a file</button><input type="file" id="cvIn" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.mp4,.mov,.webm" hidden></div>
+ <div class="cvfmts">${cvList().map(x=>`<button class="cvchip${x.v===cur.v?' on':''}" data-cvf="${x.v}">${x.l}</button>`).join('')}</div>
  <p class="dim cvnote">Works with files you already have. It doesn’t download from YouTube or TikTok links. For beats, use the producer’s own download.</p></div>`;
- const st=CV.step||0,pct=CV.pct||0,steps=['Decoding your file','Converting to '+(($('cvFmt')&&$('cvFmt').value)||CV.fmt||'mp3').toUpperCase(),'Encoding the audio','Preparing your download'];
- return`<div class="cvx"><div class="cvhd"><h1>Video to MP3</h1></div>
- <div class="cvcard"><div class="cvfile"><span class="cvfi">${ic('file')}</span><div><b>${esc(f.name)}</b><small>${fmtSize(f.size)} · ${fmtDur(b.duration)} · ${b.numberOfChannels===1?'Mono':'Stereo'}</small></div>${CV.busy?`<span class="cvpct">${pct}%</span>`:''}<button class="cvx-x" data-cv="clear" aria-label="Remove file">${ic('trash')}</button></div>
- ${CV.busy||done?`<ul class="cvsteps">${steps.map((s2,i)=>`<li class="${i<st||done?'ok':i===st?'now':''}"><i></i>${s2}</li>`).join('')}</ul><div class="cvbar"><i style="width:${done?100:pct}%"></i></div>`:
+ const st=CV.step||0,pct=CV.pct||0,vid=cur.k==='v',steps=['Decoding your file',(cur.k==='a'?'Converting':'Recording')+' to '+cur.l,vid?'Encoding the video':'Encoding the audio','Preparing your download'];
+ return`<div class="cvx">${hd}</div>
+ <div class="cvcard"><div class="cvfile"><span class="cvfi">${ic(CV.isVid?'film':'file')}</span><div><b>${esc(f.name)}</b><small>${fmtSize(f.size)} · ${fmtDur(b.duration)} · ${CV.isVid?'Video':b.numberOfChannels===1?'Mono':'Stereo'}</small></div>${CV.busy?`<span class="cvpct">${pct}%</span>`:''}<button class="cvx-x" data-cv="clear" aria-label="Remove file">${ic('trash')}</button></div>
+ ${CV.busy||done?`<ul class="cvsteps">${steps.map((s2,i)=>`<li class="${i<st||done?'ok':i===st?'now':''}"><i></i>${s2}</li>`).join('')}</ul><div class="cvbar"><i style="width:${done?100:pct}%"></i></div>${CV.busy&&cur.k!=='a'?`<p class="dim cvrt">This format records in real time, so it takes about ${fmtDur(b.duration)}. Keep this page open.</p>`:''}`:
  `<ul class="cvsteps"><li class="ok"><i></i>Uploaded securely</li><li class="ok"><i></i>Reading your file</li><li class="ok"><i></i>Checking your file</li></ul>
- <audio controls src="${CV.url}" class="cvaudio"></audio>
- <label class="cvlbl" for="cvFmt">Select format to convert to</label><select id="cvFmt" class="cvsel"><option value="mp3"${CV.fmt!=='wav'?' selected':''}>MP3 (.mp3)</option><option value="wav"${CV.fmt==='wav'?' selected':''}>WAV (.wav)</option></select>
- <button class="cta cvbig" data-cv="go">Convert</button>
+ ${CV.isVid?`<video controls playsinline src="${CV.url}" class="cvvid"></video>`:`<audio controls src="${CV.url}" class="cvaudio"></audio>`}
+ <span class="cvlbl">Select format to convert to</span>
+ <div class="cvgrid">${cvList().map(x=>`<button class="cvopt${x.v===cur.v?' on':''}" data-cvf="${x.v}"><b>${x.l}</b><small>${x.d}</small></button>`).join('')}</div>
+ <button class="cta cvbig" data-cv="go">Convert to ${cur.l}</button>
  <details class="cvmore"><summary>More options</summary>
   <div class="opt"><span>Name</span><input type="text" id="cvName" value="${esc(CV.name||f.name.replace(/\.[^.]+$/,''))}" maxlength="60"></div>
-  <div class="opt" id="cvBrRow"${CV.fmt==='wav'?' hidden':''}><span>Bitrate</span><select id="cvBr"><option>128</option><option>192</option><option>256</option><option selected>320</option></select></div>
-  <div class="opt"><span>Sample rate</span><select id="cvSr"><option value="44100">44,100 Hz</option><option value="48000">48,000 Hz</option></select></div>
-  <div class="opt"><span>Channels</span><select id="cvCh"><option value="2">Stereo</option><option value="1">Mono</option></select></div>
+  <div class="opt" id="cvBrRow"${cur.v!=='mp3'?' hidden':''}><span>Bitrate</span><select id="cvBr"><option>128</option><option>192</option><option>256</option><option selected>320</option></select></div>
+  <div class="opt"${cur.k!=='a'?' hidden':''}><span>Sample rate</span><select id="cvSr"><option value="44100">44,100 Hz</option><option value="48000">48,000 Hz</option></select></div>
+  <div class="opt"${cur.k!=='a'?' hidden':''}><span>Channels</span><select id="cvCh"><option value="2">Stereo</option><option value="1">Mono</option></select></div>
   <div class="opt"><span>Save to Library as</span><select id="cvKind"><option value="beat">Beat</option><option value="song">Song</option><option value="sample">Sample</option></select></div>
   <label class="sw" style="margin:6px 0"><input type="checkbox" id="cvNorm"> Normalize volume</label>
-  <div class="btnrow"><button data-cv="song">${ic('studio')}Add to open song</button><button data-cv="lib">${ic('lib')}Save to Library</button></div></details>`}
+  <div class="btnrow"><button data-cv="song">${ic('studio')}Add to open song</button></div></details>`}
  </div>
- ${done?`<div class="cvdone"><span class="cvok">${ic('check')}</span><h2>Your download is ready</h2><p class="dim">${esc(done.name)}.${done.ext} · ${fmtSize(done.blob.size)}</p><button class="cta cvbig" data-cv="get">${ic('dl')}Download</button>
-  <div class="btnrow cvalt"><button data-cv="savelib">${ic('lib')}Save to Library</button><button data-cv="again">Convert another file</button></div></div>`:''}
+ ${done?`<div class="cvdone"><span class="cvok">${ic('check')}</span><h2>Your file is ready</h2><p class="dim">${esc(done.name)}.${done.ext} · ${fmtSize(done.blob.size)}</p>
+  <div class="cvacts"><button class="cta cvbig" data-cv="get">${ic('dl')}Download</button>${canShareF()?`<button class="cvbig cvsec" data-cv="phone">${ic('share')}Save to phone</button>`:''}<button class="cvbig cvsec" data-cv="savelib">${ic('lib')}Save to Library</button></div>
+  <button class="cvagain" data-cv="again">Convert another file</button></div>`:''}
  <div class="prog" hidden id="cvProg"><i></i></div></div>`}
 function bindConv(){const drop=$('cvDrop'),inp=$('cvIn');if(drop&&inp){$('cvPick').onclick=()=>inp.click();inp.onchange=()=>{if(inp.files[0])loadConv(inp.files[0])};
  drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f)loadConv(f)};}
- const fmt=$('cvFmt');if(fmt)fmt.onchange=()=>{CV.fmt=fmt.value;$('cvBrRow').hidden=fmt.value!=='mp3'};
+ document.querySelectorAll('[data-cvf]').forEach(b=>b.onclick=()=>{const n=$('cvName');if(n)CV.name=n.value;CV.fmt=b.dataset.cvf;renderLib()});
  document.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{const k=b.dataset.cv;
-  if(k==='clear'||k==='again'){if(CV.url)URL.revokeObjectURL(CV.url);Object.assign(CV,{file:null,buf:null,url:null,out:null,busy:false,step:0,pct:0});renderLib();return}
+  if(k==='clear'||k==='again'){if(CV.url)URL.revokeObjectURL(CV.url);Object.assign(CV,{file:null,buf:null,url:null,out:null,busy:false,step:0,pct:0,isVid:false,name:null});renderLib();return}
   if(k==='get'&&CV.out){S.saveFile(safeName(CV.out.name)+'.'+CV.out.ext,CV.out.blob,CV.out.blob.type);return}
-  if(k==='savelib'&&CV.out){(async()=>{const o=CV.out,id=S.nid();if(!await S.IDB.set('file:'+id,{blob:o.blob,ext:o.ext})){S.toast('Storage is full');return}const all=F.all();all.unshift({id,name:o.name,kind:o.kind||'beat',size:o.blob.size,dur:o.dur,added:now(),fmt:o.ext});F.save(all);S.toast('Saved to Library › Imported audio')})();return}
+  if(k==='phone'&&CV.out){const o=CV.out,file=new File([o.blob],safeName(o.name)+'.'+o.ext,{type:o.blob.type});navigator.share({files:[file],title:o.name}).catch(()=>{});return}
+  if(k==='savelib'&&CV.out){(async()=>{const o=CV.out,id=S.nid();if(!await S.IDB.set('file:'+id,{blob:o.blob,ext:o.ext})){S.toast('Storage is full');return}const all=F.all();all.unshift({id,name:o.name,kind:o.kind||'beat',size:o.blob.size,dur:o.dur,added:now(),fmt:o.ext});F.save(all);S.toast('Saved to Library › Imported')})();return}
   runConv(k)})}
-async function loadConv(f){S.toast('Reading '+f.name+'…',0);try{const ab=await f.arrayBuffer(),buf=await S.ensureAC().decodeAudioData(ab);if(CV.url)URL.revokeObjectURL(CV.url);Object.assign(CV,{out:null,busy:false,step:0,pct:0,name:null});CV.file=f;CV.buf=buf;CV.url=URL.createObjectURL(f);S.toast('Loaded '+f.name);renderLib()}
+function cvVidInfo(url){return new Promise(r=>{const v=document.createElement('video');v.preload='metadata';v.muted=true;v.onloadedmetadata=()=>r(v.videoWidth>0?{w:v.videoWidth,h:v.videoHeight}:null);v.onerror=()=>r(null);setTimeout(()=>r(null),4000);v.src=url})}
+async function loadConv(f){S.toast('Reading '+f.name+'…',0);try{const ab=await f.arrayBuffer(),buf=await S.ensureAC().decodeAudioData(ab);if(CV.url)URL.revokeObjectURL(CV.url);Object.assign(CV,{out:null,busy:false,step:0,pct:0,name:null});CV.file=f;CV.buf=buf;CV.url=URL.createObjectURL(f);
+  CV.vinfo=/^video\//.test(f.type)||/\.(mp4|mov|webm|m4v)$/i.test(f.name)?await cvVidInfo(CV.url):null;CV.isVid=!!CV.vinfo;if(!CV.fmt)CV.fmt='mp3';S.toast('Loaded '+f.name);renderLib()}
  catch(e){S.toast('Couldn’t read the audio in that file. This browser may not support that format. MP4, MP3, WAV and M4A work best.',6000)}}
+// records audio (and a picture) in real time with MediaRecorder
+function cvRecord(fmt,buf,onPct){return new Promise((res,rej)=>{const mt=cvMt(fmt),c=S.ensureAC(),dst=c.createMediaStreamDestination(),D=buf.duration;let tracks=[...dst.stream.getAudioTracks()],draw=null,vel=null,an=null,src;
+  if(fmt.k==='v'){let W=1280,H=720;const vi=CV.isVid&&CV.vinfo;if(vi){const s=Math.min(1,1280/Math.max(vi.w,vi.h));W=Math.round(vi.w*s/2)*2;H=Math.round(vi.h*s/2)*2}
+   const can=document.createElement('canvas');can.width=W;can.height=H;const x=can.getContext('2d');tracks=[...can.captureStream(30).getVideoTracks(),...tracks];
+   if(vi){vel=document.createElement('video');vel.src=CV.url;vel.playsInline=true;draw=()=>{try{x.drawImage(vel,0,0,W,H)}catch(e){}}}
+   else{an=c.createAnalyser();an.fftSize=128;const fd=new Uint8Array(an.frequencyBinCount),nm=(CV.name||CV.file.name).replace(/\.[^.]+$/,'');
+    draw=t=>{const g=x.createLinearGradient(0,0,W,H);g.addColorStop(0,'#1a0f0c');g.addColorStop(1,'#0b0b0e');x.fillStyle=g;x.fillRect(0,0,W,H);const rg=x.createRadialGradient(W*.3,H*.3,0,W*.3,H*.3,W*.6);rg.addColorStop(0,'rgba(255,90,54,.35)');rg.addColorStop(1,'rgba(255,90,54,0)');x.fillStyle=rg;x.fillRect(0,0,W,H);
+     x.fillStyle='#fff';x.textAlign='center';x.font='700 '+Math.round(H/12)+'px Geist,Manrope,sans-serif';x.fillText(nm.slice(0,40),W/2,H*.4);x.font='500 '+Math.round(H/30)+'px Geist,Manrope,sans-serif';x.fillStyle='rgba(255,255,255,.65)';x.fillText('made on SauceLab',W/2,H*.48);
+     an.getByteFrequencyData(fd);const n=40,bw=W*.6/n;for(let i=0;i<n;i++){const v=fd[Math.floor(i*fd.length/50)]/255,bh=Math.max(6,v*H*.25);x.fillStyle='rgba(255,'+Math.round(120-60*v)+',80,'+(.5+.5*v)+')';x.beginPath();x.roundRect(W*.2+i*bw+bw*.2,H*.72-bh/2,bw*.6,bh,bw*.3);x.fill()}
+     x.fillStyle='rgba(255,255,255,.15)';x.fillRect(W*.2,H*.88,W*.6,4);x.fillStyle='#ff5a36';x.fillRect(W*.2,H*.88,W*.6*Math.min(1,t/D),4)}}}
+  const rec=new MediaRecorder(new MediaStream(tracks),Object.assign({mimeType:mt,audioBitsPerSecond:192000},fmt.k==='v'?{videoBitsPerSecond:4e6}:{})),chunks=[];rec.ondataavailable=e=>e.data.size&&chunks.push(e.data);
+  const g=c.createGain();g.gain.value=CV.gain||1;g.connect(dst);if(an){g.connect(an)}
+  if(vel){src=c.createMediaElementSource(vel);src.connect(g)}else{src=c.createBufferSource();src.buffer=buf;src.connect(g)}
+  let t0,tm,done=false;const loop=()=>{const el=vel?vel.currentTime:c.currentTime-t0;if(draw)draw(el);onPct(Math.min(99,Math.round(el/D*100)));tm=setTimeout(loop,33)};
+  const fin=()=>{if(done)return;done=true;setTimeout(()=>{clearTimeout(tm);try{vel?vel.pause():src.stop()}catch(e){}if(rec.state!=='inactive')rec.stop()},250)};
+  rec.onstop=()=>{try{src.disconnect()}catch(e){}res(new Blob(chunks,{type:mt.split(';')[0]}))};rec.onerror=e=>rej(e.error||new Error('recording failed'));
+  rec.start(500);t0=c.currentTime;if(vel){vel.onended=fin;vel.play().catch(rej)}else{src.onended=fin;src.start()}setTimeout(fin,(D+1.5)*1000);loop()})}
 async function convert(){const sr=+$('cvSr').value,ch=+$('cvCh').value,b=CV.buf,len=Math.ceil(b.duration*sr),oc=new OfflineAudioContext(ch,len,sr),s=oc.createBufferSource();s.buffer=b;
  let node=s;if($('cvNorm').checked){let pk=0;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i+=2){const v=Math.abs(d[i]);if(v>pk)pk=v}}const g=oc.createGain();g.gain.value=pk>0?Math.min(8,.98/pk):1;s.connect(g);node=g}
  node.connect(oc.destination);s.start(0);return oc.startRendering()}
@@ -438,17 +466,20 @@ function importSongs(){const inp=document.createElement('input');inp.type='file'
   lib.tab='imported';lib.album=null;lib.proj=null;if(document.body.dataset.view==='library')renderLib();else go('library')};inp.click()}
 window.importSongs=importSongs;
 async function runConv(mode){if(mode==='go'){if(convBusy||!CV.buf)return;convBusy=true;const v=id=>{const el=$(id);return el?(el.type==='checkbox'?el.checked:el.value):null};
-  const opt={name:(v('cvName')||'audio').trim().slice(0,60),fmt:v('cvFmt')||'mp3',br:+(v('cvBr')||320),sr:+(v('cvSr')||44100),ch:+(v('cvCh')||2),kind:v('cvKind')||'beat',norm:!!v('cvNorm')};CV.fmt=opt.fmt;
+  const opt={name:(v('cvName')||CV.name||'audio').trim().slice(0,60),fmt:CV.fmt||'mp3',br:+(v('cvBr')||320),sr:+(v('cvSr')||44100),ch:+(v('cvCh')||2),kind:v('cvKind')||'beat',norm:!!v('cvNorm')};
   const set=(st,p)=>{CV.step=st;CV.pct=p;renderLib()},tick=ms=>new Promise(z=>setTimeout(z,ms));
   try{CV.busy=true;set(0,8);await tick(250);set(1,30);
    const b=CV.buf,len=Math.ceil(b.duration*opt.sr),oc=new OfflineAudioContext(opt.ch,len,opt.sr),s=oc.createBufferSource();s.buffer=b;let node=s;
    if(opt.norm){let pk=0;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i+=2){const x=Math.abs(d[i]);if(x>pk)pk=x}}const g=oc.createGain();g.gain.value=pk>0?Math.min(8,.98/pk):1;s.connect(g);node=g}
    node.connect(oc.destination);s.start(0);const out=await oc.startRendering();set(2,60);await tick(30);
-   let blob,ext;if(opt.fmt==='mp3'){const lame=await S.loadLame();blob=encMp3(lame,out,opt.br);ext='mp3'}else{blob=encWav(out);ext='wav'}set(3,92);await tick(250);
+   let blob,ext;const fm=cvCur();if(opt.fmt==='mp3'){const lame=await S.loadLame();blob=encMp3(lame,out,opt.br);ext='mp3'}else if(opt.fmt==='wav'){blob=encWav(out);ext='wav'}
+   else{let pk=1;if(opt.norm&&CV.isVid){pk=0;const d=CV.buf.getChannelData(0);for(let i=0;i<d.length;i+=4)pk=Math.max(pk,Math.abs(d[i]))}CV.gain=opt.norm&&CV.isVid&&pk>0?Math.min(8,.98/pk):1;set(1,0);
+    blob=await cvRecord(fm,out,p=>{CV.pct=p;const pe=document.querySelector('.cvpct'),be=document.querySelector('.cvbar i');if(pe)pe.textContent=p+'%';if(be)be.style.width=p+'%'});set(2,96);
+    const m=blob.type;ext=fm.v==='m4a'?'m4a':fm.v==='opus'?(m.includes('ogg')?'ogg':'webm'):m.includes('mp4')?'mp4':'webm';if(fm.v==='m4a')blob=new Blob([blob],{type:'audio/mp4'})}set(3,98);await tick(250);
    CV.busy=false;CV.out={blob,ext,name:opt.name,kind:opt.kind,dur:out.duration};renderLib()}
   catch(e){CV.busy=false;CV.step=0;renderLib();S.toast('Conversion failed: '+(e&&e.message||'error'),5000)}finally{convBusy=false}return}
  if(convBusy||!CV.buf)return;convBusy=true;const prog=$('cvProg'),bar=prog&&prog.firstChild;if(prog){prog.hidden=false;bar.style.width='15%'}
- try{const name=($('cvName').value||'audio').trim().slice(0,60),fmt=$('cvFmt').value,kind=$('cvKind').value;S.toast('Converting…',0);const out=await convert();if(bar)bar.style.width='55%';await new Promise(z=>setTimeout(z,20));
+ try{const name=($('cvName').value||'audio').trim().slice(0,60),fmt=CV.fmt==='wav'?'wav':'mp3',kind=$('cvKind').value;S.toast('Converting…',0);const out=await convert();if(bar)bar.style.width='55%';await new Promise(z=>setTimeout(z,20));
   if(mode==='song'){S.addBufferTrack(out,name);if(bar)bar.style.width='100%';S.toast(name+' added to “'+(S.project.title||'your song')+'”');go('studio');return}
   let blob,ext;if(fmt==='mp3'){const lame=await S.loadLame();blob=encMp3(lame,out,+$('cvBr').value);ext='mp3'}else{blob=encWav(out);ext='wav'}if(bar)bar.style.width='100%';
   if(mode==='dl')await S.saveFile(safeName(name)+'.'+ext,blob,blob.type);
