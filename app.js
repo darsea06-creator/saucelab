@@ -841,7 +841,7 @@ function rlPass(o){if(RL.mode==='perfect'&&o.kind!=='perfect')return 0;if(RL.mod
  if(RL.lvl!=='all'&&o.lvl!==RL.lvl)return 0;if(RL.syl.length&&!RL.syl.includes(Math.min(4,o.sy)))return 0;return 1}
 function rlSort(a){const S2={best:(x,y)=>y.score-x.score,rare:(x,y)=>x.f-y.f,common:(x,y)=>y.f-x.f,syl:(x,y)=>y.sy-x.sy||y.score-x.score,az:(x,y)=>x.w.localeCompare(y.w)}[RL.sort];return a.slice().sort(S2)}
 function rlHTML(id){const chip=(k,v,l,cur)=>`<button data-rl${k}="${v}" class="${cur===v?'on':''}">${l}</button>`;
- return`<div class="rlab" id="${id}"><div class="rl-top"><div class="rl-in">${ic('search')}<input type="search" data-rlw placeholder="Word or phrase to rhyme (e.g. lit, on fire)" aria-label="Word to rhyme" autocomplete="off"><button data-rlgo class="cta">Find</button></div><button data-rlline title="Rhyme with the end of your last line">${ic('notes')}Last line</button></div>
+ return`<div class="rlab" id="${id}"><div class="rl-top"><div class="rl-in">${ic('search')}<input type="search" data-rlw placeholder="Word or phrase to rhyme (e.g. lit, on fire)" aria-label="Word to rhyme" autocomplete="off"><button data-rlgo class="cta">Find</button></div><button data-rlline title="Rhyme with the end of your last line">${ic('notes')}Last line</button><button data-rlspark class="rl-sparkb" title="Ideas for your next line: end words, inside rhymes and angles. It never writes bars for you.">✨ Spark</button></div>
  <div class="rl-row"><span>Type</span>${chip('m','all','Any','all')}${chip('m','perfect','Perfect','')}${chip('m','slant','Slant','')}${chip('m','multi','Multi-syllable','')}</div>
  <div class="rl-row"><span>Level</span>${chip('l','all','Any','all')}${chip('l','basic','Basic','')}${chip('l','hard','🔥 Fire','')}${chip('l','rare','💎 Rare','')}</div>
  <div class="rl-row"><span>Syllables <small>(pick one or more)</small></span>${chip('s','0','Any','0')}${chip('s','1','1','')}${chip('s','2','2','')}${chip('s','3','3','')}${chip('s','4','4+','')}</div>
@@ -860,6 +860,27 @@ function rlBind(root,taGetter){const q=s=>root.querySelector(s),out=q('[data-rlo
  const find=async w=>{w=(w??inp.value).trim();const ta=taGetter&&taGetter();if(!w&&ta&&document.body.contains(ta)){const v=ta.value,p=ta.selectionStart,a=v.slice(0,p).match(/[\w']+$/),b=v.slice(p).match(/^[\w']+/);w=((a?a[0]:'')+(b?b[0]:'')).trim()}
   if(!w){out.innerHTML='<small class="dim">Type a word, or put your cursor on one in your lyrics.</small>';return}inp.value=w;out.innerHTML='<div class="rl-load"><i></i><i></i><i></i></div>';
   try{last={w,list:await rlFetch(w)};OPEN.clear();draw()}catch(e){if(e&&e.message==='unknown'){out.innerHTML=`<small class="dim">I don’t know how “${esc(w)}” is pronounced yet. Try a similar word or spelling.</small>`;return}out.innerHTML=`<small class="dim">The rhyme finder needs the internet. ${S.isClaude&&S.isClaude()?'This preview blocks it, so open <a href="https://saucelab-i95s.netlify.app/" target="_blank" rel="noopener">SauceLab on its website</a>.':'Check your connection and try again.'}</small>`}};
+ const STOP=new Set("the a an and or but to of in on at for with my your our his her its it is im i'm i you me we they them this that was were be been am are got get just like so up down out no yes not dont don't can cant can't will wont won't all one since when then from what who how been had has have do did".split(' '));
+ const lastLine=()=>{const ta=taGetter&&taGetter();if(!ta||!document.body.contains(ta))return inp.value.trim();const before=ta.value.slice(0,ta.selectionStart),lines=before.split('\n').map(x=>x.trim()).filter(Boolean);return lines.length?lines[lines.length-1]:''};
+ let sparkSeed=0;const spark=async(line)=>{line=(line||'').replace(/[^\w' ]/g,' ').replace(/\s+/g,' ').trim();if(!line){out.innerHTML='<small class="dim">Write a line first (or type one in the box), then press ✨ Spark.</small>';return}
+  out.innerHTML='<div class="rl-load"><i></i><i></i><i></i></div>';const ws=line.split(' '),end=ws[ws.length-1],end2=ws.length>1&&!STOP.has(ws[ws.length-2].toLowerCase())?ws.slice(-2).join(' '):'',sy=lineSyl(line);
+  const pick=(l,n)=>{const a=[...l];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}const top=a.filter(o=>o&&o.bank),rest=a.filter(o=>!(o&&o.bank));return[...top.slice(0,Math.ceil(n/3)),...rest].slice(0,n)};
+  const safe=async w=>{try{return await rlFetch(w)}catch(e){return[]}};
+  const endR=(await safe(end)).filter(o=>o.w.toLowerCase()!==end.toLowerCase()),endStrong=endR.filter(o=>o.kind==='perfect'||(o.bank&&o.kind==='near')),flip=end2?(await safe(end2)).filter(o=>o.sy>=2&&o.w.toLowerCase()!==end2.toLowerCase()):[];
+  const inner=[];for(const w of [...new Set(ws.slice(0,-1).filter(w=>w.length>2&&!STOP.has(w.toLowerCase())))].slice(-3)){const r=(await safe(w)).filter(o=>o.kind==='perfect');if(r.length)inner.push([w,pick(r,5)])}
+  let ang=[];try{ang=(await rhymeWords(end,'trg')).slice(0,30)}catch(e){}
+  const chips=l=>l.map(o=>{const w=typeof o==='string'?o:o.w,lv=typeof o==='string'?'':o.lvl;return`<button class="rlw ${lv}" data-rlword="${esc(w)}">${esc(w)}${lv==='hard'?'<i>🔥</i>':lv==='rare'?'<i>💎</i>':''}</button>`}).join('');
+  const box=(t,sub,body)=>body?`<div class="sp-box"><div class="sp-h"><b>${t}</b><small>${sub}</small></div><div class="rl-gb">${body}</div></div>`:'';
+  const endList=pick(endStrong.length>=6?endStrong:endR,14);
+  out.innerHTML=`<div class="spark"><div class="sp-top"><div><small>Your last line</small><p>“${esc(line)}”</p></div><div class="sp-sy"><b>${sy}</b><small>syllables · aim for ${Math.max(1,sy-1)}–${sy+1}</small></div></div>`+
+   box('End your next line on…','rhymes with “'+esc(end)+'”',chips(endList))+
+   box('Flip it bigger','multi-syllable rhymes for “'+esc(end2)+'”',flip.length?chips(pick(flip,10)):'')+
+   inner.map(([w,l])=>box('Inside rhyme','words that rhyme with “'+esc(w)+'”',chips(l))).join('')+
+   box('Angles to write about','ideas linked to “'+esc(end)+'”',ang.length?chips(pick(ang,12)):'')+
+   (endList.length||flip.length||inner.length?'':'<small class="dim">No ideas for that line yet. Try ending it on a different word.</small>')+
+   `<div class="sp-foot"><button class="linkb" data-rlspark2>🔀 New ideas</button><small>Spark only suggests words. The bars are yours.</small></div></div>`};
+ q('[data-rlspark]').onclick=()=>{sparkSeed++;spark(lastLine())};
+ root.addEventListener('click',e=>{if(e.target.closest('[data-rlspark2]')){sparkSeed++;spark(lastLine())}});
  q('[data-rlgo]').onclick=()=>find();inp.onkeydown=e=>{if(e.key==='Enter')find()};
  q('[data-rlline]').onclick=()=>{const ta=taGetter&&taGetter();if(!ta||!document.body.contains(ta))return S.toast('Click into your lyrics first');const lines=ta.value.slice(0,ta.selectionStart).split('\n').map(x=>x.trim()).filter(Boolean),cur=ta.value.slice(0,ta.selectionStart).split('\n').pop().trim(),src=cur&&lines.length>1&&!/[\w']$/.test(ta.value.slice(0,ta.selectionStart))?lines[lines.length-1]:(lines.length>1?lines[lines.length-2]:lines[0]);const m=(src||'').match(/([\w']+)\W*$/);if(!m)return S.toast('No line to rhyme with yet');find(m[1])};
  root.addEventListener('click',e=>{const t=e.target;let b;
