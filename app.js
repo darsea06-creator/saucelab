@@ -24,10 +24,10 @@ const NI={profile:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s
 const ic=k=>`<svg class="ico" viewBox="0 0 24 24" aria-hidden="true">${NI[k]}</svg>`;
 
 /* ---------- shell ---------- */
-const views=document.createElement('div');views.id='views';views.innerHTML='<section class="view" id="v-home"></section><section class="view" id="v-library" hidden></section><section class="view" id="v-notes" hidden></section><section class="view" id="v-profile" hidden></section>';
+const views=document.createElement('div');views.id='views';views.innerHTML='<section class="view" id="v-home"></section><section class="view" id="v-library" hidden></section><section class="view" id="v-convert" hidden></section><section class="view" id="v-notes" hidden></section><section class="view" id="v-profile" hidden></section>';
 document.body.insertBefore(views,document.body.firstChild);
 const nav=document.createElement('nav');nav.id='nav';nav.setAttribute('aria-label','Main');
-nav.innerHTML=`<div class="navlogo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c5 7 10 12.5 10 18a10 10 0 0 1-20 0C6 14.5 11 9 16 2z" fill="var(--acc)"/><path d="M11 20v2M14 16v10M17 18v6M20 15v8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div>`+[['home','Home'],['library','Library'],['+',''],['convert','Convert'],['notes','Notes'],['profile','Profile']].map(([k,l])=>k==='+'?`<button class="navplus" id="navPlus" aria-label="Create">${ic('plus')}</button>`:k==='convert'?`<a href="#library" data-conv>${ic('conv')}<span>${l}</span></a>`:`<a href="#${k}" data-v="${k}">${ic(k==='library'?'lib':k)}<span>${l}</span></a>`).join('');
+nav.innerHTML=`<div class="navlogo"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 2c5 7 10 12.5 10 18a10 10 0 0 1-20 0C6 14.5 11 9 16 2z" fill="var(--acc)"/><path d="M11 20v2M14 16v10M17 18v6M20 15v8" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg></div>`+[['home','Home'],['library','Library'],['+',''],['convert','Convert'],['notes','Notes'],['profile','Profile']].map(([k,l])=>k==='+'?`<button class="navplus" id="navPlus" aria-label="Create">${ic('plus')}</button>`:k==='convert'?`<a href="#convert" data-v="convert">${ic('conv')}<span>${l}</span></a>`:`<a href="#${k}" data-v="${k}">${ic(k==='library'?'lib':k)}<span>${l}</span></a>`).join('');
 {const tb=document.createElement('button');tb.id='navTog';tb.type='button';tb.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"/></svg>';
  const set=hid=>{document.body.classList.toggle('navhide',hid);tb.title=hid?'Show sidebar':'Hide sidebar';tb.setAttribute('aria-label',tb.title);tb.setAttribute('aria-expanded',String(!hid));try{localStorage.setItem('saucelab-navhide',hid?'1':'0')}catch(e){}dispatchEvent(new Event('resize'))};
  tb.onclick=()=>set(!document.body.classList.contains('navhide'));document.body.appendChild(tb);let v=null;try{v=localStorage.getItem('saucelab-navhide')}catch(e){}set(v==='1')}
@@ -35,9 +35,9 @@ document.body.appendChild(nav);
 const modal=document.createElement('div');modal.className='amodal';modal.hidden=true;modal.innerHTML='<div class="box" role="dialog" aria-modal="true"></div>';document.body.appendChild(modal);
 const mini=document.createElement('div');mini.id='mini';mini.hidden=true;document.body.appendChild(mini);
 const artIn=document.createElement('input');artIn.type='file';artIn.accept='image/*';artIn.hidden=true;document.body.appendChild(artIn);
-const VIEWS=['home','studio','library','notes','profile'];
+const VIEWS=['home','studio','library','convert','notes','profile'];
 function go(v,force){if(!VIEWS.includes(v))v='home';if(!force&&document.body.dataset.view==='studio'&&v!=='studio'&&S.dirty){if(location.hash!=='#studio')history.replaceState(null,'','#studio');return guard(()=>go(v,true))}const wasStudio=document.body.dataset.view==='studio';if(v==='studio'&&!wasStudio&&S.showLoader){S.showLoader(S.project&&S.project.title);clearTimeout(window._ldT);window._ldT=setTimeout(()=>S.hideLoader(),1100)}document.body.dataset.view=v;nav.querySelectorAll('a').forEach(a=>{a.classList.toggle('on',a.dataset.v===v);a.toggleAttribute('aria-current',a.dataset.v===v)});
- VIEWS.forEach(k=>{const el=$('v-'+k);if(el)el.hidden=k!==v});if(v==='home')renderHome();if(v==='library')renderLib();if(v==='notes')renderNotes();if(v==='profile')renderProfile();if(v==='studio'){S.refresh();dispatchEvent(new Event('resize'));if(S.tab==='lyrics')renderStudioLyrics()}
+ VIEWS.forEach(k=>{const el=$('v-'+k);if(el)el.hidden=k!==v});if(v==='home')renderHome();if(v==='library')renderLib();if(v==='convert')renderConv();if(v==='notes')renderNotes();if(v==='profile')renderProfile();if(v==='studio'){S.refresh();dispatchEvent(new Event('resize'));if(S.tab==='lyrics')renderStudioLyrics()}
  if(location.hash!=='#'+v)history.replaceState(null,'','#'+v);views.scrollTop=0}
 addEventListener('hashchange',()=>go(location.hash.slice(1)));
 nav.addEventListener('click',e=>{const a=e.target.closest('a[data-v]');if(!a)return;e.preventDefault();if(a.dataset.v==='library'){lib.tab='songs';lib.album=null;lib.proj=null;lib.filter='all'}go(a.dataset.v)});
@@ -67,8 +67,8 @@ function createMenu(){openModal(`<h2>Create</h2><div class="mlist2">
  <button data-c="producer">${ic('studio')}New producer session<small style="margin-left:auto;color:var(--dim)">Make a beat</small></button>
  <button data-c="note">${ic('notes')}Write lyrics</button><button data-c="imp">${ic('upload')}Import your songs<small style="margin-left:auto;color:var(--dim)">MP3, WAV, M4A</small></button><button data-c="conv">${ic('conv')}Convert a video to MP3</button>
  <button data-c="album">${ic('album')}New album or playlist</button></div><div class="row2"><button data-x>Close</button></div>`,b=>b.onclick=e=>{const c=e.target.closest('[data-c]');if(!c)return;const k=c.dataset.c;closeModal();
- if(k==='artist'||k==='producer')newSong('Untitled song',k);else if(k==='note'){go('notes');const n=newNote({});openNote(n.id)}else if(k==='imp')importSongs();else if(k==='conv'){lib.tab='convert';lib.album=null;go('library')}else editCollection(null,'album')})}
-nav.addEventListener('click',e=>{if(e.target.closest('#navPlus'))createMenu();const cv=e.target.closest('[data-conv]');if(cv){e.preventDefault();lib.tab='convert';lib.album=null;lib.proj=null;go('library');setTimeout(()=>nav.querySelectorAll('a').forEach(a=>a.classList.toggle('on',a===cv)),0)}});
+ if(k==='artist'||k==='producer')newSong('Untitled song',k);else if(k==='note'){go('notes');const n=newNote({});openNote(n.id)}else if(k==='imp')importSongs();else if(k==='conv'){go('convert');return;lib.tab='convert';lib.album=null;go('library')}else editCollection(null,'album')})}
+nav.addEventListener('click',e=>{if(e.target.closest('#navPlus'))createMenu();});
 window.SLgo=v=>go(v);
 {const lg=document.querySelector('header.top .logo');if(lg){const bb=document.createElement('button');bb.id='sBack';bb.setAttribute('aria-label','Back to home');bb.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';bb.onclick=()=>go('home');lg.before(bb)}}
 const revs=id=>{try{return JSON.parse(localStorage.getItem('saucelab-revs:'+id)||'[]')}catch(err){return[]}};
@@ -490,12 +490,11 @@ function renderLib(){const el=$('v-library');
   body=`<div class="impban"><div><b>Bring in your old songs</b><span>Add finished songs, beats or demos from your phone or computer: MP3, WAV, M4A and more. They stay saved here and play in the player.</span></div><button class="cta" data-impsongs>${ic('upload')}Import songs</button><button data-tab2="convert">${ic('conv')}Convert a video</button></div>${fs.length?`<div class="rows">${fs.map((f,i)=>`<div class="row1" data-file="${f.id}">${artHTML({name:f.name})}<div><b>${esc(f.name)}</b><small>${esc(({beat:'Beat',song:'Song',sample:'Sample'})[f.kind]||'Audio')} · ${fmtDur(f.dur)} · ${fmtSize(f.size)} · added ${fmtDate(f.added)}</small></div><div class="acts"><button data-fa="play" aria-label="Play">${ic('play')}</button><button data-fa="more" aria-label="More">${ic('more')}</button></div></div>`).join('')}</div>`:`<div class="empty2"><b>No imported audio yet</b>Convert a video or audio file and save it here to reuse in any song.</div>`}`}
  else if(lib.tab==='recent'){const h=LS.get(K.hist,[]).filter(x=>itemMeta(x));body=h.length?`<div class="rows">${h.map((x,i)=>{const m=itemMeta(x);return`<button class="row1" data-hist="${i}">${artHTML(m)}<div><b>${esc(m.title)}</b><small>${esc(m.sub)} · ${ago(x.at)}</small></div><span>${ic('play')}</span></button>`}).join('')}</div>`:`<div class="empty2"><b>Nothing played yet</b>Songs you play from your Library show up here.</div>`}
  else if(lib.tab==='trash'){const t=P.all().filter(p=>p.deleted);body=`<p class="dim" style="margin-top:0">Deleted songs stay here for 30 days, then they’re removed for good.</p>${t.length?`<div class="rows">${t.map(p=>`<div class="row1">${artHTML(p)}<div><b>${esc(p.title||'Untitled song')}</b><small>Deleted ${ago(p.deleted)} · ${Math.max(0,30-Math.floor((now()-p.deleted)/864e5))} days left</small></div><div class="acts" style="gap:6px"><button data-restore="${p.id}" style="width:auto;padding:0 12px;border:1px solid var(--line)">Restore</button><button data-kill="${p.id}" aria-label="Delete forever" style="color:#ff6b6b">${ic('trash')}</button></div></div>`).join('')}</div>`:'<div class="empty2"><b>Trash is empty</b></div>'}`}
- else if(lib.tab==='convert')body=convHTML();
- const TT=[['songs','Songs'],['albums','Albums'],['playlists','Playlists'],['imported','Imported'],['plugins','Plugins'],['convert','Convert']],sub=lib.tab==='recent'||lib.tab==='trash';
+ else if(lib.tab==='convert'){lib.tab='songs';setTimeout(()=>go('convert'),0)}
+ const TT=[['songs','Songs'],['albums','Albums'],['playlists','Playlists'],['imported','Imported'],['plugins','Plugins']],sub=lib.tab==='recent'||lib.tab==='trash';
  el.innerHTML=`<div class="lhead"><h1>Library</h1><span class="sp"></span>${lib.tab==='songs'&&!lib.album&&!lib.proj?`<button class="lic${lib.sq||lib.q?' on':''}" data-lsq aria-label="Search songs">${ic('search')}</button>`:''}<button class="lic" data-lnew aria-label="New">${ic('plus')}</button></div>
  ${lib.album||lib.proj?'':sub?`<button class="linkb lback" data-tab2="songs">${ic('back')} ${LTABS[lib.tab]}</button>`:`<nav class="ltabs">${TT.map(([k,l])=>`<button data-tab2="${k}" class="${lib.tab===k?'on':''}">${l}</button>`).join('')}</nav>`}
  ${lib.tab==='songs'&&(lib.sq||lib.q)&&!lib.album&&!lib.proj?`<input type="search" id="libSearch" class="lsearch" placeholder="Search your songs" value="${esc(lib.q)}" aria-label="Search songs">`:''}${body}`;
- if(lib.tab==='convert'&&!lib.album)bindConv();
  const s=$('libSearch');if(s)s.oninput=()=>{lib.q=s.value;const p=s.selectionStart;renderLib();const n=$('libSearch');n.focus();n.setSelectionRange(p,p)}}
 function albumPage(a){const items=a.items.map(it=>({it,m:itemMeta(it)})).filter(x=>x.m),dur=items.reduce((s,x)=>s+(x.m.dur||0),0);
  return`<button class="linkb" data-backlib>${ic('back')} Back</button><div class="adet" style="margin-top:10px">${artHTML(a)}<div><div class="kind">${a.type}</div><h1>${esc(a.name)}</h1><p>${esc(a.desc||'')}${a.desc?'<br>':''}${items.length} songs${dur?' · '+fmtDur(dur):''} · Private (only on this device)</p>
@@ -514,7 +513,7 @@ function fileMenu(id){const f=F.get(id);if(!f)return;
 $('v-library').addEventListener('click',async e=>{const t=e.target;
  const menu=t.closest('[data-menu]');if(menu){e.stopPropagation();return songMenu(menu.dataset.menu)}
  const fv=t.closest('[data-fav]');if(fv){e.stopPropagation();P.upd(fv.dataset.fav,x=>x.fav=!x.fav);return renderLib()}
- const tb=t.closest('[data-tab2]');if(tb&&tb.dataset.tab2==='notes'){return go('notes')}if(tb){lib.tab=tb.dataset.tab2;lib.album=null;lib.proj=null;return renderLib()}
+ const tb=t.closest('[data-tab2]');if(tb&&tb.dataset.tab2==='notes'){return go('notes')}if(tb&&tb.dataset.tab2==='convert'){return go('convert')}if(tb){lib.tab=tb.dataset.tab2;lib.album=null;lib.proj=null;return renderLib()}
  const f=t.closest('[data-f]');if(f){lib.filter=f.dataset.f;return renderLib()}
  const lt=t.closest('[data-lt]');if(lt){const k=lt.dataset.lt;if(k==='recent'||k==='trash'||k==='imported'){lib.tab=k;return renderLib()}lib.filter=lib.filter===k?'all':k;return renderLib()}
  if(t.closest('[data-lall]')){lib.filter='all';return renderLib()}
@@ -554,11 +553,27 @@ const cvMt=f=>f.mt?f.mt.find(t=>window.MediaRecorder&&MediaRecorder.isTypeSuppor
 const cvList=()=>CVF.filter(f=>cvMt(f));
 const cvCur=()=>CVF.find(f=>f.v===(CV.fmt||'mp3'))||CVF[0];
 const canShareF=()=>{try{return!!(navigator.canShare&&navigator.canShare({files:[new File([new Blob(['x'])],'a.mp3',{type:'audio/mpeg'})]}))}catch(e){return false}};
+
+const CVSITE='https://saucelab-i95s.netlify.app',CVBLOCK=/(^|\.)(youtube\.com|youtu\.be|tiktok\.com|instagram\.com|spotify\.com|soundcloud\.com|music\.apple\.com|twitter\.com|x\.com|facebook\.com|fb\.watch|snapchat\.com|twitch\.tv|vimeo\.com|audiomack\.com|deezer\.com|tidal\.com|pandora\.com|music\.amazon\.)/i;
+function renderConv(){const el=$('v-convert');if(!el)return;el.innerHTML=convHTML();bindConv()}
+function cvFixUrl(u){try{const x=new URL(u.trim());let m;if(/drive\.google\.com$/.test(x.hostname)&&(m=x.pathname.match(/\/file\/d\/([^/]+)/)||[0,x.searchParams.get('id')])[1])return'https://drive.google.com/uc?export=download&id='+m[1];if(/dropbox\.com$/.test(x.hostname)){x.searchParams.set('dl','1');return x.href}return x.href}catch(e){return null}}
+async function loadUrl(raw){const err=$('cvUErr'),btn=$('cvUGo');const say=m=>{if(err)err.textContent=m};say('');const u=cvFixUrl(raw||'');if(!u||!/^https?:/i.test(u))return say('Paste a full link that starts with https://');
+ const host=new URL(u).hostname;if(CVBLOCK.test(host))return say('SauceLab can’t download from streaming sites like YouTube, TikTok or Spotify. Use your own copy of the file, or paste a direct file link (Google Drive, Dropbox, or a link ending in .mp3, .wav, .mp4).');
+ if(btn){btn.disabled=true;btn.textContent='Getting it…'}
+ try{let r=null;try{r=await fetch(u,{mode:'cors'});if(!r.ok)r=null}catch(e){r=null}
+  if(!r)r=await fetch(CVSITE+'/api/media?url='+encodeURIComponent(u));
+  if(!r.ok){let m='';try{m=(await r.json()).error}catch(e){}throw new Error(m||'That link didn’t give us a file ('+r.status+').')}
+  const ct=(r.headers.get('content-type')||'').split(';')[0];if(/text\/html/.test(ct))throw new Error('That link opens a web page, not a file. Use a direct download link.');
+  const blob=await r.blob();if(blob.size>100e6)throw new Error('That file is over 100 MB.');
+  let name=decodeURIComponent((new URL(r.url||u).pathname.split('/').pop()||'').replace(/\+/g,' '))||'linked file';const cd=r.headers.get('content-disposition');const fm=cd&&cd.match(/filename\*?=(?:UTF-8'')?"?([^";]+)/i);if(fm)name=decodeURIComponent(fm[1]);
+  if(!/\.[a-z0-9]{2,4}$/i.test(name))name+='.'+((ct.split('/')[1]||'mp3').replace('mpeg','mp3').replace('x-',''));
+  await loadConv(new File([blob],name,{type:blob.type||ct}))}
+ catch(e){say(e.message||'Couldn’t get that link.');if(btn){btn.disabled=false;btn.textContent='Get file'}}}
 function convHTML(){const f=CV.file,b=CV.buf,done=CV.out,cur=cvCur(),src=CV.isVid?'Video':'Audio',hd=`<div class="cvhd"><h1>${f?src:'Video'} to ${cur.l}</h1>`;
  if(!f||!b)return`<div class="cvx">${hd}<p>Turn any video or audio file into MP3, WAV, M4A or MP4. Nothing to install, no watermark, free.</p></div>
  <div class="drop2 cvdrop" id="cvDrop"><span class="cvup">${ic('upload')}</span><b>Click or drag & drop to upload your file</b><span class="dim">MP4, MOV, MP3, WAV, M4A, AAC, FLAC and more</span><button class="cta cvbig" id="cvPick">Select a file</button><input type="file" id="cvIn" accept="audio/*,video/*,.mp3,.wav,.m4a,.aac,.flac,.ogg,.mp4,.mov,.webm" hidden></div>
- <div class="cvfmts">${cvList().map(x=>`<button class="cvchip${x.v===cur.v?' on':''}" data-cvf="${x.v}">${x.l}</button>`).join('')}</div>
- <p class="dim cvnote">Works with files you already have. It doesn’t download from YouTube or TikTok links. For beats, use the producer’s own download.</p></div>`;
+ <div class="cvor"><span>or paste a link</span></div><div class="cvurl"><input type="url" id="cvU" placeholder="https://… Google Drive, Dropbox or a direct file link" inputmode="url" autocapitalize="off"><button class="cta" id="cvUGo">Get file</button></div><p class="auerr" id="cvUErr"></p><div class="cvfmts">${cvList().map(x=>`<button class="cvchip${x.v===cur.v?' on':''}" data-cvf="${x.v}">${x.l}</button>`).join('')}</div>
+ <p class="dim cvnote">Works with your own files and direct file links. It doesn’t download from YouTube, TikTok or other streaming sites. For beats, use the producer’s own download.</p></div>`;
  const st=CV.step||0,pct=CV.pct||0,vid=cur.k==='v',steps=['Decoding your file',(cur.k==='a'?'Converting':'Recording')+' to '+cur.l,vid?'Encoding the video':'Encoding the audio','Preparing your download'];
  return`<div class="cvx">${hd}</div>
  <div class="cvcard"><div class="cvfile"><span class="cvfi">${ic(CV.isVid?'film':'file')}</span><div><b>${esc(f.name)}</b><small>${fmtSize(f.size)} · ${fmtDur(b.duration)} · ${CV.isVid?'Video':b.numberOfChannels===1?'Mono':'Stereo'}</small></div>${CV.busy?`<span class="cvpct">${pct}%</span>`:''}<button class="cvx-x" data-cv="clear" aria-label="Remove file">${ic('trash')}</button></div>
@@ -581,18 +596,18 @@ function convHTML(){const f=CV.file,b=CV.buf,done=CV.out,cur=cvCur(),src=CV.isVi
   <div class="cvacts"><button class="cta cvbig" data-cv="get">${ic('dl')}Download</button>${canShareF()?`<button class="cvbig cvsec" data-cv="phone">${ic('share')}Save to phone</button>`:''}<button class="cvbig cvsec" data-cv="savelib">${ic('lib')}Save to Library</button></div>
   <button class="cvagain" data-cv="again">Convert another file</button></div>`:''}
  <div class="prog" hidden id="cvProg"><i></i></div></div>`}
-function bindConv(){const drop=$('cvDrop'),inp=$('cvIn');if(drop&&inp){$('cvPick').onclick=()=>inp.click();inp.onchange=()=>{if(inp.files[0])loadConv(inp.files[0])};
+function bindConv(){const drop=$('cvDrop'),inp=$('cvIn');const ug=$('cvUGo');if(ug){ug.onclick=()=>loadUrl($('cvU').value);$('cvU').onkeydown=e=>{if(e.key==='Enter')loadUrl(e.target.value)};$('cvU').onpaste=e=>setTimeout(()=>{const v=e.target.value;if(/^https?:/.test(v))loadUrl(v)},50)}if(drop&&inp){$('cvPick').onclick=()=>inp.click();inp.onchange=()=>{if(inp.files[0])loadConv(inp.files[0])};
  drop.ondragover=e=>{e.preventDefault();drop.classList.add('over')};drop.ondragleave=()=>drop.classList.remove('over');drop.ondrop=e=>{e.preventDefault();drop.classList.remove('over');const f=e.dataTransfer.files[0];if(f)loadConv(f)};}
- document.querySelectorAll('[data-cvf]').forEach(b=>b.onclick=()=>{const n=$('cvName');if(n)CV.name=n.value;CV.fmt=b.dataset.cvf;renderLib()});
+ document.querySelectorAll('[data-cvf]').forEach(b=>b.onclick=()=>{const n=$('cvName');if(n)CV.name=n.value;CV.fmt=b.dataset.cvf;renderConv()});
  document.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{const k=b.dataset.cv;
-  if(k==='clear'||k==='again'){if(CV.url)URL.revokeObjectURL(CV.url);Object.assign(CV,{file:null,buf:null,url:null,out:null,busy:false,step:0,pct:0,isVid:false,name:null});renderLib();return}
+  if(k==='clear'||k==='again'){if(CV.url)URL.revokeObjectURL(CV.url);Object.assign(CV,{file:null,buf:null,url:null,out:null,busy:false,step:0,pct:0,isVid:false,name:null});renderConv();return}
   if(k==='get'&&CV.out){S.saveFile(safeName(CV.out.name)+'.'+CV.out.ext,CV.out.blob,CV.out.blob.type);return}
   if(k==='phone'&&CV.out){const o=CV.out,file=new File([o.blob],safeName(o.name)+'.'+o.ext,{type:o.blob.type});navigator.share({files:[file],title:o.name}).catch(()=>{});return}
   if(k==='savelib'&&CV.out){(async()=>{const o=CV.out,id=S.nid();if(!await S.IDB.set('file:'+id,{blob:o.blob,ext:o.ext})){S.toast('Storage is full');return}const all=F.all();all.unshift({id,name:o.name,kind:o.kind||'beat',size:o.blob.size,dur:o.dur,added:now(),fmt:o.ext});F.save(all);S.toast('Saved to Library › Imported')})();return}
   runConv(k)})}
 function cvVidInfo(url){return new Promise(r=>{const v=document.createElement('video');v.preload='metadata';v.muted=true;v.onloadedmetadata=()=>r(v.videoWidth>0?{w:v.videoWidth,h:v.videoHeight}:null);v.onerror=()=>r(null);setTimeout(()=>r(null),4000);v.src=url})}
 async function loadConv(f){S.toast('Reading '+f.name+'…',0);try{const ab=await f.arrayBuffer(),buf=await S.ensureAC().decodeAudioData(ab);if(CV.url)URL.revokeObjectURL(CV.url);Object.assign(CV,{out:null,busy:false,step:0,pct:0,name:null});CV.file=f;CV.buf=buf;CV.url=URL.createObjectURL(f);
-  CV.vinfo=/^video\//.test(f.type)||/\.(mp4|mov|webm|m4v)$/i.test(f.name)?await cvVidInfo(CV.url):null;CV.isVid=!!CV.vinfo;if(!CV.fmt)CV.fmt='mp3';S.toast('Loaded '+f.name);renderLib()}
+  CV.vinfo=/^video\//.test(f.type)||/\.(mp4|mov|webm|m4v)$/i.test(f.name)?await cvVidInfo(CV.url):null;CV.isVid=!!CV.vinfo;if(!CV.fmt)CV.fmt='mp3';S.toast('Loaded '+f.name);renderConv()}
  catch(e){S.toast('Couldn’t read the audio in that file. This browser may not support that format. MP4, MP3, WAV and M4A work best.',6000)}}
 // records audio (and a picture) in real time with MediaRecorder
 function cvRecord(fmt,buf,onPct){return new Promise((res,rej)=>{const mt=cvMt(fmt),c=S.ensureAC(),dst=c.createMediaStreamDestination(),D=buf.duration;let tracks=[...dst.stream.getAudioTracks()],draw=null,vel=null,an=null,src;
@@ -626,11 +641,11 @@ function importSongs(){const inp=document.createElement('input');inp.type='file'
    const ext=(f.name.split('.').pop()||'audio').toLowerCase(),id=S.nid();if(!await S.IDB.set('file:'+id,{blob:f,ext}))throw new Error('storage full');
    const all=F.all();all.unshift({id,name:f.name.replace(/\.[^.]+$/,'').slice(0,60),kind:'song',size:f.size,dur,added:now(),fmt:ext});F.save(all);ok++}catch(e){bad.push(f.name+(e.message==='storage full'?' (storage full)':''))}}
   S.toast(ok?`Imported ${ok} song${ok>1?'s':''} to Library › Imported`:'Nothing imported',3000);if(bad.length)openModal(`<h2>Some files didn’t import</h2><p>These aren’t audio files this browser can play:</p><ul>${bad.map(b=>`<li>${esc(b)}</li>`).join('')}</ul><div class="row2"><button data-x>OK</button></div>`);
-  lib.tab='imported';lib.album=null;lib.proj=null;if(document.body.dataset.view==='library')renderLib();else go('library')};inp.click()}
+  lib.tab='imported';lib.album=null;lib.proj=null;if(document.body.dataset.view==='library')renderConv();else go('library')};inp.click()}
 window.importSongs=importSongs;
 async function runConv(mode){if(mode==='go'){if(convBusy||!CV.buf)return;convBusy=true;const v=id=>{const el=$(id);return el?(el.type==='checkbox'?el.checked:el.value):null};
   const opt={name:(v('cvName')||CV.name||'audio').trim().slice(0,60),fmt:CV.fmt||'mp3',br:+(v('cvBr')||320),sr:+(v('cvSr')||44100),ch:+(v('cvCh')||2),kind:v('cvKind')||'beat',norm:!!v('cvNorm')};
-  const set=(st,p)=>{CV.step=st;CV.pct=p;renderLib()},tick=ms=>new Promise(z=>setTimeout(z,ms));
+  const set=(st,p)=>{CV.step=st;CV.pct=p;renderConv()},tick=ms=>new Promise(z=>setTimeout(z,ms));
   try{CV.busy=true;set(0,8);await tick(250);set(1,30);
    const b=CV.buf,len=Math.ceil(b.duration*opt.sr),oc=new OfflineAudioContext(opt.ch,len,opt.sr),s=oc.createBufferSource();s.buffer=b;let node=s;
    if(opt.norm){let pk=0;for(let c=0;c<b.numberOfChannels;c++){const d=b.getChannelData(c);for(let i=0;i<d.length;i+=2){const x=Math.abs(d[i]);if(x>pk)pk=x}}const g=oc.createGain();g.gain.value=pk>0?Math.min(8,.98/pk):1;s.connect(g);node=g}
@@ -639,8 +654,8 @@ async function runConv(mode){if(mode==='go'){if(convBusy||!CV.buf)return;convBus
    else{let pk=1;if(opt.norm&&CV.isVid){pk=0;const d=CV.buf.getChannelData(0);for(let i=0;i<d.length;i+=4)pk=Math.max(pk,Math.abs(d[i]))}CV.gain=opt.norm&&CV.isVid&&pk>0?Math.min(8,.98/pk):1;set(1,0);
     blob=await cvRecord(fm,out,p=>{CV.pct=p;const pe=document.querySelector('.cvpct'),be=document.querySelector('.cvbar i');if(pe)pe.textContent=p+'%';if(be)be.style.width=p+'%'});set(2,96);
     const m=blob.type;ext=fm.v==='m4a'?'m4a':fm.v==='opus'?(m.includes('ogg')?'ogg':'webm'):m.includes('mp4')?'mp4':'webm';if(fm.v==='m4a')blob=new Blob([blob],{type:'audio/mp4'})}set(3,98);await tick(250);
-   CV.busy=false;CV.out={blob,ext,name:opt.name,kind:opt.kind,dur:out.duration};renderLib()}
-  catch(e){CV.busy=false;CV.step=0;renderLib();S.toast('Conversion failed: '+(e&&e.message||'error'),5000)}finally{convBusy=false}return}
+   CV.busy=false;CV.out={blob,ext,name:opt.name,kind:opt.kind,dur:out.duration};renderConv()}
+  catch(e){CV.busy=false;CV.step=0;renderConv();S.toast('Conversion failed: '+(e&&e.message||'error'),5000)}finally{convBusy=false}return}
  if(convBusy||!CV.buf)return;convBusy=true;const prog=$('cvProg'),bar=prog&&prog.firstChild;if(prog){prog.hidden=false;bar.style.width='15%'}
  try{const name=($('cvName').value||'audio').trim().slice(0,60),fmt=CV.fmt==='wav'?'wav':'mp3',kind=$('cvKind').value;S.toast('Converting…',0);const out=await convert();if(bar)bar.style.width='55%';await new Promise(z=>setTimeout(z,20));
   if(mode==='song'){S.addBufferTrack(out,name);if(bar)bar.style.width='100%';S.toast(name+' added to “'+(S.project.title||'your song')+'”');go('studio');return}
