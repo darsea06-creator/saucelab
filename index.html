@@ -1382,6 +1382,25 @@ body:not(.pro) #ptools{border-top:1px solid var(--line);background:#0e0e11}
 .prWrap{height:calc(100% - 120px)!important}
 #prHint:not([hidden])~.prVelW{display:none}
 body.pro .prVelW{border-radius:2px;border-color:#1c1f23}
+
+.etools .playmode{order:-1}@media(max-width:700px){#p-editor .etools{flex-wrap:wrap!important;overflow:visible!important;row-gap:6px}}
+.playmode{background:var(--acc)!important;color:#fff!important;border-color:var(--acc)!important;font-weight:700}
+#padsW{display:flex;flex-direction:column;gap:10px;height:calc(100% - 56px);min-height:220px}
+#padsW[hidden]{display:none}
+.padbar{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.padbar .sp{flex:1}
+#padRec{min-height:32px!important;border-radius:999px!important;padding:0 14px!important;font-weight:700}#padRec.on{background:#e5484d!important;color:#fff!important;border-color:#e5484d!important}
+.padoct{min-width:34px;text-align:center;font:700 12px ui-monospace,monospace}
+.pads{flex:1;display:grid;grid-template-columns:repeat(4,1fr);grid-template-rows:repeat(2,1fr);gap:10px}
+.pad{border-radius:14px!important;border:0!important;background:color-mix(in srgb,var(--pc) 22%,#141417)!important;box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--pc) 55%,transparent);display:flex!important;align-items:flex-end!important;justify-content:flex-start!important;padding:10px!important;font-weight:700;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none;transition:transform .06s,background .06s}
+.pad.hit{background:var(--pc)!important;transform:scale(.97);color:#111}
+.kbs{flex:1;display:grid;grid-template-rows:1fr 1fr;gap:8px}
+.kbrow{position:relative;display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.kw{border-radius:0 0 10px 10px!important;background:#f4f4f6!important;border:0!important;color:#555!important;display:flex!important;align-items:flex-end!important;justify-content:center!important;padding-bottom:8px!important;font-size:11px;font-weight:700;touch-action:none;user-select:none;-webkit-user-select:none;min-height:0!important}
+.kw.hit{background:#ffb08a!important}
+.kb{position:absolute;top:0;width:calc(100%/14);height:58%;border-radius:0 0 8px 8px!important;background:#16161a!important;border:0!important;z-index:2;touch-action:none;min-height:0!important;padding:0!important}
+.kb.hit{background:var(--acc)!important}
+body.pro .pad{border-radius:4px!important}
+@media(max-width:700px){#padsW{height:auto}.kbs{min-height:300px}.pads{min-height:260px}}
 /* BandLab laptop layout pass */
 @media(min-width:701px){
  body:not(.pro) .arr{grid-template-columns:var(--hw,224px) minmax(0,1fr)}
@@ -1562,10 +1581,12 @@ body.pro .keychip,body.pro .mvol{display:none}
       <label class="tgrp pro-only">Note length <select id="noteLen"><option value="1">1/16</option><option value="2" selected>1/8</option><option value="4">1/4</option><option value="8">1/2</option><option value="16">1 bar</option></select></label>
       <button id="bOctD" class="pro-only">Octave −</button><button id="bOctU" class="pro-only">Octave +</button>
       <button id="bClear">Clear notes</button>
+      <button id="bPlayMode" class="playmode" aria-pressed="false">Play pads</button>
       <span class="dim">Tap to add · tap a note to remove · drag its right edge to stretch</span>
     </div>
     <div id="prHint" class="empty" hidden></div>
     <div class="prWrap" id="prWrap"><canvas id="pr"></canvas></div>
+    <div id="padsW" hidden></div>
     <div class="prVelW" id="prVelW"><span>Velocity</span><canvas id="prVel" aria-label="Note velocity: drag the bars up or down"></canvas></div>
   </div>
   <div class="pane" id="p-loops" hidden></div>
@@ -2219,7 +2240,20 @@ function drawVel(t,c){const cv=$('prVel'),wrap=$('prWrap'),W=wrap.clientWidth,H=
 function velAt(e){const t=curTrack(),c=curClip();if(!t||!c)return;const cv=$('prVel'),r=cv.getBoundingClientRect(),wrap=$('prWrap'),X=e.clientX-r.left+wrap.scrollLeft-KW,Y=e.clientY-r.top,s=X/CW,H=r.height;
  const hits=c.notes.filter(n=>Math.abs(n.s+.1-s)<.6);if(!hits.length)return;const v=Math.max(.05,Math.min(1,1-(Y-4)/(H-8)));hits.forEach(n=>n.v=Math.round(v*100)/100);velDrag=true;drawPR()}
 {const cv=$('prVel');cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);velAt(e)});cv.addEventListener('pointermove',e=>{if(velDrag)velAt(e)});cv.addEventListener('pointerup',()=>{if(velDrag){velDrag=null;commit(true)}})}
-function drawPR(){const cv=$('pr'),wrap=$('prWrap'),t=curTrack(),c=curClip(),hint=$('prHint');
+let playMode=false,padRec=false,padOct=4;const PADC=['#ff5a5f','#ffb020','#ffd43b','#3ddc97','#22c3ee','#6c8cff','#b37cff','#ff7ac6'];
+function liveNote(t,p,vel){const c=ensureAC();if(!G)return;const n=G.tracks&&G.tracks[t.id];const dur=t.kind==='drums'?.4:.9,acts=[];playNote(c,n?n.in:G.master.in,t,p,c.currentTime+.005,dur,vel??.9,acts);return acts}
+function padRecNote(t,p,len){if(!padRec||!playing)return;let c=t.clips.find(cl=>pos>=cl.start&&pos<cEnd(cl));if(!c){c={id:nid(),start:Math.floor(pos/16)*16,len:16,pat:16,ph:0,notes:[]};t.clips.push(c)}const s=((Math.round(pos)-c.start+(c.ph||0))%c.pat+c.pat)%c.pat;if(!c.notes.some(n=>n.s===s&&n.p===p))c.notes.push({s,l:Math.max(1,len||1),p,v:.9});drawTL()}
+function renderPads(){const W=$('padsW'),t=curTrack();if(!W)return;const on=playMode&&t&&t.kind!=='audio'&&t.kind!=='bus';W.hidden=!on;$('prWrap').style.display=on?'none':'';$('prVelW').style.display=on?'none':'';const b=$('bPlayMode');if(b){b.hidden=!t||t.kind==='audio'||t.kind==='bus';b.textContent=playMode?'Piano roll':(t&&t.kind==='drums'?'Play pads':'Play keys');b.setAttribute('aria-pressed',playMode)}
+ if(!on){W._sig='';return}const sig=[t.id,t.kind,padRec,padOct].join('|');if(W._sig===sig)return;W._sig=sig;const rec=`<div class="padbar"><button id="padPlay" aria-label="Play or pause">▶︎ / ❚❚</button><button id="padRec" class="${padRec?'on':''}" aria-pressed="${padRec}">● Record notes</button><span class="dim">${padRec?'Press play, then tap. Notes land on the beat.':'Tap to play. Turn on Record notes to add them to the song.'}</span><span class="sp"></span>${t.kind!=='drums'?`<button id="padOd" aria-label="Octave down">Oct −</button><b class="padoct">C${padOct}</b><button id="padOu" aria-label="Octave up">Oct +</button>`:''}</div>`;
+ if(t.kind==='drums'){W.innerHTML=rec+`<div class="pads">${DRUMS.map((d,i)=>`<button class="pad" data-pad="${i}" style="--pc:${PADC[i]}"><span>${d}</span></button>`).join('')}</div>`}
+ else{const row=o=>`<div class="kbrow">${[0,2,4,5,7,9,11].map(k=>`<button class="kw" data-kp="${o*12+k}"><span>${NOTE[k]}${k===0?o-1:''}</span></button>`).join('')}${[[1,1],[3,2],[6,4],[8,5],[10,6]].map(([k,i])=>`<button class="kb" data-kp="${o*12+k}" style="left:calc(${i}*100%/7 - 100%/28)"></button>`).join('')}</div>`;W.innerHTML=rec+`<div class="kbs">${row(padOct+2)}${row(padOct+1)}</div>`}
+ $('padPlay').onclick=()=>$('bPlay').click();
+ $('padRec').onclick=()=>{padRec=!padRec;renderPads();if(padRec&&!playing)toast('Press play, then tap the '+(t.kind==='drums'?'pads':'keys'),1800)};
+ if($('padOd')){$('padOd').onclick=()=>{padOct=Math.max(1,padOct-1);renderPads()};$('padOu').onclick=()=>{padOct=Math.min(6,padOct+1);renderPads()}}}
+{const W=$('padsW');const held=new Map();W.addEventListener('pointerdown',e=>{const b=e.target.closest('[data-pad],[data-kp]');if(!b)return;e.preventDefault();const t=curTrack();if(!t)return;const p=+(b.dataset.pad??b.dataset.kp);b.classList.add('hit');const acts=liveNote(t,p,.95);held.set(e.pointerId,{b,p,t0:pos,acts});if(t.kind==='drums')padRecNote(t,p,1)});
+ const up=e=>{const hd=held.get(e.pointerId);if(!hd)return;held.delete(e.pointerId);hd.b.classList.remove('hit');const t=curTrack();if(t&&t.kind!=='drums'){(hd.acts||[]).forEach(a=>{try{a.stop(ensureAC().currentTime+.05)}catch(err){}});if(padRec&&playing){const len=Math.max(1,Math.round(pos-hd.t0));const keep=pos;pos=hd.t0;padRecNote(t,hd.p,len);pos=keep}}};W.addEventListener('pointerup',up);W.addEventListener('pointercancel',up);W.addEventListener('pointerleave',up)}
+$('bPlayMode').onclick=()=>{playMode=!playMode;renderPads();if(!playMode)drawPR()};
+function drawPR(){renderPads();if(playMode&&curTrack()&&curTrack().kind!=='audio')return;const cv=$('pr'),wrap=$('prWrap'),t=curTrack(),c=curClip(),hint=$('prHint');
  const pbar=hint.previousElementSibling;if(t&&t.kind==='audio'&&!isPro()){wrap.hidden=true;hint.hidden=false;if(pbar)pbar.style.display='none';return audioEditor(hint,t,c)}hint.classList.remove('aed');if(pbar)pbar.style.display='';
  if(!t||!c||t.kind==='audio'){hint.hidden=false;wrap.hidden=true;hint.textContent=t&&t.kind==='audio'?'Voice and audio tracks don’t have notes. Select a clip to split, trim or fade it, or open Effects for vocal presets.':'Select a beat or instrument clip to edit its notes. Tap an empty spot on an instrument track to make a new one, or grab a ready-made pattern from Loops.';return}
  hint.hidden=true;wrap.hidden=false;
@@ -2392,7 +2426,7 @@ function positionClipbar(){const el=$('clipbar'),t=curTrack(),c=curClip();if(el.
  let top=y;if(top+bh>lim)top=r.top+RUL+ti*RH-bh-6;let left=Math.max(w.left+4,Math.min(x,innerWidth-bw-6));
  el.style.top=Math.max(w.top+4,top)+'px';el.style.left=left+'px';el.classList.toggle('offview',x+c.len*PX<w.left||x>w.right||top<w.top-bh)}
 ['scroll'].forEach(ev=>{$('tlWrap').addEventListener(ev,positionClipbar,{passive:true});$('arr').addEventListener(ev,positionClipbar,{passive:true})});addEventListener('resize',positionClipbar);
-$('clipbar').addEventListener('click',e=>{if(e.target.closest('[data-cut]')){setCut(!cutTool);return}const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='fades')return fadeSheet();if(a==='more'){const r=b.getBoundingClientRect();return clipMenu(r.left,r.bottom+6,null)}if(a==='split')splitClip();else if(a==='tstart')trimClip('start');else if(a==='tend')trimClip('end');else if(a==='desel'){selClip=null;selChanged()}else if(a==='copy')copyClip(false);else if(a==='paste'){pasteClip();snack('Pasted','undo')}else if(a==='dup'){dupClip();snack('Duplicated','undo')}else if(a==='del'){delClip();snack('Clip deleted','undo')}else if(a==='notes')showTab('editor')});
+$('clipbar').addEventListener('click',e=>{if(e.target.closest('[data-cut]')){setCut(!cutTool);return}const b=e.target.closest('[data-a]');if(!b)return;const a=b.dataset.a;if(a==='fades')return fadeSheet();if(a==='more'){const r=b.getBoundingClientRect();return clipMenu(r.left,r.bottom+6,null)}if(a==='split')splitClip();else if(a==='tstart')trimClip('start');else if(a==='tend')trimClip('end');else if(a==='desel'){selClip=null;selChanged()}else if(a==='copy')copyClip(false);else if(a==='paste'){pasteClip();snack('Pasted','undo')}else if(a==='dup'){dupClip();snack('Duplicated','undo')}else if(a==='del'){delClip();snack('Clip deleted','undo')}else if(a==='notes')openDock('editor')});
 $('clipbar').addEventListener('input',e=>{const k=e.target.dataset.k,c=curClip();if(!k||!c)return;c[k]=+e.target.value;drawTL()});
 $('clipbar').addEventListener('change',()=>commit(true));
 function fadeHit(t,cl,x,y){if(!t||t.kind!=='audio'||cl.id!==selClip)return null;const ti=project.tracks.indexOf(t),top=RUL+ti*RH+6;if(y-top>16||y<top-4)return null;
