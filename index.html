@@ -2636,9 +2636,9 @@ function carve(t,s,e){const sd=stepDur(),out=[];
 let saveT;
 let curPid=null;const PK='saucelab-projects',PJ=id=>'saucelab-proj:'+id;
 const PIDX=()=>{try{return JSON.parse(localStorage.getItem(PK)||'[]')}catch(e){return[]}},PSAVE=v=>{try{localStorage.setItem(PK,JSON.stringify(v))}catch(e){}};
-let savedSnap='',SWAP=0;const WKEY=id=>'saucelab-work:'+id;
-const isDirty=()=>!SWAP&&!!curPid&&!!project&&snap()!==savedSnap;
-function saveNow(){if(SWAP)return setTimeout(saveNow,400);if(!curPid)return;setTimeout(()=>{try{dispatchEvent(new CustomEvent('sl-saved',{detail:{id:curPid}}))}catch(e){}},0);clearTimeout(saveT);const s=snap();let changedNow=false;try{const prev=localStorage.getItem(PJ(curPid));changedNow=prev!==s;if(changedNow&&prev){const rk='saucelab-revs:'+curPid;let rv=[];try{rv=JSON.parse(localStorage.getItem(rk)||'[]')}catch(e){}rv.unshift({at:Date.now(),json:prev});try{localStorage.setItem(rk,JSON.stringify(rv.slice(0,10)))}catch(e){try{localStorage.setItem(rk,JSON.stringify(rv.slice(0,3)))}catch(e2){}}}if(changedNow)localStorage.setItem(PJ(curPid),s);localStorage.removeItem(WKEY(curPid))}catch(e){toast('Device storage is full. Delete old songs or memos in Library.',6000);return false}
+let savedSnap='',SWAP=0,PGEN=0,SWAPG=-1;const swapping=()=>SWAP>0&&SWAPG===PGEN;const WKEY=id=>'saucelab-work:'+id;
+const isDirty=()=>!swapping()&&!!curPid&&!!project&&snap()!==savedSnap;
+function saveNow(){if(swapping())return setTimeout(saveNow,400);if(!curPid)return;setTimeout(()=>{try{dispatchEvent(new CustomEvent('sl-saved',{detail:{id:curPid}}))}catch(e){}},0);clearTimeout(saveT);const s=snap();let changedNow=false;try{const prev=localStorage.getItem(PJ(curPid));changedNow=prev!==s;if(changedNow&&prev){const rk='saucelab-revs:'+curPid;let rv=[];try{rv=JSON.parse(localStorage.getItem(rk)||'[]')}catch(e){}rv.unshift({at:Date.now(),json:prev});try{localStorage.setItem(rk,JSON.stringify(rv.slice(0,10)))}catch(e){try{localStorage.setItem(rk,JSON.stringify(rv.slice(0,3)))}catch(e2){}}}if(changedNow)localStorage.setItem(PJ(curPid),s);localStorage.removeItem(WKEY(curPid))}catch(e){toast('Device storage is full. Delete old songs or memos in Library.',6000);return false}
  savedSnap=s;const ix=PIDX();let e=ix.find(x=>x.id===curPid);if(!e){e={id:curPid,created:Date.now(),updated:Date.now(),status:'draft'};ix.unshift(e)}e.title=project.title||'Untitled song';e.bpm=project.bpm;e.tracks=project.tracks.length;e.type=project.type;if(changedNow)e.updated=Date.now();PSAVE(ix);updSave();dispatchEvent(new Event('sl-projects'));return true}
 function saveWork(){if(!curPid)return;try{if(isDirty())localStorage.setItem(WKEY(curPid),snap());else localStorage.removeItem(WKEY(curPid))}catch(e){}updSave()}
 function persist(){clearTimeout(saveT);saveT=setTimeout(saveWork,300);updSave()}
@@ -2651,7 +2651,7 @@ function recoverWork(){const w=workCopy();if(!w)return;try{project=migrate(JSON.
 function discardWork(){try{localStorage.removeItem(WKEY(curPid))}catch(e){}}
 addEventListener('beforeunload',e=>{if(isDirty()){e.preventDefault();e.returnValue=''}});
 function openProject(id){if(rec)return false;if(playing)pause();let p=null;try{p=JSON.parse(localStorage.getItem(PJ(id)))}catch(e){}if(!p||!Array.isArray(p.tracks)){toast('Could not open that song');return false}
- curPid=id;try{localStorage.setItem('saucelab-current',id)}catch(e){}project=migrate(p);savedSnap=snap();undoS=[];redoS=[];lastSaved=snap();pos=0;selTrack=project.tracks[0]?.id||null;selClip=null;
+ curPid=id;try{localStorage.setItem('saucelab-current',id)}catch(e){}PGEN++;project=migrate(p);savedSnap=snap();undoS=[];redoS=[];lastSaved=snap();pos=0;selTrack=project.tracks[0]?.id||null;selClip=null;
  const ix=PIDX(),en=ix.find(x=>x.id===id);if(en){en.opened=Date.now();PSAVE(ix)}changed(true);selChanged();updTime();showLoader(project.title);const t0=Date.now();loadBuffers().finally(()=>setTimeout(hideLoader,Math.max(0,1100-(Date.now()-t0))));dispatchEvent(new Event('sl-open'));return true}
 function newProject(title,opts={}){if(rec)return null;const type=opts.type==='producer'?'producer':'artist',id=nid(),p={title:title||'Untitled song',type,bpm:opts.bpm||project?.bpm||140,loop:true,master:'balanced',mset:{preset:'balanced',int:1,inG:0,lo:0,mid:0,hi:0,vol:1},pro:!!project?.pro,tracks:[]};
  const add=(k,pr)=>{const t=newTrack(k,pr,p.tracks.length);p.tracks.push(t);return t};
@@ -2660,7 +2660,7 @@ function newProject(title,opts={}){if(rec)return null;const type=opts.type==='pr
  try{localStorage.setItem(PJ(id),JSON.stringify(p))}catch(e){}
  const ix=PIDX();ix.unshift({id,title:p.title,type,created:Date.now(),updated:Date.now(),opened:Date.now(),status:'draft',bpm:p.bpm,tracks:p.tracks.length});PSAVE(ix);openProject(id);
  if(type==='artist'){selTrack=p.tracks[0].id;selChanged()}return id}
-async function makeArtistDemo(){SWAP++;const keep=project;let b;try{project=demo();b=await renderMix()}finally{project=keep;SWAP--;drawAll()}
+async function makeArtistDemo(){SWAP++;SWAPG=PGEN;const g0=PGEN,keep=project;let b;try{project=demo();b=await renderMix()}finally{if(g0===PGEN)project=keep;SWAP--;drawAll()}
  const id=nid(),bid=nid();BUF[bid]=b;await IDB.put(bid,b);const p={title:'Artist demo',type:'artist',bpm:140,loop:true,master:'balanced',mset:{preset:'balanced',int:1,inG:0,lo:0,mid:0,hi:0,vol:1},pro:false,tracks:[]};
  const bt=newTrack('audio',null,0);bt.name='Beat';bt.role='beat';bt.chain=[];bt.vol=.85;bt.clips.push({id:nid(),start:0,len:Math.round(b.duration/(60/140/4)*4)/4,buf:bid,off:0,fi:0,fo:.5,g:1,name:'Sample beat (made in SauceLab)'});
  const v=newTrack('audio',null,1);v.name='Lead vocal';p.tracks.push(bt,v);try{localStorage.setItem(PJ(id),JSON.stringify(p))}catch(e){}
@@ -2669,10 +2669,10 @@ function importProjectJSON(j){if(!j||!Array.isArray(j.tracks))return null;const 
  const ix=PIDX();ix.unshift({id,title:p.title,type:p.type,created:Date.now(),updated:Date.now(),status:'draft',bpm:p.bpm,tracks:p.tracks.length});PSAVE(ix);return id}
 async function bounce(id){if(id===curPid&&!isDirty()){await ensureAllTuned();return renderMix()}
  let p=null;try{p=JSON.parse(localStorage.getItem(PJ(id)))}catch(e){}if(!p)throw new Error('Song not found');
- SWAP++;const keep=project;project=migrate(p);try{await loadBuffers();await ensureAllTuned();return await renderMix()}finally{project=keep;SWAP--;drawAll()}}
-async function bounceJSON(json){const p=typeof json==='string'?JSON.parse(json):json;SWAP++;const keep=project;project=migrate(p);try{await loadBuffers();await ensureAllTuned();return await renderMix()}finally{project=keep;SWAP--;drawAll()}}
-async function renderTrackOnly(t){SWAP++;const keep=project,tr=JSON.parse(JSON.stringify({...t,clips:[]}));tr.clips=t.clips;tr.mute=false;tr.solo=false;tr.out=null;const mb=mBypass;
- project={...keep,tracks:[tr]};mBypass=true;try{await loadBuffers();return await renderMix()}finally{project=keep;SWAP--;mBypass=mb;drawAll()}}
+ SWAP++;SWAPG=PGEN;const g0=PGEN,keep=project;project=migrate(p);try{await loadBuffers();await ensureAllTuned();return await renderMix()}finally{if(g0===PGEN)project=keep;SWAP--;drawAll()}}
+async function bounceJSON(json){const p=typeof json==='string'?JSON.parse(json):json;SWAP++;SWAPG=PGEN;const g0=PGEN,keep=project;project=migrate(p);try{await loadBuffers();await ensureAllTuned();return await renderMix()}finally{if(g0===PGEN)project=keep;SWAP--;drawAll()}}
+async function renderTrackOnly(t){SWAP++;SWAPG=PGEN;const g0=PGEN,keep=project,tr=JSON.parse(JSON.stringify({...t,clips:[]}));tr.clips=t.clips;tr.mute=false;tr.solo=false;tr.out=null;const mb=mBypass;
+ project={...keep,tracks:[tr]};mBypass=true;try{await loadBuffers();return await renderMix()}finally{if(g0===PGEN)project=keep;SWAP--;mBypass=mb;drawAll()}}
 async function trackRender(t,k){toast(k==='exp'?'Exporting '+t.name+'…':'Freezing '+t.name+'…',0);try{const b=await renderTrackOnly(t);
  if(k==='exp'){saveFile((t.name.replace(/[^\p{L}\p{N} _-]/gu,'').trim()||'track')+'.wav',toWav(b),'audio/wav');toast('Exported '+t.name+'.wav',1800);return}
  const keepPos=pos;pos=0;const nt=addBufferTrack(b,t.name+' (frozen)');pos=keepPos;nt.color=t.color;const i=project.tracks.indexOf(t);project.tracks.splice(project.tracks.indexOf(nt),1);project.tracks.splice(i+1,0,nt);t.mute=true;commit();renderHeads();drawTL();snack('Frozen: '+t.name+' is muted and a new audio track holds its sound','undo')}catch(e){toast('Could not render: '+e.message,2500)}}
@@ -2709,7 +2709,7 @@ function duckSheet(t){const srcs=project.tracks.filter(x=>x.id!==t.id&&x.kind!==
  if($('dkOff'))$('dkOff').onclick=()=>{delete t.duck;commit(true);closeSheet();renderHeads();toast('Sidechain off')}}
 function addBufferTrack(b,name){const id=nid();BUF[id]=b;IDB.put(id,b);const t=newTrack('audio',null,project.tracks.length);t.name=(name||'Audio').slice(0,30);t.chain=[];if(/beat|instrumental|inst/i.test(name||''))t.role='beat';project.tracks.push(t);
  const c={id:nid(),start:Math.floor(pos/SPB)*SPB,len:b.duration/stepDur(),buf:id,off:0,fi:0,fo:0,g:1,name:(name||'Audio').slice(0,40)};t.clips.push(c);selTrack=t.id;selClip=c.id;commit();return t}
-function commit(soft){if(SWAP)return;const now=snap();if(now===lastSaved)return;undoS.push(lastSaved);if(undoS.length>100)undoS.shift();redoS=[];lastSaved=now;changed(!soft);slEmit(now)}
+function commit(soft){if(swapping())return;const now=snap();if(now===lastSaved)return;undoS.push(lastSaved);if(undoS.length>100)undoS.shift();redoS=[];lastSaved=now;changed(!soft);slEmit(now)}
 let remoteApplying=false;const slEmit=j=>{if(remoteApplying||!curPid)return;try{dispatchEvent(new CustomEvent('sl-commit',{detail:{id:curPid,json:j}}))}catch(e){}};
 function applyRemote(json){if(rec)return false;try{remoteApplying=true;project=migrate(JSON.parse(json));lastSaved=snap();fixSel();changed(true);loadBuffers();return true}catch(e){console.warn('remote',e);return false}finally{remoteApplying=false}}
 let snT;function snack(msg,act){const s=$('snack');if(!s)return;s.innerHTML=`<span>${esc(msg)}</span>${act==='undo'?`<button data-sk="undo">${I('undo')}Undo</button>`:act==='redo'?`<button data-sk="redo">${I('redo')}Redo</button>`:''}`;s.classList.add('show');clearTimeout(snT);snT=setTimeout(()=>s.classList.remove('show'),4200)}
