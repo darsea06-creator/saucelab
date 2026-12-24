@@ -710,3 +710,13 @@ input[type=text]:focus,input[type=search]:focus,input[type=email]:focus,input[ty
 .st-moods button{display:grid;gap:8px;padding:8px;border-radius:14px;border:1px solid rgba(255,255,255,.08);background:rgba(255,255,255,.03);color:var(--ink);text-align:left;cursor:pointer}.st-moods button.on{border-color:var(--acc);box-shadow:0 0 0 1px var(--acc)}
 .mprev{display:grid;grid-template-columns:18px 1fr;grid-template-rows:1fr 1fr;gap:4px;height:58px;padding:5px;border-radius:9px;background:var(--mb)}.mprev i{border-radius:4px;background:var(--mp)}.mprev i:first-child{grid-row:span 2}.mprev i:last-child{background:var(--acc);opacity:.85;width:60%}
 .st-moods b{font-size:12.5px}
+/* Notes over the studio */
+body.notesover #v-notes{position:fixed;z-index:120;top:0;bottom:0;right:0;width:min(760px,100vw);max-width:none;margin:0;padding:0 18px 40px;overflow:auto;background:var(--bg);box-shadow:-30px 0 80px rgba(0,0,0,.55);border-left:1px solid rgba(255,255,255,.08);animation:nover .28s cubic-bezier(.2,.8,.2,1)}
+@keyframes nover{from{transform:translateX(40px);opacity:0}to{transform:none;opacity:1}}
+@media(max-width:700px){body.notesover #v-notes{width:100vw;border-left:0;padding:0 12px 40px;animation-name:noverm}@keyframes noverm{from{transform:translateY(30px);opacity:0}to{transform:none;opacity:1}}}
+body.notesover #v-notes>.vh{display:none}body.notesover #v-notes .nlist{display:none!important}body.notesover #v-notes .notes{display:block!important}
+.nover-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:12px 0;margin-bottom:6px;background:linear-gradient(var(--bg) 80%,transparent)}
+.nover-bar b{font-size:17px}.nover-bar small{color:var(--dim);font-size:12px;margin-left:auto}
+.nover-x{display:flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.1);background:rgba(255,255,255,.05);color:var(--ink);font-weight:700;cursor:pointer}
+@media(max-width:700px){.nover-bar small{display:none}}
+.lyfull{background:var(--acc)!important;color:#fff!important;border-color:transparent!important}
