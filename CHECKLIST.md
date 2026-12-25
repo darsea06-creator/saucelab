@@ -14,7 +14,7 @@ Last verified: Dec 25, 2026 (qa 14/14 · 14/14 · 15/15, qa2 8/8, sweep 0 errors
 - ✅ Every pop-up has a ✕ button
 - 🟡 Punch-in/out, loop recording, comping: these exist; they need a phone playtest
 - ⬜ Mic picker for multiple inputs (only partly built)
-- ⬜ Crossfades between overlapping clips
+- ✅ **Crossfades**: overlapping clips on a track crossfade automatically (equal-power, level stays steady)
 
 ## Vocal tools
 - ✅ Vocal Cleanup: noise, hum, breath reduction; A/B preview; restore original
@@ -35,7 +35,7 @@ Last verified: Dec 25, 2026 (qa 14/14 · 14/14 · 15/15, qa2 8/8, sweep 0 errors
 - ✅ **New: Loudness check**: LUFS (BS.1770 method, matches the reference tone) plus peak, explained in plain words
 - ✅ **New: peak safety stage** on the master, so exports never go over 0 dB (the demo song was peaking at +0.8 dB; it now peaks at −0.1 dB)
 - ✅ Mix Check (clipping, harshness, mud)
-- ⬜ Live LUFS meter during playback (the check after rendering is done)
+- ✅ **Live loudness meter** in Mastering while playing, with the streaming level (−14) marked
 
 ## Projects
 - ✅ Autosave, a crash draft, and a recovery prompt
@@ -43,8 +43,8 @@ Last verified: Dec 25, 2026 (qa 14/14 · 14/14 · 15/15, qa2 8/8, sweep 0 errors
 - ✅ **New: named versions** (Ctrl+Shift+S), and a **Versions** button in the Tools hub
 - ✅ Backup and restore of everything (zip), tested in a fresh browser
 - ✅ Import stems or a full song from BandLab exports
-- 🟡 Project templates exist (beat, vocal and so on); still to check each one makes a usable setup
-- ⬜ Library search, sort and favorite projects (check what exists, then fill the gaps)
+- ✅ **6 templates**: Rap, Melodic rap, R&B, Vocal recording, Podcast, Full song. Each comes with named tracks, vocal presets and tempo
+- ✅ Library search, sort (Recent / A–Z), favorites, Drafts/Finished filters (already built; verified)
 
 ## Accounts / cloud (Supabase)
 - ✅ Sign up, sign in, sign out, change password, cloud save, collab

@@ -58,16 +58,18 @@ function checkRecovery(){const w=S.workCopy();if(!w)return;const t=S.project.tit
  openModal(`<h2>Recover unsaved changes?</h2><p>“${esc(t)}” has changes from last time that weren’t saved (maybe the page closed or the browser crashed).</p><div class="row2"><button id="rDis">Discard them</button><button class="cta" id="rRec">Recover</button></div>`,b=>{
   b.querySelector('#rRec').onclick=()=>{S.recoverWork();closeModal();S.toast('Recovered. Tap Save to keep them.')};b.querySelector('#rDis').onclick=()=>{S.discardWork();closeModal()}})}
 addEventListener('sl-open',()=>setTimeout(checkRecovery,50));
+const TPLN={rap:'Rap song',melodic:'Melodic rap',rnb:'R&B song',vocal:'Vocal recording',podcast:'Podcast',full:'Full song'};
 function chooseSession(title,cb){openModal(`<h2>New song</h2><p>What are you making? You can switch later.</p><div class="igrid">
  <button class="ib" data-ns="artist" style="--c:var(--acc)"><span class="av">${ic('mic')}</span>Artist session<small>Import a beat and record your vocals over it</small></button>
- <button class="ib" data-ns="producer" style="--c:var(--acc2)"><span class="av">${ic('studio')}</span>Producer session<small>Make a beat with drums, 808s, synths and loops</small></button></div><div class="row2"><button data-x>Cancel</button></div>`,b=>b.onclick=e=>{const x=e.target.closest('[data-ns]');if(!x)return;closeModal();cb(x.dataset.ns)})}
+ <button class="ib" data-ns="producer" style="--c:var(--acc2)"><span class="av">${ic('studio')}</span>Producer session<small>Make a beat with drums, 808s, synths and loops</small></button></div>
+ <p class="tpl-h">Or start ready to go</p><div class="tpl-g">${[['rap','Rap song','Lead, double & ad-libs'],['melodic','Melodic rap','Smooth lead + harmony'],['rnb','R&amp;B','Silky lead + 2 harmonies'],['vocal','Vocal recording','Beat + clean vocal'],['podcast','Podcast','Host, guest & intro'],['full','Full song','Beat tracks + vocals']].map(([k,n,d])=>`<button data-ns="${k==='full'?'producer':'artist'}" data-tpl="${k}"><b>${n}</b><small>${d}</small></button>`).join('')}</div><div class="row2"><button data-x>Cancel</button></div>`,b=>b.onclick=e=>{const x=e.target.closest('[data-ns]');if(!x)return;closeModal();cb(x.dataset.ns,x.dataset.tpl)})}
 
 function createMenu(){openModal(`<h2>Create</h2><div class="mlist2">
  <button data-c="artist">${ic('mic')}New artist session<small style="margin-left:auto;color:var(--dim)">Record over a beat</small></button>
  <button data-c="producer">${ic('studio')}New producer session<small style="margin-left:auto;color:var(--dim)">Make a beat</small></button>
  <button data-c="note">${ic('notes')}Write lyrics</button><button data-c="imp">${ic('upload')}Import your songs<small style="margin-left:auto;color:var(--dim)">MP3, WAV, M4A</small></button><button data-c="conv">${ic('conv')}Convert a video to MP3</button>
  <button data-c="album">${ic('album')}New album or playlist</button></div><div class="row2"><button data-x>Close</button></div>`,b=>b.onclick=e=>{const c=e.target.closest('[data-c]');if(!c)return;const k=c.dataset.c;closeModal();
- if(k==='artist'||k==='producer')newSong('Untitled song',k);else if(k==='note'){go('notes');const n=newNote({});openNote(n.id)}else if(k==='imp')importSongs();else if(k==='conv'){go('convert');return;lib.tab='convert';lib.album=null;go('library')}else editCollection(null,'album')})}
+ if(k==='artist'||k==='producer')newSong('',k);else if(k==='note'){go('notes');const n=newNote({});openNote(n.id)}else if(k==='imp')importSongs();else if(k==='conv'){go('convert');return;lib.tab='convert';lib.album=null;go('library')}else editCollection(null,'album')})}
 nav.addEventListener('click',e=>{if(e.target.closest('#navPlus'))createMenu();});
 window.SLgo=v=>go(v);
 {const lg=document.querySelector('header.top .logo');if(lg){const bb=document.createElement('button');bb.id='sBack';bb.setAttribute('aria-label','Back to home');bb.innerHTML='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>';bb.onclick=()=>go('home');lg.before(bb)}}
@@ -105,7 +107,7 @@ function duplicateProject(id){if(id===S.pid)S.save();const src=localStorage.getI
 async function deleteProject(id){const e=P.get(id);if(!e)return;if(!await confirmBox('Delete “'+(e.title||'Untitled song')+'”?','It moves to Trash in your Library. You can restore it for 30 days.'))return;
  P.upd(id,x=>x.deleted=now());if(id===S.pid){const o=P.live()[0];if(o)S.open(o.id);else S.create('Untitled song')}S.toast('Moved to Trash');rerender()}
 function openInStudio(id){if(id===S.pid)return go('studio');guard(()=>{if(S.open(id))go('studio',true)})}
-function newSong(title,type){const run=tp=>guard(()=>{const id=S.create(title||'Untitled song',{type:tp});if(id)go('studio',true)});if(type)run(type);else chooseSession(title,run);return true}
+function newSong(title,type){const run=(tp,tpl)=>guard(()=>{const id=S.create(title||(tpl&&TPLN[tpl])||'Untitled song',{type:tp,tpl});if(id)go('studio',true)});if(type)run(type);else chooseSession(title,run);return true}
 
 /* ---------- data: files, albums, history ---------- */
 const F={all:()=>LS.get(K.files,[]),save:v=>LS.set(K.files,v),get:id=>F.all().find(f=>f.id===id)};
