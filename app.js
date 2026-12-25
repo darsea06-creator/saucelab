@@ -365,8 +365,8 @@ document.addEventListener('click',e=>{if(document.body.dataset.view!=='profile')
  const pp=t.closest('[data-pp]');if(pp){lib.proj=pp.dataset.pp;lib.album=null;return go('library')}
  const pa=t.closest('[data-palb]');if(pa){lib.album=pa.dataset.palb;lib.proj=null;lib.tab='albums';return go('library')}});
 /* ===== Feed home (BandLab-style) ===== */
-const FTABS={foryou:'For You',following:'Following',studio:'Your studio'},FGEN=['Hip Hop','Trap','R&B','Pop','Drill','Rock','Lo-fi','Electronic','Afrobeats','Gospel','Country','Other'];
-const FD={tab:LS.get('saucelab-feedtab','foryou'),posts:[],busy:false};
+const FTABS={foryou:'For You',following:'Following'},FGEN=['Hip Hop','Trap','R&B','Pop','Drill','Rock','Lo-fi','Electronic','Afrobeats','Gospel','Country','Other'];
+const FD={tab:(t=>t==='following'?t:'foryou')(LS.get('saucelab-feedtab','foryou')),posts:[],busy:false};
 const FL_KEY='saucelab-posts',FOL_KEY='saucelab-follows',LIKE_KEY='saucelab-likes';
 const FEED={
  on(){return!!AUTH.client},
@@ -393,8 +393,11 @@ const ftags=t=>esc(t).replace(/(^|\s)(#[\p{L}\p{N}_]+)/gu,'$1<b class="ftag">$2<
 function renderHome(){const el=$('v-home');
  el.innerHTML=`<div class="fhead"><div class="fsel"><button class="ftab" id="fTab" aria-haspopup="true">${FTABS[FD.tab]}${ic('chev')}</button><div class="fmenu" id="fMenu" hidden>${Object.entries(FTABS).map(([k,l])=>`<button data-ftab="${k}" class="${k===FD.tab?'on':''}">${l}</button>`).join('')}</div></div><span class="sp"></span><button class="fnewb" data-fnew>${ic('pen')}<span>New post</span></button></div><div id="fBody"></div><button class="ffab" data-fnew aria-label="New post">${ic('pen')}</button>`;
  if(FD.tab==='studio')return studioHome($('fBody'));$('fBody').insertAdjacentHTML('beforebegin',homeStart());$('fBody').innerHTML='<div class="fskel"><i></i><i></i><i></i></div>';loadFeed()}
+function importStemsPick(){const inp=document.createElement('input');inp.type='file';inp.multiple=true;inp.accept='audio/*,.wav,.mp3,.m4a,.aac,.flac,.ogg,.opus,.aif,.aiff';
+ inp.onchange=()=>{if(!inp.files.length)return;guard(async()=>{const bar=document.createElement('div');bar.className='impbar';bar.innerHTML='<b>Importing…</b><span></span><i><em></em></i>';document.body.appendChild(bar);
+  try{const id=await window.SL.importStems(inp.files,(p,n)=>{bar.querySelector('span').textContent=n||'';bar.querySelector('em').style.width=Math.round(p*100)+'%'});if(id)go('studio',true)}finally{bar.remove()}})};inp.click()}
 function homeStart(){const ps=P.live().sort((a,b)=>(b.opened||b.updated||0)-(a.opened||a.updated||0)),last=ps[0];
- const QA=[['rec','mic','Record vocals','Over a beat','#ff5a36'],['beat','studio','Make a beat','Drums, 808 & keys','#a78bfa'],['note','notes','New note','Lyrics & ideas','#38d39f'],['conv','conv','Convert','Video to MP3','#5cc8ff']];
+ const QA=[['rec','mic','Record vocals','Over a beat','#ff5a36'],['beat','studio','Make a beat','Drums, 808 & keys','#a78bfa'],['note','notes','New note','Lyrics & ideas','#38d39f'],['stems','up','Import song','Stems, beats & vocals','#5cc8ff']];
  return`<div class="hstart">${last?`<button class="hjump" data-open="${last.id}">${artHTML(last,'hja')}<span><small>Jump back in</small><b>${esc(last.title||'Untitled song')}</b><em>${last.tracks||0} tracks · edited ${ago(last.updated)}</em></span><i class="hplay">${ic('play')}</i></button>`:''}<div class="hqa">${QA.map(([k,i,t,d,c])=>`<button data-q="${k}" style="--qc:${c}"><span class="hqi">${ic(i)}</span><b>${t}</b><small>${d}</small></button>`).join('')}</div></div>`}
 function jumpBack(){const ps=P.live().sort((a,b)=>(b.opened||b.updated||0)-(a.opened||a.updated||0)),last=ps[0];if(!last)return'';
  return`<div class="fjump">${artHTML(last)}<div><small>Jump back in</small><b>${esc(last.title||'Untitled song')}</b></div><button class="cta" data-open="${last.id}">${ic('studio')}Open</button></div>`}
@@ -528,7 +531,7 @@ async function syncProfile(pull){if(!AUTH.client||!AUTH.user)return null;const m
  if(pull&&!me.name){try{const{data}=await AUTH.client.from('profiles').select('*').eq('id',AUTH.user.id).maybeSingle();if(data&&data.name){ME.set({...me,name:data.name,handle:data.handle||'',photo:data.photo||me.photo||'',bio:data.bio||'',nick:data.nick||'',location:data.location||'',banner:data.banner||'',links:data.links||{},talents:data.talents||[],genres:data.genres||[]});if(document.body.dataset.view==='profile')renderProfile();return null}}catch(e){}}
  const sm=v=>v&&v.length<200000?v:null;try{return await AUTH.client.from('profiles').upsert({id:AUTH.user.id,name:me.name||AUTH.user.email.split('@')[0],handle:me.handle||null,photo:sm(me.photo),bio:me.bio||null,nick:me.nick||null,location:me.location||null,banner:sm(me.banner),links:me.links||{},talents:me.talents||[],genres:me.genres||[]})}catch(e){return null}}
 function homeClick(e){if(feedClick(e))return;const t=e.target;const menu=t.closest('[data-menu]');if(menu){e.stopPropagation();return songMenu(menu.dataset.menu)}
- const q=t.closest('[data-q]');if(q){const k=q.dataset.q;if(k==='new')newSong();else if(k==='rec'){newSong('New recording','artist');setTimeout(()=>S.toast('Tap the Beat lane to add your beat, then hit the red button to record.',5000),1600)}else if(k==='note'){const n=newNote({});go('notes');openNote(n.id)}else if(k==='beat'){newSong('New beat','producer')}else if(k==='conv'){go('convert')}else{lib.tab='convert';go('library')}return}
+ const q=t.closest('[data-q]');if(q){const k=q.dataset.q;if(k==='new')newSong();else if(k==='rec'){newSong('New recording','artist');setTimeout(()=>S.toast('Tap the Beat lane to add your beat, then hit the red button to record.',5000),1600)}else if(k==='note'){const n=newNote({});go('notes');openNote(n.id)}else if(k==='beat'){newSong('New beat','producer')}else if(k==='stems'){importStemsPick()}else if(k==='conv'){go('convert')}else{lib.tab='convert';go('library')}return}
  const o=t.closest('[data-open]');if(o)return openInStudio(o.dataset.open);const c=t.closest('[data-col]');if(c){lib.tab=A.get(c.dataset.col)?.type==='playlist'?'playlists':'albums';lib.album=c.dataset.col;return go('library')}
  const n=t.closest('[data-note]');if(n){go('notes');return openNote(n.dataset.note)}const g=t.closest('[data-goto]');if(g)return go(g.dataset.goto);const nc=t.closest('[data-newcol]');if(nc)return editCollection(null,nc.dataset.newcol);
  const h=t.closest('[data-hist]');if(h){const hist=LS.get(K.hist,[]).filter(x=>itemMeta(x));playQueue(hist.slice(0,6).map(x=>({t:x.t,id:x.id})),+h.dataset.hist)}}
